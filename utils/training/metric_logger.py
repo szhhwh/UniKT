@@ -8,8 +8,7 @@ Backends:
 - LocalMetricLogger: Local CSV logging, always enabled.
 - SwanLabMetricLogger: SwanLab remote logging.
 - WandbMetricLogger: Weights & Biases remote logging.
-- MlflowMetricLogger: MLflow tracking server logging (also covers DagsHub's
-  hosted MLflow server).
+- MlflowMetricLogger: MLflow tracking server logging, including DagsHub's hosted MLflow server.
 
 Cloud tracking is enabled by ``--general.cloud_tracking`` (default on).
 ``KT_TRACKING_BACKEND`` selects which cloud backends to write to — a
