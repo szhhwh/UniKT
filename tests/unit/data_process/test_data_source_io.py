@@ -152,6 +152,98 @@ class TestLoadData:
         with pytest.raises(ValueError, match="MD5 mismatch"):
             source._load_data(data_type)
 
+    def test_split_load_marks_the_consumed_chain(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        # Experiment tracking reads this marker to bind the run to its dataset.
+        source = make_data_source(
+            sequence_data=make_sequence_frame([0, 0], [0, 0], labels=[0, 1])
+        )
+        source.set_sequence_data(source.sequence_data)
+        source.build_split_question_sequence_data()
+        source.build_split_skill_sequence_data()
+        source.save_data()
+        assert source.split_sequence_kind is None  # nothing loaded yet
+
+        source.get_split_question_sequence_data()
+        assert source.split_sequence_kind == "split_question_sequence"
+
+        source.get_split_skill_sequence_data()
+        assert source.split_sequence_kind == "split_skill_sequence"
+
+    def test_consumed_split_dataset_reports_path_name_and_digest(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        source = make_data_source(
+            sequence_data=make_sequence_frame([0, 0], [0, 0], labels=[0, 1]),
+            relation_data={"question_skill": make_question_skill_frame([(0, 0)])},
+            metadata={"split_question_sequence_data_md5": "abc123"},
+        )
+        source.set_sequence_data(source.sequence_data)
+        source.build_split_question_sequence_data()
+        source.build_split_skill_sequence_data()
+        source.save_data()
+        source.get_split_question_sequence_data()
+
+        described = source.get_consumed_split_dataset()
+
+        assert described is not None
+        assert described["name"] == "stub/split_question_sequence"
+        assert described["path"].endswith("stub_split_question_sequence.parquet")
+        assert (
+            described["digest"] == source.metadata["split_question_sequence_data_md5"]
+        )
+
+    def test_consumed_split_dataset_omits_an_unknown_digest(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        source = make_data_source(
+            sequence_data=make_sequence_frame([0, 0], [0, 0], labels=[0, 1]),
+            relation_data={"question_skill": make_question_skill_frame([(0, 0)])},
+            metadata={},
+        )
+        source.set_sequence_data(source.sequence_data)
+        source.build_split_question_sequence_data()
+        source.build_split_skill_sequence_data()
+        source.save_data()
+        source.metadata.pop("split_skill_sequence_data_md5")  # ETL wrote no digest
+        source.get_split_skill_sequence_data()
+
+        described = source.get_consumed_split_dataset()
+
+        assert described is not None and "digest" not in described
+
+    def test_consumed_split_dataset_is_none_without_a_loaded_split_or_file(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        source = make_data_source(
+            sequence_data=make_sequence_frame([0, 0], [0, 0], labels=[0, 1]),
+            relation_data={"question_skill": make_question_skill_frame([(0, 0)])},
+        )
+        assert source.get_consumed_split_dataset() is None  # nothing loaded
+
+        source.set_sequence_data(source.sequence_data)
+        source.build_split_question_sequence_data()
+        source.build_split_skill_sequence_data()
+        source.save_data()
+        source.get_split_question_sequence_data()
+        described = source.get_consumed_split_dataset()
+        assert described is not None
+        Path(described["path"]).unlink()
+
+        assert source.get_consumed_split_dataset() is None  # file gone
+
     def test_saving_replaces_cached_frames_and_split_schemas(
         self,
         make_data_source: Callable[..., DataSource],

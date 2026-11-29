@@ -19,6 +19,7 @@ import torch
 from ..core import get_logger
 from ..core.progress import create_progress, resolve_progress
 from ..model_data import create_optimized_dataloader
+from .artifacts import collect_run_artifacts
 from .callbacks import (
     Callback,
     CallbackManager,
@@ -31,7 +32,7 @@ from .callbacks import (
 from .checkpoint import CheckpointManager
 from .early_stopping import EarlyStopping
 from .inference_ops import InferenceOpsMixin
-from .metric_logger import MetricLogger, build_default_metric_loggers
+from .metric_logger import DatasetRef, MetricLogger, build_default_metric_loggers
 from .metrics import MetricsAccumulator
 from .runtime_components import RuntimeComponents
 
@@ -143,6 +144,9 @@ class BaseTrainer(InferenceOpsMixin, ABC):
         self.metric_logger: MetricLogger | None = None
         self._global_step = 0
         self._resumed = False
+        # Terminal status reported to the metric backends; flipped in run() so
+        # a crashed or interrupted run is not recorded as a success.
+        self._run_status = "FINISHED"
 
         # Multi-stage context (None/0 for single-stage)
         self._current_stage: str | None = None
@@ -481,8 +485,8 @@ class BaseTrainer(InferenceOpsMixin, ABC):
     def _init_metric_logger(self) -> None:
         """Initialize the metric logging backend.
 
-        Local CSV logging is always enabled; cloud tracking (SwanLab or
-        W&B) is included unless ``--general.cloud_tracking false`` was set.
+        Local CSV logging is always enabled; cloud tracking (SwanLab, W&B or
+        MLflow) is included unless ``--general.cloud_tracking false`` was set.
         """
         from utils.config import config_to_dict
 
@@ -497,11 +501,54 @@ class BaseTrainer(InferenceOpsMixin, ABC):
             tags=["cuda" if torch.cuda.is_available() else "cpu"],
             config=config,
         )
+        dataset_inputs = self._dataset_inputs()
+        if dataset_inputs:
+            self.metric_logger.log_dataset_inputs(datasets=dataset_inputs)
+
+    def _dataset_inputs(self) -> list[DatasetRef]:
+        """Describe the split table this run consumed, for tracking lineage.
+
+        The data source records which split table it loaded during
+        ``build_components``, which runs before ``run``. Returns an empty list
+        for trainers without a real data source (tests).
+        """
+        describe = getattr(self._data_src, "get_consumed_split_dataset", None)
+        if describe is None:
+            return []
+        described = describe()
+        return [DatasetRef(**described)] if described else []
 
     def _finish_metric_logger(self) -> None:
-        """Finalize and shut down the metric logging backend."""
+        """Flush queued writes, upload run artifacts, then finalize the backend.
+
+        Each backend owns a separate async queue, so the local CSV queue must be
+        drained before files are collected — otherwise ``metrics_test.csv`` may
+        not exist yet, or the last rows may be missing from the upload. Artifact
+        upload runs before ``finish`` so it stays behind the metrics already
+        queued on the remote backend. ``finish`` sits in ``finally``: this runs
+        on the failure path too, and a collection error must not leave the
+        backend active (which would mask the original exception and, for
+        SwanLab, block tracking for every later run in the process). Backends
+        without an artifact store ignore ``log_artifacts``.
+        """
         assert self.metric_logger is not None, "build() must run first"
-        self.metric_logger.finish()
+        try:
+            try:
+                self.metric_logger.flush()
+                artifacts = collect_run_artifacts(self.log_dir)
+                if artifacts:
+                    self.metric_logger.log_artifacts(paths=artifacts)
+            except KeyboardInterrupt:
+                # Killed while draining uploads: record it, then still try to
+                # terminate the remote run below before the interrupt escapes.
+                self._run_status = "KILLED"
+                raise
+        finally:
+            # A second Ctrl-C during the closing request must not skip it: the
+            # remote run would stay RUNNING. Same rule as release() in _finish.
+            with suppress(KeyboardInterrupt):
+                self.metric_logger.log_run_status(status=self._run_status)
+                self.metric_logger.finish()
         logger.debug("Metric logging finished")
 
     def run(self) -> None:
@@ -517,10 +564,20 @@ class BaseTrainer(InferenceOpsMixin, ABC):
             )
 
         self._run_start_time = time.perf_counter()
-        self._init_metric_logger()
+        self._run_status = "FINISHED"
 
         try:
+            # Inside the guard: init creates the remote run (and writes params),
+            # so an interrupt or network error here must still reach _finish() —
+            # otherwise the remote run stays RUNNING forever.
+            self._init_metric_logger()
             self._train_core()
+        except KeyboardInterrupt:
+            self._run_status = "KILLED"
+            raise
+        except BaseException:
+            self._run_status = "FAILED"
+            raise
         finally:
             # Finalize even when training raises: an un-finished run stays
             # active, and SwanLab's login refuses to run while a run is active,
@@ -1023,9 +1080,13 @@ class BaseTrainer(InferenceOpsMixin, ABC):
         # that on_train_end would have stopped on the normal path.
         if self.callback_manager is not None:
             self.callback_manager.close()
-        self._finish_metric_logger()
-        if self.checkpoint_manager is not None:
-            self.checkpoint_manager.close()
+        try:
+            self._finish_metric_logger()
+        finally:
+            # An interrupt while draining uploads must not skip this: the
+            # checkpoint manager owns the last checkpoint's file handles.
+            if self.checkpoint_manager is not None:
+                self.checkpoint_manager.close()
 
     def release(self) -> None:
         """Shut down DataLoader workers and drop the loader references.

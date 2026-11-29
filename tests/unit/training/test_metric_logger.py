@@ -17,19 +17,27 @@ from typing import Any, cast
 
 import pytest
 
+import utils.training.artifacts as artifacts_module
+import utils.training.metric_logger as metric_logger_module
+import utils.training.provenance as provenance_module
 from tests.unit.training.conftest import FakeCloudBackend
+from utils.training.artifacts import collect_run_artifacts
 from utils.training.metric_logger import (
     AsyncMetricLoggerProxy,
+    DatasetRef,
     LocalMetricLogger,
     MetricLogger,
     MetricLoggerComposite,
+    MlflowMetricLogger,
     SwanLabMetricLogger,
     WandbMetricLogger,
     _async_enabled,
-    _select_tracking_backend,
+    _select_tracking_backends,
     build_default_metric_loggers,
     get_metric_logger,
 )
+from utils.training.provenance import git_provenance, model_code_hash
+from utils.training.redaction import redact_credentials, redact_uri
 
 
 def _rows(path: Path) -> list[list[str]]:
@@ -69,6 +77,18 @@ class _RecordingLogger:
 
     def log_timing(self, **kwargs: Any) -> None:
         self._rec("log_timing", kwargs)
+
+    def log_dataset_inputs(self, **kwargs: Any) -> None:
+        self._rec("log_dataset_inputs", kwargs)
+
+    def log_artifacts(self, **kwargs: Any) -> None:
+        self._rec("log_artifacts", kwargs)
+
+    def flush(self) -> None:
+        self._rec("flush", {})
+
+    def log_run_status(self, **kwargs: Any) -> None:
+        self._rec("log_run_status", kwargs)
 
     def finish(self) -> None:
         self._rec("finish", {})
@@ -297,6 +317,17 @@ class TestComposite:
         with pytest.raises(ImportError):
             composite.log_metrics(phase="train", metrics={}, step=0, epoch=0)
 
+    def test_log_artifacts_reaches_backends_with_an_artifact_store(self) -> None:
+        first, second = _RecordingLogger(), _RecordingLogger()
+        composite = MetricLoggerComposite(
+            [_as_metric_logger(first), _as_metric_logger(second)]
+        )
+
+        composite.log_artifacts(paths=["a.csv"])
+
+        for backend in (first, second):
+            assert backend.calls == [("log_artifacts", {"paths": ["a.csv"]})]
+
 
 # ---------------------------------------------------------------------------
 # AsyncMetricLoggerProxy
@@ -364,8 +395,704 @@ class TestAsyncProxy:
 
 
 # ---------------------------------------------------------------------------
-# factory: get_metric_logger / env selection / build_default_metric_loggers
+# MlflowMetricLogger
 # ---------------------------------------------------------------------------
+
+_MLFLOW_CONFIG: dict[str, Any] = {
+    "general": {"device": "cuda:0", "seed": 42},
+    "experiment": {"model_name": "GIKT"},
+    "data": {"dataset": "assistments09", "fold": 0, "max_seq_len": None},
+}
+
+
+def _mlflow_calls(backend: FakeCloudBackend, method: str) -> list[Any]:
+    return [call[1] for call in backend.calls if call[0] == method]
+
+
+def _logged_metrics(backend: FakeCloudBackend) -> dict[str, tuple[float, int]]:
+    logged: dict[str, tuple[float, int]] = {}
+    for payload in _mlflow_calls(backend, "log_batch"):
+        for metric in payload["metrics"]:
+            logged[metric.key] = (metric.value, metric.step)
+    return logged
+
+
+class TestMlflowMetricLogger:
+    def _init(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject: Callable[[str], FakeCloudBackend],
+    ) -> tuple[MlflowMetricLogger, FakeCloudBackend]:
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        backend = inject("mlflow")
+        logger = MlflowMetricLogger()
+        logger.init_run(
+            log_dir="unused",
+            experiment_name="GIKT_assistments09_fold0",
+            group="GIKT",
+            tags=["fold0", "cuda"],
+            config=_MLFLOW_CONFIG,
+        )
+        return logger, backend
+
+    def test_init_run_uses_standard_env_and_groups_by_dataset_model(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        _, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+
+        assert _mlflow_calls(backend, "set_tracking_uri") == [
+            {"uri": "https://dagshub.com/o/r.mlflow"}
+        ]
+        assert _mlflow_calls(backend, "create_experiment") == ["assistments09/GIKT"]
+        run_kwargs = _mlflow_calls(backend, "create_run")[0]
+        assert run_kwargs["experiment_id"] == "exp-1"
+        assert run_kwargs["run_name"] == "GIKT_assistments09_fold0"
+        assert run_kwargs["tags"]["unikt.dataset"] == "assistments09"
+        assert run_kwargs["tags"]["unikt.fold"] == "0"
+        assert run_kwargs["tags"]["unikt.tags"] == "fold0,cuda"
+        assert run_kwargs["tags"]["mlflow.source.type"] == "LOCAL"
+
+    def test_init_run_flattens_params_and_skips_none(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        _, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+
+        params = {
+            p.key: p.value for p in _mlflow_calls(backend, "log_batch")[0]["params"]
+        }
+        assert params["general.device"] == "cuda:0"
+        assert params["general.seed"] == "42"  # every param is a string
+        assert params["data.fold"] == "0"
+        assert "data.max_seq_len" not in params
+
+    def test_construction_requires_tracking_uri(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        # Validated in __init__ so the factory fails the run at startup rather
+        # than letting _fanout degrade it into a warning.
+        monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+        inject_fake_cloud_logger("mlflow")
+
+        with pytest.raises(RuntimeError, match="MLFLOW_TRACKING_URI is not set"):
+            MlflowMetricLogger()
+
+    def test_log_metrics_prefixes_by_stage_and_phase(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+
+        metrics: dict[str, Any] = {"auc": 0.81, "loss": None}  # None is dropped
+        logger.log_metrics(phase="val", metrics=metrics, step=3, epoch=3, stage="km")
+
+        assert _logged_metrics(backend) == {"km/val/auc": (0.81, 3)}
+
+    def test_log_early_stopping_and_timing_share_the_client(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+
+        logger.log_early_stopping(
+            phase="val",
+            best_score=0.8,
+            num_bad_epochs=2,
+            best_metrics={"auc": 0.8},
+            step=40,
+            epoch=4,
+        )
+        logger.log_timing(step=4, epoch=4, timings={"train_time": 1.5})
+
+        logged = _logged_metrics(backend)
+        assert logged["early_stopping/best_score"] == (0.8, 40)
+        assert logged["early_stopping/num_bad_epochs"] == (2.0, 40)
+        assert logged["early_stopping/best_auc"] == (0.8, 40)
+        assert logged["time/train"] == (1.5, 4)
+
+    def test_log_batch_and_uninitialized_calls_are_noops(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+        logger.log_batch(phase="train", global_step=1, epoch=0, batch_idx=0, loss=1.0)
+        assert len(_mlflow_calls(backend, "log_batch")) == 1  # params only
+
+        bare = MlflowMetricLogger()  # constructed but never init_run
+        bare.log_metrics(phase="val", metrics={"auc": 1.0}, step=0, epoch=0)
+        bare.log_artifacts(paths=["x.csv"])
+        bare.finish()
+
+    def test_log_artifacts_uploads_each_path(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+        (tmp_path / "metrics_val.csv").write_text("epoch,auc\n0,1\n")
+        (tmp_path / "run_config.yaml").write_text("general: {}\n")
+
+        logger.log_artifacts(
+            paths=[str(tmp_path / "metrics_val.csv"), str(tmp_path / "run_config.yaml")]
+        )
+
+        uploaded = [
+            payload["path"] for payload in _mlflow_calls(backend, "log_artifact")
+        ]
+        assert [Path(p).name for p in uploaded] == [
+            "metrics_val.csv",
+            "run_config.yaml",
+        ]
+
+    def test_experiment_create_race_reuses_the_winner(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        # Two parallel runs (run_kfold.sh, Optuna threads) both see "absent" and
+        # race on create_experiment; the loser must reuse the winner's id
+        # instead of dropping its own tracking.
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        backend = inject_fake_cloud_logger("mlflow")
+        backend.create_experiment_conflicts = True
+
+        logger = MlflowMetricLogger()
+        logger.init_run(
+            log_dir="unused",
+            experiment_name="run0",
+            group="GIKT",
+            tags=[],
+            config=_MLFLOW_CONFIG,
+        )
+
+        assert _mlflow_calls(backend, "create_run")[0]["experiment_id"] == "exp-race"
+        logger.log_metrics(phase="val", metrics={"auc": 0.5}, step=0, epoch=0)
+        assert _logged_metrics(backend) == {"val/auc": (0.5, 0)}
+
+    def test_param_failure_keeps_the_run_tracked(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        # A rejected params request must not leave a created-but-untracked run
+        # stuck in RUNNING while every later call is skipped.
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        backend = inject_fake_cloud_logger("mlflow")
+        backend.fail_log_batch_once = True
+
+        logger = MlflowMetricLogger()
+        logger.init_run(
+            log_dir="unused",
+            experiment_name="run0",
+            group="GIKT",
+            tags=[],
+            config=_MLFLOW_CONFIG,
+        )
+
+        logger.log_metrics(phase="val", metrics={"auc": 0.4}, step=0, epoch=0)
+        assert _logged_metrics(backend) == {"val/auc": (0.4, 0)}
+
+    def test_batches_are_written_synchronously(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        # The async proxy already owns the worker thread; letting the SDK queue
+        # as well would let finish() outrun the last batch.
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+        logger.log_metrics(phase="val", metrics={"auc": 0.5}, step=1, epoch=1)
+
+        assert [c["synchronous"] for c in _mlflow_calls(backend, "log_batch")] == [
+            True,
+            True,
+        ]
+
+    def test_finish_reports_the_run_outcome(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+
+        logger.log_run_status(status="FAILED")
+        logger.finish()
+
+        assert _mlflow_calls(backend, "set_terminated") == [
+            {"run_id": "run-1", "status": "FAILED"}
+        ]
+
+    def test_logged_uri_has_credentials_stripped(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        logged: list[str] = []
+        monkeypatch.setattr(
+            metric_logger_module.logger, "info", lambda msg: logged.append(str(msg))
+        )
+        monkeypatch.setenv(
+            "MLFLOW_TRACKING_URI", "https://user:pw@mlflow.internal:5000?x=1"
+        )
+        inject_fake_cloud_logger("mlflow")
+
+        MlflowMetricLogger().init_run(
+            log_dir="unused",
+            experiment_name="run0",
+            group="GIKT",
+            tags=[],
+            config=_MLFLOW_CONFIG,
+        )
+
+        assert logged and "TOKEN" not in logged[0]
+        assert "mlflow.internal:5000" in logged[0]
+
+    def test_finish_terminates_run_once(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        logger, backend = self._init(monkeypatch, inject_fake_cloud_logger)
+
+        logger.log_run_status(status="FINISHED")
+        logger.finish()
+        logger.finish()
+
+        assert _mlflow_calls(backend, "set_terminated") == [
+            {"run_id": "run-1", "status": "FINISHED"}
+        ]
+        assert logger._run_id is None
+
+
+def _git(repo: Path, *args: str) -> None:
+    import os
+    import subprocess
+
+    env = {
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.com",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.com",
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": str(repo),  # keep git away from the developer's global config
+    }
+    subprocess.run(
+        ["git", "-C", str(repo), *args], check=True, capture_output=True, env=env
+    )
+
+
+class TestGitProvenance:
+    def _repo(self, tmp_path: Path) -> Path:
+        repo = tmp_path / "repo"
+        (repo / "model" / "FOO").mkdir(parents=True)
+        (repo / "model" / "FOO" / "FOO_model.py").write_text("x = 1\n")
+        _git(repo, "init", "-b", "main")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", "init")
+        return repo
+
+    def test_clean_repo_reports_commit_branch_and_dirty_false(
+        self, tmp_path: Path
+    ) -> None:
+        tags = git_provenance(str(self._repo(tmp_path)))
+
+        assert len(tags["mlflow.source.git.commit"]) == 40
+        assert tags["mlflow.source.git.branch"] == "main"
+        assert tags["mlflow.source.git.dirty"] == "false"
+
+    def test_uncommitted_change_marks_the_run_dirty(self, tmp_path: Path) -> None:
+        repo = self._repo(tmp_path)
+        (repo / "model" / "FOO" / "FOO_model.py").write_text("x = 2\n")
+
+        assert git_provenance(str(repo))["mlflow.source.git.dirty"] == "true"
+
+    def test_non_repo_directory_yields_no_tags(self, tmp_path: Path) -> None:
+        assert git_provenance(str(tmp_path)) == {}
+
+    def test_repo_url_credentials_are_stripped(self, tmp_path: Path) -> None:
+        repo = self._repo(tmp_path)
+        _git(repo, "remote", "add", "origin", "https://user:pw@example.com/o/r.git")
+
+        url = git_provenance(str(repo))["mlflow.source.git.repoURL"]
+
+        assert url == "https://example.com/o/r.git"
+
+
+class TestModelCodeHash:
+    def _repo(self, tmp_path: Path) -> Path:
+        repo = tmp_path / "repo"
+        (repo / "model" / "FOO").mkdir(parents=True)
+        (repo / "model" / "layers").mkdir(parents=True)
+        (repo / "model" / "FOO" / "FOO_model.py").write_text("class FOO: pass\n")
+        (repo / "model" / "layers" / "components.py").write_text("SHARED = 1\n")
+        return repo
+
+    def test_hash_is_short_hex_and_stable(self, tmp_path: Path) -> None:
+        repo = self._repo(tmp_path)
+
+        first = model_code_hash("FOO", str(repo))
+
+        assert first is not None and len(first) == 12
+        assert model_code_hash("FOO", str(repo)) == first
+
+    def test_editing_model_code_changes_the_hash(self, tmp_path: Path) -> None:
+        repo = self._repo(tmp_path)
+        before = model_code_hash("FOO", str(repo))
+        (repo / "model" / "FOO" / "FOO_model.py").write_text("class FOO: pass  # v2\n")
+
+        assert model_code_hash("FOO", str(repo)) != before
+
+    def test_editing_a_shared_layer_changes_the_hash(self, tmp_path: Path) -> None:
+        repo = self._repo(tmp_path)
+        before = model_code_hash("FOO", str(repo))
+        (repo / "model" / "layers" / "components.py").write_text("SHARED = 2\n")
+
+        assert model_code_hash("FOO", str(repo)) != before
+
+    def test_variant_resolves_through_its_base_directory(self, tmp_path: Path) -> None:
+        repo = self._repo(tmp_path)
+        # A registered variant without its own files hashes its base model.
+        assert model_code_hash("FOOS", str(repo)) == model_code_hash("FOO", str(repo))
+
+    def test_unknown_model_yields_no_hash(self, tmp_path: Path) -> None:
+        assert model_code_hash("NOPE", str(self._repo(tmp_path))) is None
+
+
+class TestLineageReadCost:
+    def test_lineage_reads_schema_only_and_falls_back_to_a_file_digest(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        import polars as pl
+
+        parquet = tmp_path / "d_split_question_sequence.parquet"
+        pl.DataFrame({"label": [0, 1, 1], "user": [1, 2, 3]}).write_parquet(parquet)
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        backend = inject_fake_cloud_logger("mlflow")
+        logger = MlflowMetricLogger()
+        logger.init_run(
+            log_dir=str(tmp_path),
+            experiment_name="run0",
+            group="DKT",
+            tags=[],
+            config=_MLFLOW_CONFIG,
+        )
+
+        logger.log_dataset_inputs(datasets=(DatasetRef(path=str(parquet), name="d"),))
+
+        dataset = _mlflow_calls(backend, "log_inputs")[0]["datasets"][0].dataset
+        frame = _fake_frames(backend)[0]
+        assert frame.height == 0  # schema only, no rows loaded
+        assert len(frame.columns) == 2  # schema still captured
+        assert dataset.digest and len(dataset.digest) == 32  # md5 of the file
+
+
+def _fake_frames(backend: FakeCloudBackend) -> list[Any]:
+    """Frames handed to the faked ``mlflow.data.from_polars``."""
+    return [call["frame"] for call in backend.dataset_calls]
+
+
+class TestMlflowDatasetAndModel:
+    def _init(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject: Callable[[str], FakeCloudBackend],
+        *,
+        log_dir: Path,
+        dataset_inputs: tuple[DatasetRef, ...] = (),
+    ) -> tuple[MlflowMetricLogger, FakeCloudBackend]:
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        backend = inject("mlflow")
+        logger = MlflowMetricLogger()
+        logger.init_run(
+            log_dir=str(log_dir),
+            experiment_name="run0",
+            group="DKT",
+            tags=[],
+            config=_MLFLOW_CONFIG,
+        )
+        if dataset_inputs:
+            logger.log_dataset_inputs(datasets=dataset_inputs)
+        return logger, backend
+
+    def test_dataset_inputs_are_logged_with_the_caller_digest(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        import polars as pl
+
+        parquet = tmp_path / "assistments09_split_question_sequence.parquet"
+        pl.DataFrame({"label": [0, 1], "user": [1, 2]}).write_parquet(parquet)
+        ref = DatasetRef(
+            path=str(parquet),
+            name="assistments09/split_question_sequence",
+            digest="323c5bbe9d01547cab2dfbef5b4698f8",
+        )
+
+        _, backend = self._init(
+            monkeypatch,
+            inject_fake_cloud_logger,
+            log_dir=tmp_path,
+            dataset_inputs=(ref,),
+        )
+
+        payload = _mlflow_calls(backend, "log_inputs")[0]
+        assert payload["run_id"] == "run-1"
+        logged = payload["datasets"][0].dataset
+        assert logged.name == ref.name
+        assert logged.digest == ref.digest
+
+    def test_unreadable_dataset_degrades_to_no_lineage(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        ref = DatasetRef(path=str(tmp_path / "missing.parquet"), name="d/missing")
+
+        _, backend = self._init(
+            monkeypatch,
+            inject_fake_cloud_logger,
+            log_dir=tmp_path,
+            dataset_inputs=(ref,),
+        )
+
+        assert _mlflow_calls(backend, "log_inputs") == []
+
+    def test_log_inputs_rejection_does_not_break_the_run(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        import polars as pl
+
+        parquet = tmp_path / "d.parquet"
+        pl.DataFrame({"label": [0]}).write_parquet(parquet)
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        backend = inject_fake_cloud_logger("mlflow")
+        backend.fail_log_inputs = True
+
+        logger = MlflowMetricLogger()
+        logger.init_run(
+            log_dir=str(tmp_path),
+            experiment_name="run0",
+            group="DKT",
+            tags=[],
+            config=_MLFLOW_CONFIG,
+        )
+        logger.log_dataset_inputs(datasets=(DatasetRef(path=str(parquet), name="d"),))
+
+        logger.log_metrics(phase="val", metrics={"auc": 0.5}, step=0, epoch=0)
+        assert _logged_metrics(backend) == {"val/auc": (0.5, 0)}
+
+    def test_run_and_model_record_carry_code_provenance(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        monkeypatch.setattr(
+            provenance_module,
+            "git_provenance",
+            lambda root: {
+                "mlflow.source.git.commit": "a" * 40,
+                "mlflow.source.git.branch": "main",
+                "mlflow.source.git.dirty": "true",
+            },
+        )
+        monkeypatch.setattr(
+            provenance_module, "model_code_hash", lambda name, root: "c0ffee123456"
+        )
+        (tmp_path / "best_model.pth").write_text("weights")
+        logger, backend = self._init(
+            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path
+        )
+        logger.log_run_status(status="FINISHED")
+        logger.finish()
+
+        run_tags = _mlflow_calls(backend, "create_run")[0]["tags"]
+        assert run_tags["mlflow.source.git.commit"] == "a" * 40
+        assert run_tags["mlflow.source.git.dirty"] == "true"
+        assert run_tags["unikt.code_hash"] == "c0ffee123456"
+
+        model_tags = _mlflow_calls(backend, "create_logged_model")[0]["tags"]
+        assert model_tags["mlflow.source.git.commit"] == "a" * 40
+        assert model_tags["unikt.code_hash"] == "c0ffee123456"
+        assert model_tags["unikt.checkpoint"] == "best_model.pth"
+
+    def test_successful_finish_creates_a_logged_model_record(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / "best_model.pth").write_text("weights")
+        logger, backend = self._init(
+            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path
+        )
+
+        logger.log_run_status(status="FINISHED")
+        logger.finish()
+
+        record = _mlflow_calls(backend, "create_logged_model")[0]
+        assert record["experiment_id"] == "exp-1"
+        assert record["source_run_id"] == "run-1"
+        assert record["name"] == "run0"
+        assert record["model_type"] == "pytorch"
+        assert record["tags"]["unikt.checkpoint"] == "best_model.pth"
+
+    def test_failed_finish_and_missing_checkpoint_skip_the_model_record(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / "best_model.pth").write_text("weights")
+        logger, backend = self._init(
+            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path
+        )
+        logger.log_run_status(status="FAILED")
+        logger.finish()
+        assert _mlflow_calls(backend, "create_logged_model") == []
+
+        logger2, backend2 = self._init(
+            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path / "no_ckpt"
+        )
+        logger2.log_run_status(status="FINISHED")
+        logger2.finish()
+        assert _mlflow_calls(backend2, "create_logged_model") == []
+
+
+class TestRedactCredentials:
+    def test_strips_userinfo_from_embedded_urls(self) -> None:
+        message = "API request to https://user:pw@mlflow.internal:5000/api failed"
+
+        assert (
+            redact_credentials(message)
+            == "API request to https://mlflow.internal:5000/api failed"
+        )
+
+    def test_leaves_messages_without_credentials_untouched(self) -> None:
+        for message in (
+            "Connection refused",
+            "https://dagshub.com/o/r.mlflow/api/2.0/mlflow/runs/create",
+            "READY",
+        ):
+            assert redact_credentials(message) == message
+
+
+class TestCollectRunArtifacts:
+    def test_picks_run_files_and_skips_checkpoints(self, tmp_path: Path) -> None:
+        for name in (
+            "run_config.yaml",
+            "run_metadata.yaml",
+            "run.log",
+            "metrics_val.csv",
+            "batch_metrics_train.csv",
+            "early_stopping_km.csv",
+            "timing.csv",
+            "best_model.pth",
+            "last_checkpoint.pth",
+        ):
+            (tmp_path / name).write_text("x")
+
+        picked = {Path(p).name for p in collect_run_artifacts(str(tmp_path))}
+
+        assert "best_model.pth" not in picked
+        assert "last_checkpoint.pth" not in picked
+        assert picked == {
+            "run_config.yaml",
+            "run_metadata.yaml",
+            "run.log",
+            "metrics_val.csv",
+            "batch_metrics_train.csv",
+            "early_stopping_km.csv",
+            "timing.csv",
+        }
+
+    def test_missing_dir_returns_empty(self, tmp_path: Path) -> None:
+        assert collect_run_artifacts(None) == []
+        assert collect_run_artifacts(str(tmp_path / "absent")) == []
+
+    def test_returned_paths_are_absolute(self, tmp_path: Path) -> None:
+        import os
+
+        (tmp_path / "metrics_val.csv").write_text("x")
+        (tmp_path / "run.log").write_text("x")
+        cwd = os.getcwd()
+        os.chdir(tmp_path)
+        try:
+            picked = collect_run_artifacts(".")  # relative run dir, as trainers pass
+        finally:
+            os.chdir(cwd)
+
+        assert picked and all(os.path.isabs(p) for p in picked)
+
+    def test_dir_name_with_glob_metacharacters(self, tmp_path: Path) -> None:
+        # A glob char in the directory name used to swallow every artifact.
+        run_dir = tmp_path / "ablation[1]"
+        run_dir.mkdir()
+        (run_dir / "metrics_val.csv").write_text("x")
+
+        picked = collect_run_artifacts(str(run_dir))
+
+        assert [Path(p).name for p in picked] == ["metrics_val.csv"]
+
+    def test_oversized_file_is_skipped(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(artifacts_module, "MAX_ARTIFACT_BYTES", 4)
+        (tmp_path / "metrics_val.csv").write_text("0123456789")
+
+        assert collect_run_artifacts(str(tmp_path)) == []
+
+    # ---------------------------------------------------------------------------
+    # factory: get_metric_logger / env selection / build_default_metric_loggers
+    # ---------------------------------------------------------------------------
+
+    def test_file_vanishing_between_stat_calls_is_skipped(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import os
+
+        (tmp_path / "metrics_val.csv").write_text("x")
+        real_getsize = os.path.getsize
+
+        def flaky(path: str) -> int:
+            raise FileNotFoundError(path)
+
+        monkeypatch.setattr(metric_logger_module.os.path, "getsize", flaky)
+        assert collect_run_artifacts(str(tmp_path)) == []
+        monkeypatch.setattr(metric_logger_module.os.path, "getsize", real_getsize)
+
+
+class TestRedactUri:
+    def test_strips_userinfo_query_and_fragment(self) -> None:
+        assert (
+            redact_uri("https://user:pw@mlflow.internal:5000/#/x?a=1")
+            == "https://mlflow.internal:5000/"
+        )
+
+    def test_leaves_plain_uris_untouched(self) -> None:
+        for uri in (
+            "https://dagshub.com/o/r.mlflow",
+            "sqlite:////tmp/x.db",
+            "file:///tmp/mlruns",
+        ):
+            assert redact_uri(uri) == uri
 
 
 class TestFactory:
@@ -377,24 +1104,38 @@ class TestFactory:
         logger = get_metric_logger("local", log_dir=str(tmp_path))
         assert isinstance(logger, LocalMetricLogger)
 
-    def test_select_tracking_backend_default_and_values(
+    def test_select_tracking_backends_default_and_values(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.delenv("KT_TRACKING_BACKEND", raising=False)
-        assert _select_tracking_backend() == "swanlab"
+        assert _select_tracking_backends() == ["swanlab"]
         monkeypatch.setenv("KT_TRACKING_BACKEND", "wandb")
-        assert _select_tracking_backend() == "wandb"
+        assert _select_tracking_backends() == ["wandb"]
         monkeypatch.setenv("KT_TRACKING_BACKEND", "  WANDB ")  # case + strip
-        assert _select_tracking_backend() == "wandb"
+        assert _select_tracking_backends() == ["wandb"]
         monkeypatch.setenv("KT_TRACKING_BACKEND", "")
-        assert _select_tracking_backend() == "swanlab"  # empty falls back
+        assert _select_tracking_backends() == ["swanlab"]  # empty falls back
 
-    def test_select_tracking_backend_unknown_raises(
+    def test_select_tracking_backends_comma_separated(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("KT_TRACKING_BACKEND", " swanlab , mlflow ")
+        assert _select_tracking_backends() == ["swanlab", "mlflow"]
+        monkeypatch.setenv("KT_TRACKING_BACKEND", "mlflow,swanlab,mlflow")
+        assert _select_tracking_backends() == ["mlflow", "swanlab"]  # dedupe
+
+    def test_select_tracking_backends_unknown_raises(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("KT_TRACKING_BACKEND", "tensorboard")
-        with pytest.raises(ValueError, match="Unknown KT_TRACKING_BACKEND"):
-            _select_tracking_backend()
+        with pytest.raises(ValueError, match="Unknown backend"):
+            _select_tracking_backends()
+        monkeypatch.setenv("KT_TRACKING_BACKEND", "swanlab,tensorboard")
+        with pytest.raises(ValueError, match="Unknown backend"):
+            _select_tracking_backends()
+        monkeypatch.setenv("KT_TRACKING_BACKEND", ",")  # no name survives
+        with pytest.raises(ValueError, match="selects no backend"):
+            _select_tracking_backends()
 
     def test_async_enabled_default_on(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("METRIC_LOGGING_ASYNC", raising=False)
@@ -486,6 +1227,28 @@ class TestFactory:
         logger.finish()
         assert any(c[0] == "log" for c in backend.calls)
         assert any(c[0] == "finish" for c in backend.calls)
+
+    def test_build_default_with_multiple_backends(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        monkeypatch.setenv("KT_TRACKING_BACKEND", "swanlab,mlflow")
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        monkeypatch.delenv("LARK_WEBHOOK_URL", raising=False)
+        inject_fake_cloud_logger("swanlab")
+        inject_fake_cloud_logger("mlflow")
+
+        logger = build_default_metric_loggers(
+            log_dir=str(tmp_path),
+            log_batch_metrics=False,
+            cloud_tracking=True,
+            async_io=False,
+        )
+
+        kinds = {type(b) for b in _backends(logger)}
+        assert kinds == {LocalMetricLogger, SwanLabMetricLogger, MlflowMetricLogger}
 
     def test_build_default_with_fake_wandb(
         self,

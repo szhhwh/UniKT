@@ -32,6 +32,7 @@ from utils.training.callbacks import (
 from utils.training.checkpoint import CheckpointManager
 from utils.training.metric_logger import (
     AsyncMetricLoggerProxy,
+    DatasetRef,
     LocalMetricLogger,
     MetricLogger,
     MetricLoggerComposite,
@@ -106,6 +107,7 @@ class _RecordingMetricLogger:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.finish_status: str | None = None
 
     def init_run(self, **kwargs: Any) -> None:
         self.calls.append("init_run")
@@ -124,6 +126,19 @@ class _RecordingMetricLogger:
 
     def log_timing(self, **kwargs: Any) -> None:
         self.calls.append("log_timing")
+
+    def log_artifacts(self, **kwargs: Any) -> None:
+        self.calls.append("log_artifacts")
+
+    def flush(self) -> None:
+        self.calls.append("flush")
+
+    def log_dataset_inputs(self, **kwargs: Any) -> None:
+        self.calls.append("log_dataset_inputs")
+
+    def log_run_status(self, *, status: str = "FINISHED") -> None:
+        self.calls.append("log_run_status")
+        self.finish_status = status
 
     def finish(self) -> None:
         self.calls.append("finish")
@@ -311,6 +326,87 @@ class TestRunLifecycle:
         local = _find_local_backend(trainer.metric_logger)
         assert local is not None and local._csv_files == {}  # finish() closed handles
 
+    def test_finish_metric_logger_uploads_artifacts_then_finishes(
+        self, make_tiny_trainer: Callable[..., TinyTrainer]
+    ) -> None:
+        import pathlib
+
+        trainer = make_tiny_trainer()
+        log_dir = pathlib.Path(cast(str, trainer.log_dir))
+        (log_dir / "run_config.yaml").write_text("general: {}\n")
+        (log_dir / "best_model.pth").write_text("weights")
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        trainer._finish_metric_logger()
+
+        assert rec_logger.calls == [
+            "flush",
+            "log_artifacts",
+            "log_run_status",
+            "finish",
+        ]
+
+    def test_interrupt_maps_to_killed_status(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        def interrupted() -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(trainer, "_train_core", interrupted)
+
+        with pytest.raises(KeyboardInterrupt):
+            trainer.run()
+
+        assert rec_logger.finish_status == "KILLED"
+
+    def test_backend_init_failure_still_reaches_finish(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        # init creates the remote run, so a failure there must still close the
+        # backend instead of leaving a half-open run behind.
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        def failing_init() -> None:
+            raise RuntimeError("tracking server unreachable")
+
+        monkeypatch.setattr(trainer, "_init_metric_logger", failing_init)
+
+        with pytest.raises(RuntimeError, match="unreachable"):
+            trainer.run()
+
+        assert rec_logger.calls[-1] == "finish"
+
+    def test_interrupt_while_draining_uploads_still_closes_checkpoints(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        def interrupt() -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(rec_logger, "flush", interrupt)
+
+        with pytest.raises(KeyboardInterrupt):
+            trainer._finish()
+
+        assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
+        assert rec_logger.finish_status == "KILLED"
+
     def test_forward_pass_failure_still_runs_finish(
         self,
         make_tiny_trainer: Callable[..., TinyTrainer],
@@ -335,7 +431,43 @@ class TestRunLifecycle:
             trainer.run()
 
         assert rec_logger.calls[-1] == "finish"  # run()'s finally invariant
+        assert rec_logger.finish_status == "FAILED"  # not reported as a success
         assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
+
+    def test_dataset_inputs_come_from_the_data_source(
+        self, make_tiny_trainer: Callable[..., TinyTrainer]
+    ) -> None:
+        from types import SimpleNamespace
+
+        trainer = make_tiny_trainer()
+        trainer._data_src = SimpleNamespace(
+            get_consumed_split_dataset=lambda: {
+                "path": "/data/assistments09/assistments09_split_skill_sequence.parquet",
+                "name": "assistments09/split_skill_sequence",
+                "digest": "76d2d984a2ce84757491c868aaf203e6",
+            }
+        )
+
+        refs = trainer._dataset_inputs()
+
+        assert refs == [
+            DatasetRef(
+                path="/data/assistments09/assistments09_split_skill_sequence.parquet",
+                name="assistments09/split_skill_sequence",
+                digest="76d2d984a2ce84757491c868aaf203e6",
+            )
+        ]
+
+    def test_dataset_inputs_empty_when_nothing_was_consumed(
+        self, make_tiny_trainer: Callable[..., TinyTrainer]
+    ) -> None:
+        from types import SimpleNamespace
+
+        trainer = make_tiny_trainer()
+        assert trainer._dataset_inputs() == []  # no data source at all
+
+        trainer._data_src = SimpleNamespace(get_consumed_split_dataset=lambda: None)
+        assert trainer._dataset_inputs() == []
 
     def test_stage_result_fields(
         self, make_tiny_trainer: Callable[..., TinyTrainer]

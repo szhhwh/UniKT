@@ -20,6 +20,7 @@ from .inference_ops import InferenceOpsMixin
 from .metric_logger import (
     LocalMetricLogger,
     MetricLogger,
+    MlflowMetricLogger,
     SwanLabMetricLogger,
     WandbMetricLogger,
     build_default_metric_loggers,
@@ -42,6 +43,7 @@ __all__ = [
     "MemoryCleanupCallback",
     "MetricLogger",
     "MetricsAccumulator",
+    "MlflowMetricLogger",
     "MultiTrainer",
     "ProgressCallback",
     "RuntimeComponents",

@@ -382,8 +382,8 @@ class MultiTrainer(BaseTrainer):
     def _init_metric_logger(self) -> None:
         """Initialize the metric logging backend.
 
-        Local CSV logging is always enabled; cloud tracking (SwanLab or
-        W&B) is included unless ``--general.cloud_tracking false`` was set.
+        Local CSV logging is always enabled; cloud tracking (SwanLab, W&B or
+        MLflow) is included unless ``--general.cloud_tracking false`` was set.
         """
         from utils.config import config_to_dict
 
@@ -399,6 +399,9 @@ class MultiTrainer(BaseTrainer):
             tags=["cuda" if torch.cuda.is_available() else "cpu", "multi-stage"],
             config=config,
         )
+        dataset_inputs = self._dataset_inputs()
+        if dataset_inputs:
+            self.metric_logger.log_dataset_inputs(datasets=dataset_inputs)
 
     def _finish(self) -> None:
         """Summarize stage results and finalize metric logging.

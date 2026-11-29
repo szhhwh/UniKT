@@ -14,6 +14,12 @@ wheels/
 # Logs
 swanlog/
 runs/
+# MLflow local defaults: legacy file store, `mlflow server` sqlite backend store
+# and its artifact root
+mlruns/
+mlflow.db
+mlflow.db-*
+mlartifacts/
 
 # Data files
 data/
