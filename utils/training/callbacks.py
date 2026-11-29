@@ -568,6 +568,7 @@ class CheckpointCallback(Callback):
 
         self.best_metric: float | None = None
         self.best_epoch: int | None = None
+        self.best_metrics: dict[str, float] = {}
         self.best_model_state: dict | None = None
 
     def on_train_begin(self, epochs: int, **kwargs: Any) -> None:
@@ -582,6 +583,7 @@ class CheckpointCallback(Callback):
             return
         self.best_metric = None
         self.best_epoch = None
+        self.best_metrics = {}
         self.best_model_state = None
 
     def on_phase_end(
@@ -611,6 +613,7 @@ class CheckpointCallback(Callback):
 
         self.best_metric = current
         self.best_epoch = epoch
+        self.best_metrics = {**metrics, "loss": loss}
         snapshot = self.checkpoint_manager.save_weights(
             trainer.model, self.best_filename
         )

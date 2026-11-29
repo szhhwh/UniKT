@@ -113,9 +113,11 @@ MLflow tracking run: https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/r
 | 代码指纹 | `unikt.code_hash` 取 `model/<模型目录>/**/*.py` 与 `model/layers/**/*.py` 的 sha256 前 12 位；同一提交下的未提交改动靠它与 `.dirty` 一起区分 |
 | Artifacts | `run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log` |
 | Datasets | 本次 run 实际读取的 split 表（`split_question_sequence` 或 `split_skill_sequence`），含 digest 与 schema |
-| Logged Models | 训练成功且存在 `best_model.pth` 时，创建一条指向该 run 的模型记录（仅元数据，不上传权重） |
+| Logged Models | 训练成功后，每个已写入的最佳 checkpoint 对应一条 `READY` 的外部模型记录，关联来源 run 和该 checkpoint 的验证指标 |
 
-数据集血缘的 digest 直接取 `data/<dataset>/metadata.json` 中预处理阶段已记录的 md5，用于判断两次实验是否使用同一份数据；模型记录只保存指向 `run_dir` 的引用，加载仍需 `run_config.yaml` 与模型代码。
+数据集血缘的 digest 直接取 `data/<dataset>/metadata.json` 中预处理阶段已记录的 md5，用于判断两次实验是否使用同一份数据。
+
+外部模型记录包含本地 checkpoint 路径。单阶段训练记录 `best_model.pth`，ABKT 分别记录 `best_km_model.pth` 和 `best_am_model.pth`。加载使用 UniKT 的 `run_config.yaml`、模型代码和对应权重。模型版本发布由 MLflow Model Registry 单独管理。
 
 ```{note}
 模型权重（`best_model.pth` / `last_checkpoint.pth`）不上传到 MLflow artifact 库：单文件 20MB 以上，应交给对象存储或 DVC 管理。同名 CSV 若超过 20MB 也会被跳过。

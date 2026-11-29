@@ -303,11 +303,19 @@ class FakeCloudBackend:
 class FakeMlflowMetric:
     """Stand-in for ``mlflow.entities.Metric`` (positional construction)."""
 
-    def __init__(self, key: str, value: float, timestamp: int, step: int) -> None:
+    def __init__(
+        self,
+        key: str,
+        value: float,
+        timestamp: int,
+        step: int,
+        model_id: str | None = None,
+    ) -> None:
         self.key = key
         self.value = value
         self.timestamp = timestamp
         self.step = step
+        self.model_id = model_id
 
 
 class FakeMlflowParam:
@@ -416,7 +424,7 @@ class FakeMlflowClient:
             ("log_inputs", {"run_id": run_id, "datasets": list(datasets)})
         )
 
-    def create_logged_model(
+    def create_external_model(
         self,
         experiment_id: str,
         name: str | None = None,
@@ -427,7 +435,7 @@ class FakeMlflowClient:
     ) -> Any:
         self._backend.calls.append(
             (
-                "create_logged_model",
+                "create_external_model",
                 {
                     "experiment_id": experiment_id,
                     "name": name,
@@ -438,6 +446,11 @@ class FakeMlflowClient:
             )
         )
         return types.SimpleNamespace(model_id="model-1")
+
+    def log_outputs(self, run_id: str, models: Iterable[Any]) -> None:
+        self._backend.calls.append(
+            ("log_outputs", {"run_id": run_id, "models": list(models)})
+        )
 
     def set_terminated(self, run_id: str, status: str | None = None) -> None:
         self._backend.calls.append(
@@ -494,11 +507,23 @@ def inject_fake_cloud_logger(
         elif name == "mlflow":
             setattr(mod, "set_tracking_uri", backend.set_tracking_uri)
             setattr(mod, "MlflowClient", lambda: FakeMlflowClient(backend))
+            setattr(
+                mod,
+                "create_external_model",
+                FakeMlflowClient(backend).create_external_model,
+            )
 
             entities = types.ModuleType(f"{name}.entities")
             setattr(entities, "Metric", FakeMlflowMetric)
             setattr(entities, "Param", FakeMlflowParam)
             setattr(entities, "DatasetInput", FakeMlflowDatasetInput)
+            setattr(
+                entities,
+                "LoggedModelOutput",
+                lambda model_id, step: types.SimpleNamespace(
+                    model_id=model_id, step=step
+                ),
+            )
             setattr(mod, "entities", entities)
 
             data_mod = types.ModuleType(f"{name}.data")

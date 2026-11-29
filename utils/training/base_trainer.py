@@ -32,7 +32,12 @@ from .callbacks import (
 from .checkpoint import CheckpointManager
 from .early_stopping import EarlyStopping
 from .inference_ops import InferenceOpsMixin
-from .metric_logger import DatasetRef, MetricLogger, build_default_metric_loggers
+from .metric_logger import (
+    DatasetRef,
+    MetricLogger,
+    ModelCheckpoint,
+    build_default_metric_loggers,
+)
 from .metrics import MetricsAccumulator
 from .runtime_components import RuntimeComponents
 
@@ -147,6 +152,7 @@ class BaseTrainer(InferenceOpsMixin, ABC):
         # Terminal status reported to the metric backends; flipped in run() so
         # a crashed or interrupted run is not recorded as a success.
         self._run_status = "FINISHED"
+        self._model_checkpoints: list[ModelCheckpoint] = []
 
         # Multi-stage context (None/0 for single-stage)
         self._current_stage: str | None = None
@@ -521,33 +527,31 @@ class BaseTrainer(InferenceOpsMixin, ABC):
     def _finish_metric_logger(self) -> None:
         """Flush queued writes, upload run artifacts, then finalize the backend.
 
-        Each backend owns a separate async queue, so the local CSV queue must be
-        drained before files are collected — otherwise ``metrics_test.csv`` may
-        not exist yet, or the last rows may be missing from the upload. Artifact
-        upload runs before ``finish`` so it stays behind the metrics already
-        queued on the remote backend. ``finish`` sits in ``finally``: this runs
-        on the failure path too, and a collection error must not leave the
-        backend active (which would mask the original exception and, for
-        SwanLab, block tracking for every later run in the process). Backends
-        without an artifact store ignore ``log_artifacts``.
+        Drain the local CSV queue before collecting files, then wait for
+        uploads before reporting the terminal status. An interrupt while
+        waiting changes the status to ``KILLED`` before closing the backend.
         """
         assert self.metric_logger is not None, "build() must run first"
         try:
-            try:
+            self.metric_logger.flush()
+            artifacts = collect_run_artifacts(self.log_dir)
+            if artifacts:
+                self.metric_logger.log_artifacts(paths=artifacts)
                 self.metric_logger.flush()
-                artifacts = collect_run_artifacts(self.log_dir)
-                if artifacts:
-                    self.metric_logger.log_artifacts(paths=artifacts)
-            except KeyboardInterrupt:
-                # Killed while draining uploads: record it, then still try to
-                # terminate the remote run below before the interrupt escapes.
-                self._run_status = "KILLED"
-                raise
+            if self._run_status == "FINISHED" and self._model_checkpoints:
+                assert self.checkpoint_manager is not None, "build() must run first"
+                saved = self.checkpoint_manager.flush()
+                self.metric_logger.log_model_checkpoints(
+                    checkpoints=[c for c in self._model_checkpoints if c.path in saved]
+                )
+                self.metric_logger.flush()
+        except KeyboardInterrupt:
+            self._run_status = "KILLED"
+            raise
         finally:
-            # A second Ctrl-C during the closing request must not skip it: the
-            # remote run would stay RUNNING. Same rule as release() in _finish.
-            with suppress(KeyboardInterrupt):
+            try:
                 self.metric_logger.log_run_status(status=self._run_status)
+            finally:
                 self.metric_logger.finish()
         logger.debug("Metric logging finished")
 
@@ -565,6 +569,7 @@ class BaseTrainer(InferenceOpsMixin, ABC):
 
         self._run_start_time = time.perf_counter()
         self._run_status = "FINISHED"
+        self._model_checkpoints.clear()
 
         try:
             # Inside the guard: init creates the remote run (and writes params),
@@ -683,6 +688,23 @@ class BaseTrainer(InferenceOpsMixin, ABC):
         logger.info("Training complete")
         self._train_end_time = time.perf_counter()
         self.callback_manager.on_train_end(trainer=self)
+
+        if (
+            checkpoint_cb
+            and checkpoint_cb.best_filename
+            and checkpoint_cb.best_epoch is not None
+        ):
+            self._model_checkpoints.append(
+                ModelCheckpoint(
+                    path=os.path.join(
+                        checkpoint_cb.checkpoint_manager.log_dir,
+                        checkpoint_cb.best_filename,
+                    ),
+                    stage=self._current_stage,
+                    step=checkpoint_cb.best_epoch + self._metric_step_offset,
+                    metrics=checkpoint_cb.best_metrics,
+                )
+            )
 
         return StageResult(
             name=self._current_stage,

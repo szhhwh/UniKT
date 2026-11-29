@@ -12,6 +12,7 @@ import csv
 import pathlib
 from collections.abc import Callable
 from pathlib import Path
+from threading import Event
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 import pytest
@@ -139,6 +140,9 @@ class _RecordingMetricLogger:
     def log_run_status(self, *, status: str = "FINISHED") -> None:
         self.calls.append("log_run_status")
         self.finish_status = status
+
+    def log_model_checkpoints(self, **kwargs: Any) -> None:
+        self.calls.append("log_model_checkpoints")
 
     def finish(self) -> None:
         self.calls.append("finish")
@@ -343,6 +347,7 @@ class TestRunLifecycle:
         assert rec_logger.calls == [
             "flush",
             "log_artifacts",
+            "flush",
             "log_run_status",
             "finish",
         ]
@@ -406,6 +411,48 @@ class TestRunLifecycle:
 
         assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
         assert rec_logger.finish_status == "KILLED"
+
+    def test_interrupt_during_async_upload_terminates_run(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        proxy = AsyncMetricLoggerProxy(cast(MetricLogger, rec_logger))
+        trainer.metric_logger = MetricLoggerComposite([proxy])
+        release_upload = Event()
+        record_upload = rec_logger.log_artifacts
+        queue_upload = proxy.log_artifacts
+
+        def upload(**kwargs: Any) -> None:
+            release_upload.wait()
+            record_upload(**kwargs)
+
+        def queue_interruptible_upload(**kwargs: Any) -> None:
+            queue_upload(**kwargs)
+            future = proxy._futures[-1]
+            wait_for_upload = future.result
+
+            def interrupt() -> None:
+                monkeypatch.setattr(future, "result", wait_for_upload)
+                release_upload.set()
+                raise KeyboardInterrupt
+
+            monkeypatch.setattr(future, "result", interrupt)
+
+        monkeypatch.setattr(rec_logger, "log_artifacts", upload)
+        monkeypatch.setattr(proxy, "log_artifacts", queue_interruptible_upload)
+        try:
+            with pytest.raises(KeyboardInterrupt):
+                trainer.run()
+        finally:
+            release_upload.set()
+            proxy.close()
+
+        assert rec_logger.calls[-3:] == ["log_artifacts", "log_run_status", "finish"]
+        assert rec_logger.finish_status == "KILLED"
+        assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
 
     def test_forward_pass_failure_still_runs_finish(
         self,

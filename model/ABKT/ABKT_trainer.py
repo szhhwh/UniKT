@@ -334,10 +334,6 @@ class ABKTTrainer(MultiTrainer):
         if self._current_stage == "km":
             return self.loss(outputs["y_hat"], outputs["y_label"])
 
-        # Validation has no g/w, so fall back to BCE on the combined prediction
-        if "g" not in outputs or "w" not in outputs:
-            y_hat = outputs["y_hat"].clamp(1e-6, 1 - 1e-6)
-            return F.binary_cross_entropy(y_hat, outputs["y_label"])
         return self.loss(
             outputs["am_pred"],
             outputs["km_pred"],
@@ -346,6 +342,13 @@ class ABKTTrainer(MultiTrainer):
             outputs["u_norm"],
             outputs["i_norm"],
         )
+
+    def _compute_eval_loss(self, outputs: dict) -> torch.Tensor:
+        """Evaluate AM's combined prediction with BCE on holdout rows."""
+        if self._current_stage == "am":
+            y_hat = outputs["y_hat"].clamp(1e-6, 1 - 1e-6)
+            return F.binary_cross_entropy(y_hat, outputs["y_label"])
+        return super()._compute_eval_loss(outputs)
 
     def on_stage_complete(self, name: str, result) -> None:
         """KM 阶段结束后计算 boosting 残差，供 AM 阶段使用。"""

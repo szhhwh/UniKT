@@ -29,6 +29,7 @@ from utils.training.metric_logger import (
     MetricLogger,
     MetricLoggerComposite,
     MlflowMetricLogger,
+    ModelCheckpoint,
     SwanLabMetricLogger,
     WandbMetricLogger,
     _async_enabled,
@@ -916,9 +917,11 @@ class TestMlflowDatasetAndModel:
         monkeypatch.setattr(
             provenance_module, "model_code_hash", lambda name, root: "c0ffee123456"
         )
-        (tmp_path / "best_model.pth").write_text("weights")
         logger, backend = self._init(
             monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path
+        )
+        logger.log_model_checkpoints(
+            checkpoints=[ModelCheckpoint(str(tmp_path / "best_model.pth"), None, 0, {})]
         )
         logger.log_run_status(status="FINISHED")
         logger.finish()
@@ -928,52 +931,44 @@ class TestMlflowDatasetAndModel:
         assert run_tags["mlflow.source.git.dirty"] == "true"
         assert run_tags["unikt.code_hash"] == "c0ffee123456"
 
-        model_tags = _mlflow_calls(backend, "create_logged_model")[0]["tags"]
+        model_tags = _mlflow_calls(backend, "create_external_model")[0]["tags"]
         assert model_tags["mlflow.source.git.commit"] == "a" * 40
         assert model_tags["unikt.code_hash"] == "c0ffee123456"
         assert model_tags["unikt.checkpoint"] == "best_model.pth"
 
-    def test_successful_finish_creates_a_logged_model_record(
+    def test_stage_checkpoint_creates_an_external_model_with_linked_metrics(
         self,
         monkeypatch: pytest.MonkeyPatch,
         inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
         tmp_path: Path,
     ) -> None:
-        (tmp_path / "best_model.pth").write_text("weights")
+        checkpoint = tmp_path / "best_km_model.pth"
         logger, backend = self._init(
             monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path
         )
 
+        logger.log_model_checkpoints(
+            checkpoints=[ModelCheckpoint(str(checkpoint), "km", 2, {"auc": 0.8})]
+        )
         logger.log_run_status(status="FINISHED")
         logger.finish()
 
-        record = _mlflow_calls(backend, "create_logged_model")[0]
+        record = _mlflow_calls(backend, "create_external_model")[0]
         assert record["experiment_id"] == "exp-1"
         assert record["source_run_id"] == "run-1"
-        assert record["name"] == "run0"
+        assert record["name"] == "run0_km"
         assert record["model_type"] == "pytorch"
-        assert record["tags"]["unikt.checkpoint"] == "best_model.pth"
-
-    def test_failed_finish_and_missing_checkpoint_skip_the_model_record(
-        self,
-        monkeypatch: pytest.MonkeyPatch,
-        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
-        tmp_path: Path,
-    ) -> None:
-        (tmp_path / "best_model.pth").write_text("weights")
-        logger, backend = self._init(
-            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path
+        assert record["tags"]["unikt.checkpoint_path"] == str(checkpoint)
+        assert record["tags"]["unikt.stage"] == "km"
+        metric = _mlflow_calls(backend, "log_batch")[-1]["metrics"][0]
+        assert (metric.key, metric.value, metric.step, metric.model_id) == (
+            "checkpoint/km/val/auc",
+            0.8,
+            2,
+            "model-1",
         )
-        logger.log_run_status(status="FAILED")
-        logger.finish()
-        assert _mlflow_calls(backend, "create_logged_model") == []
-
-        logger2, backend2 = self._init(
-            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path / "no_ckpt"
-        )
-        logger2.log_run_status(status="FINISHED")
-        logger2.finish()
-        assert _mlflow_calls(backend2, "create_logged_model") == []
+        output = _mlflow_calls(backend, "log_outputs")[0]["models"][0]
+        assert (output.model_id, output.step) == ("model-1", 2)
 
 
 class TestRedactCredentials:

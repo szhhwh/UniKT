@@ -414,23 +414,30 @@ msgstr "Logged Models"
 
 #: ../../source/user-guides/experiment-tracking.md
 #: f0220c095dc44e12975831d3c7af4dd4
-msgid "训练成功且存在 `best_model.pth` 时，创建一条指向该 run 的模型记录（仅元数据，不上传权重）"
+msgid "训练成功后，每个已写入的最佳 checkpoint 对应一条 `READY` 的外部模型记录，关联来源 run 和该 checkpoint 的验证指标"
 msgstr ""
-"When training succeeds and `best_model.pth` exists, a model record "
-"pointing at this run is created (metadata only, no weights uploaded)"
+"After successful training, each saved best checkpoint has a `READY` external "
+"model record linked to its source run and validation metrics."
 
 #: ../../source/user-guides/experiment-tracking.md:118
 #: 4658ee229b064ce79d1f57db4f52c42a
 msgid ""
 "数据集血缘的 digest 直接取 `data/<dataset>/metadata.json` 中预处理阶段已记录的 "
-"md5，用于判断两次实验是否使用同一份数据；模型记录只保存指向 `run_dir` 的引用，加载仍需 `run_config.yaml` "
-"与模型代码。"
+"md5，用于判断两次实验是否使用同一份数据。"
 msgstr ""
 "The lineage digest is the md5 the preprocessing stage already recorded "
 "in `data/<dataset>/metadata.json`, which tells you whether two "
-"experiments used the same data. A model record only stores a reference "
-"to the `run_dir`; loading still needs `run_config.yaml` and the model "
-"code."
+"experiments used the same data."
+
+#: ../../source/user-guides/experiment-tracking.md:120
+msgid ""
+"外部模型记录包含本地 checkpoint 路径。单阶段训练记录 `best_model.pth`，ABKT 分别记录 `best_km_model.pth` 和 `best_am_model.pth`。"
+"加载使用 UniKT 的 `run_config.yaml`、模型代码和对应权重。模型版本发布由 MLflow Model Registry 单独管理。"
+msgstr ""
+"External model records include the local checkpoint path. Single-stage "
+"training records `best_model.pth`. ABKT records `best_km_model.pth` and "
+"`best_am_model.pth` separately. Loading uses UniKT's `run_config.yaml`, model "
+"code, and corresponding weights. Publish model versions through MLflow Model Registry."
 
 #: ../../source/user-guides/experiment-tracking.md:121
 #: a021ea7223524b7999bee152bb530bf7

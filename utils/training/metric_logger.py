@@ -57,6 +57,16 @@ class DatasetRef:
     digest: str | None = None
 
 
+@dataclass(frozen=True)
+class ModelCheckpoint:
+    """A best checkpoint and the validation metrics that selected it."""
+
+    path: str
+    stage: str | None
+    step: int
+    metrics: dict[str, float]
+
+
 class MetricLogger(ABC):
     """Abstract base class for metric logging backends.
 
@@ -207,6 +217,9 @@ class MetricLogger(ABC):
         Args:
             status: Terminal status of the run.
         """
+
+    def log_model_checkpoints(self, *, checkpoints: Sequence[ModelCheckpoint]) -> None:
+        """Record saved best checkpoints from a completed training run."""
 
     @abstractmethod
     def finish(self) -> None:
@@ -830,11 +843,9 @@ class MlflowMetricLogger(MetricLogger):
     DagsHub and any self-hosted server. The ``dagshub`` SDK is not used because
     ``dagshub.init()`` also rewrites ``.dvc/config`` and the git remote.
 
-    Writes go through :class:`mlflow.MlflowClient`, never the fluent API: the
-    fluent active run lives in a thread-local stack, and ``log_*`` runs on
-    :class:`AsyncMetricLoggerProxy`'s worker thread. ``step`` is forwarded
-    unchanged because MLflow only requires it to be non-decreasing per metric
-    key, which the framework's per-key counters already satisfy.
+    Tracking calls pass explicit run IDs because ``log_*`` runs on the
+    background worker. External model creation also receives the source run
+    and experiment IDs explicitly.
     """
 
     def __init__(self) -> None:
@@ -855,7 +866,6 @@ class MlflowMetricLogger(MetricLogger):
         self._client: Any = None
         self._run_id: str | None = None
         self._initialized = False
-        self._log_dir: str | None = None
         self._run_name: str | None = None
         self._experiment_id: str | None = None
         self._provenance: dict[str, str] = {}
@@ -874,8 +884,7 @@ class MlflowMetricLogger(MetricLogger):
         """Create the MLflow run and log its hyperparameters.
 
         Args:
-            log_dir: Run output dir; checked at ``finish`` for the checkpoint
-                that turns the run into a Logged Model record.
+            log_dir: Run output directory (unused by MLflow).
             experiment_name: MLflow run name (the run-directory basename).
             group: Model class name, used when the config carries no model name.
             tags: Extra run tags (hardware, fold, ...).
@@ -921,7 +930,6 @@ class MlflowMetricLogger(MetricLogger):
         self._client = client
         self._run_id = run.info.run_id
         self._initialized = True
-        self._log_dir = log_dir
         self._run_name = experiment_name
         self._experiment_id = experiment_id
 
@@ -981,40 +989,52 @@ class MlflowMetricLogger(MetricLogger):
         except Exception as e:
             logger.warning(f"MLflow log_inputs failed: {redact_credentials(str(e))}")
 
-    def _log_model_record(self) -> None:
-        """Create a Logged Model record pointing back at this run's checkpoint.
+    def log_model_checkpoints(self, *, checkpoints: Sequence[ModelCheckpoint]) -> None:
+        """Log external models for the run's best checkpoints."""
+        if not self._initialized:
+            return
+        import mlflow
+        from mlflow.entities import LoggedModelOutput
 
-        Metadata only: the weights stay a run artifact, so DagsHub's Models tab
-        lists ``<run name>`` with its dataset/fold tags without re-uploading tens
-        of megabytes, and loading still goes through ``run_config.yaml`` + the
-        model class. The record carries the same git commit / dirty flag / code
-        fingerprint as the run, so two records built from different model code
-        are distinguishable without opening the run.
-        """
-        if not self._log_dir or not self._experiment_id:
-            return
-        checkpoint = os.path.join(self._log_dir, "best_model.pth")
-        if not os.path.isfile(checkpoint):
-            return
-        model_tags = {
-            "unikt.checkpoint": os.path.basename(checkpoint),
-            "unikt.load": "state_dict + run_config.yaml",
-            **self._provenance,
-        }
-        if self._code_hash:
-            model_tags["unikt.code_hash"] = self._code_hash
-        try:
-            self._client.create_logged_model(
-                experiment_id=self._experiment_id,
-                name=self._run_name,
-                source_run_id=self._run_id,
-                model_type="pytorch",
-                tags=model_tags,
-            )
-        except Exception as e:
-            logger.warning(
-                f"MLflow logged-model record failed: {redact_credentials(str(e))}"
-            )
+        outputs = []
+        for checkpoint in checkpoints:
+            name = self._run_name
+            tags = {
+                **self._provenance,
+                "unikt.checkpoint": os.path.basename(checkpoint.path),
+                "unikt.checkpoint_path": os.path.abspath(checkpoint.path),
+                "unikt.load": "state_dict + run_config.yaml",
+            }
+            if checkpoint.stage:
+                name = f"{name}_{checkpoint.stage}"
+                tags["unikt.stage"] = checkpoint.stage
+            if self._code_hash:
+                tags["unikt.code_hash"] = self._code_hash
+            try:
+                model = mlflow.create_external_model(
+                    experiment_id=self._experiment_id,
+                    name=name,
+                    source_run_id=self._run_id,
+                    model_type="pytorch",
+                    tags=tags,
+                )
+                outputs.append(LoggedModelOutput(model.model_id, checkpoint.step))
+                prefix = self._prefix("val", checkpoint.stage)
+                self._log_metrics(
+                    {
+                        f"checkpoint/{prefix}{key}": value
+                        for key, value in checkpoint.metrics.items()
+                    },
+                    checkpoint.step,
+                    model_id=model.model_id,
+                )
+            except Exception as e:
+                logger.warning(
+                    f"MLflow model logging failed for {checkpoint.path}: "
+                    f"{redact_credentials(str(e))}"
+                )
+        if outputs:
+            self._client.log_outputs(self._run_id, outputs)
 
     @staticmethod
     def _ensure_experiment(client: Any, name: str) -> str:
@@ -1066,7 +1086,9 @@ class MlflowMetricLogger(MetricLogger):
         """Build an MLflow metric prefix from phase and optional stage."""
         return f"{stage}/{phase}/" if stage else f"{phase}/"
 
-    def _log_metrics(self, payload: dict[str, float], step: int) -> None:
+    def _log_metrics(
+        self, payload: dict[str, float], step: int, *, model_id: str | None = None
+    ) -> None:
         """Log a ``{key: value}`` payload at ``step`` in one batched request."""
         if not self._initialized or not payload:
             return
@@ -1074,7 +1096,7 @@ class MlflowMetricLogger(MetricLogger):
 
         timestamp = int(time.time() * 1000)
         metrics = [
-            Metric(name, float(value), timestamp, max(int(step), 0))
+            Metric(name, float(value), timestamp, max(int(step), 0), model_id=model_id)
             for name, value in payload.items()
             if value is not None
         ]
@@ -1186,14 +1208,12 @@ class MlflowMetricLogger(MetricLogger):
                 )
 
     def log_run_status(self, *, status: str) -> None:
-        """Record the run's terminal status, creating a model record on success.
+        """Record the run's terminal status.
 
         Args:
             status: ``FINISHED``, ``FAILED`` or ``KILLED``.
         """
         self._status = status
-        if status == "FINISHED":
-            self._log_model_record()
 
     def finish(self) -> None:
         """Terminate the MLflow run with the status reported to log_run_status."""
@@ -1281,6 +1301,10 @@ class MetricLoggerComposite(MetricLogger):
     def log_run_status(self, **kwargs: Any) -> None:
         """Report the run status to all backends."""
         self._fanout("log_run_status", **kwargs)
+
+    def log_model_checkpoints(self, **kwargs: Any) -> None:
+        """Record checkpoints on backends with model tracking."""
+        self._fanout("log_model_checkpoints", **kwargs)
 
     def finish(self) -> None:
         """Finish logging on all backends."""
@@ -1391,16 +1415,21 @@ class AsyncMetricLoggerProxy(MetricLogger):
         """Report the run status asynchronously."""
         self._submit("log_run_status", **kwargs)
 
+    def log_model_checkpoints(self, **kwargs: Any) -> None:
+        """Record saved checkpoints asynchronously."""
+        self._submit("log_model_checkpoints", **kwargs)
+
     def flush(self) -> None:
         """Wait for all pending log calls to finish, logging any exceptions."""
-        futures, self._futures = self._futures, []
-        for fut in futures:
+        # Keep the pending writes available to finish() if this wait is interrupted.
+        for fut in self._futures:
             try:
                 fut.result()
             except Exception as e:
                 logger.warning(
                     f"Async metric logging failed: {redact_credentials(str(e))}"
                 )
+        self._futures.clear()
 
     def finish(self) -> None:
         """Drain pending logs, then finish the backend on the main thread.
@@ -1550,6 +1579,7 @@ __all__ = [
     "MetricLogger",
     "MetricLoggerComposite",
     "MlflowMetricLogger",
+    "ModelCheckpoint",
     "SwanLabMetricLogger",
     "WandbMetricLogger",
     "build_default_metric_loggers",
