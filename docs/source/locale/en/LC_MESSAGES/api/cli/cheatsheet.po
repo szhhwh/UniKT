@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 23:00+0800\n"
+"POT-Creation-Date: 2026-11-29 21:25+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: ../../source/api/cli/cheatsheet.md:1 6114d7a7be974581ad8a540d60520012
+#: ../../source/api/cli/cheatsheet.md:1 3d49a1872a74499f883616b8f9d30f12
 msgid "命令行速查表"
 msgstr "Command Line Cheatsheet"
 
-#: ../../source/api/cli/cheatsheet.md:3 09d43215590648098bff2db55d82eaa2
+#: ../../source/api/cli/cheatsheet.md:3 81288f50b2b24aba8da37a26514bcc6a
 msgid ""
 "UniKT 基于 [jsonargparse](https://jsonargparse.readthedocs.io/) "
 "构建了类型安全、分层解耦的命令行解析系统。所有 CLI 参数直接映射到强类型的 Dataclass（`RunConfig` "
@@ -35,499 +35,499 @@ msgstr ""
 "tree), featuring automatic type casting, validity checks, and "
 "hierarchical namespaces."
 
-#: ../../source/api/cli/cheatsheet.md:7 5baf70d28f324eb1ab0433687f53b256
+#: ../../source/api/cli/cheatsheet.md:7 14073fb202dd4bc0b8f0e1094071642f
 msgid "核心参数与简写"
 msgstr "Core Parameters and Shorthands"
 
-#: ../../source/api/cli/cheatsheet.md:9 e2b44cd7efd844d9b41f2d2adabc616a
+#: ../../source/api/cli/cheatsheet.md:9 70ed045ca8274c00b6cdf00c93ec8a09
 msgid "在所有主入口（`train.py`、`optuna_search.py` 等）中，为了提升输入效率，仅有两个高频参数保留单字母短标志："
 msgstr ""
 "Across all main entry points (`train.py`, `optuna_search.py`, etc.), to "
 "maximize input efficiency, only two high-frequency parameters retain "
 "single-letter short flags:"
 
-#: ../../source/api/cli/cheatsheet.md e5c30205884e458a9612d1bb20b8e856
+#: ../../source/api/cli/cheatsheet.md 004e834bdb7c4ff59cbde1d2dfe5b03e
 msgid "短参数"
 msgstr "Short Flag"
 
-#: ../../source/api/cli/cheatsheet.md ab1aebaa7af44651ae0c0e6acdf934fc
+#: ../../source/api/cli/cheatsheet.md e8810e0a0eab493abfe17ef708b7d342
 msgid "完整层级参数"
 msgstr "Full Hierarchical Parameter"
 
-#: ../../source/api/cli/cheatsheet.md 1abbc4683ed447668cedb9fd4987a9cf
-#: 271ad1c3b84445f7a13aa27da296e7d9 51c8a0fe0316494daa0700de1b670b10
-#: aab1eeea93f4493c9ac8ccf9aa9ea217 bab2193365f7455b964c64460bbf93e5
-#: eab8f176efb14de2880769f37036203a
+#: ../../source/api/cli/cheatsheet.md 01a64645332a4094a014bd9087cbe78e
+#: 056bc1cfeb424e9bb21f13b835dfaaa4 0816dfc077794ed3ae78baf623b4170f
+#: 1e47ba12fe20440788ccf7613a0ca457 634274c668374e0e95739fcdc8cceca3
+#: ff2a9b2802bf46c0a351a8eb1bb44530
 msgid "类型"
 msgstr "Type"
 
-#: ../../source/api/cli/cheatsheet.md 194f38defd5c43bea709a6dfabda1255
+#: ../../source/api/cli/cheatsheet.md 17378926c175476b8d46b5903e921e9b
 msgid "说明"
 msgstr "Description"
 
-#: ../../source/api/cli/cheatsheet.md b9a0edcc69cd46de92e84abae0275410
+#: ../../source/api/cli/cheatsheet.md 75d5ad2b855f44548e161e7d267e8159
 msgid "示例"
 msgstr "Example"
 
-#: ../../source/api/cli/cheatsheet.md 84935341976c4a348d6ec32f186fe482
+#: ../../source/api/cli/cheatsheet.md 7deb50b18f6745438ab7aea93c5ccef3
 msgid "`-m`"
 msgstr "`-m`"
 
-#: ../../source/api/cli/cheatsheet.md c40a6669759c46ae8e0fa52730cdaf3f
+#: ../../source/api/cli/cheatsheet.md 4a7c7f0399804c5e90897c282dd27f47
 msgid "`--experiment.model_name`"
 msgstr "`--experiment.model_name`"
 
-#: ../../source/api/cli/cheatsheet.md 0fc340b40e1a41079e4fd805dd5fd422
-#: 66c53c20266d487b8e24751a9123e9f1 911a136c4e7e4f0289e5542bd35f35ba
-#: e191bf98a4dd49b4b8008a979f7356fd
+#: ../../source/api/cli/cheatsheet.md 1adae61dcc884ab9b1dddb1c58554c7a
+#: 8c73e3b81c234e64a069a9a9f2222ffb c3c6fab88acc46c7ad256036edd7837a
+#: e86c7a9c608b45a79123aab43ebb440c
 msgid "`str`"
 msgstr "`str`"
 
-#: ../../source/api/cli/cheatsheet.md 42241d528ce1478786372163e90d945c
+#: ../../source/api/cli/cheatsheet.md 3c9048e011f94ad2bcfd13388a129154
 msgid "注册的模型名称（严格大小写敏感）"
 msgstr "Registered model name (strictly case-sensitive)"
 
-#: ../../source/api/cli/cheatsheet.md 3ac8029ba90f4eb59d273f7a497ef2be
+#: ../../source/api/cli/cheatsheet.md 492dd1546b6d4f09941cf0c1f9e035c3
 msgid "`-m DKT` 或 `-m GIKT`"
 msgstr "`-m DKT` or `-m GIKT`"
 
-#: ../../source/api/cli/cheatsheet.md 6fb631249ea34bc89f66826fd8b2fe76
+#: ../../source/api/cli/cheatsheet.md acf691ecf321437dba210f41361906b3
 msgid "`-d`"
 msgstr "`-d`"
 
-#: ../../source/api/cli/cheatsheet.md f12ffbfe35784625baec0460a2e9a94a
+#: ../../source/api/cli/cheatsheet.md cc5dbf1398b84f38b02affa6e70d8abb
 msgid "`--data.dataset`"
 msgstr "`--data.dataset`"
 
-#: ../../source/api/cli/cheatsheet.md 5a17b8369c6d4a89a45a9195491fe403
+#: ../../source/api/cli/cheatsheet.md 269a7bc7702247169c7db3c5ab3aa656
 msgid "注册的数据集名称"
 msgstr "Registered dataset name"
 
-#: ../../source/api/cli/cheatsheet.md ec7a0ce5a49e4e0b9609cb245611417b
+#: ../../source/api/cli/cheatsheet.md ddadc618a70d42508d2c73896cef4349
 msgid "`-d assistments09` 或 `-d ednet_kt1`"
 msgstr "`-d assistments09` or `-d ednet_kt1`"
 
-#: ../../source/api/cli/cheatsheet.md:18 b986b5e9b21940d2818da1249632f7b4
+#: ../../source/api/cli/cheatsheet.md:18 2f3890686d4b4a8290d501c9619183a8
 msgid "分层参数速查表"
 msgstr "Hierarchical Parameter Cheatsheet"
 
-#: ../../source/api/cli/cheatsheet.md:20 328717adee234e4a8e03dfe146844752
+#: ../../source/api/cli/cheatsheet.md:20 86cc1aee0ce949e6a54f7c8eec19743b
 msgid "UniKT 的参数按关注点划分到顶层命名空间中。使用 `--<节点>.<字段>` 语法传递参数："
 msgstr ""
 "UniKT's parameters are partitioned into top-level namespaces by concerns."
 " Pass parameters using the `--<node>.<field>` syntax:"
 
-#: ../../source/api/cli/cheatsheet.md:22 c9ab9839b1b14eb486ea183ac1fd8b7b
+#: ../../source/api/cli/cheatsheet.md:22 640baf42a56c4938a265fd39794734fa
 msgid "1. 通用运行时参数 (`--general.*`)"
 msgstr "1\\. General Runtime Parameters (`--general.*`)"
 
-#: ../../source/api/cli/cheatsheet.md:24 655e0d4ffb73499dabf52166b20cf6b1
+#: ../../source/api/cli/cheatsheet.md:24 bb03660ccf0b4d9b8be1c0a3f8a62882
 msgid "控制设备分配、随机种子、实验工件与追踪平台："
 msgstr ""
 "Control device assignment, random seeds, experiment artifacts, and "
 "tracking platforms:"
 
-#: ../../source/api/cli/cheatsheet.md 01342d471b1f4a448118e17f9c39e9ac
-#: 28bbf5acbc9c4b9ea6edf2667077f213 439fc72b7e39486aaa6814cfa202ecb3
-#: 65a3bf99191e444f840ca82bfb7d2789 91da4a508b8a486fb89e87e312da5cee
+#: ../../source/api/cli/cheatsheet.md 5462c88a7c0e4685afd2cd5a581b2c94
+#: 9748db2c2fe548f7bc329ddca8e2e209 acc78ebd26f741858f07ad37e65fa886
+#: b4076e7a11ec4c4b8a0d5ea0bac1c099 e271d516144c492fb6caf6314ed4700e
 msgid "参数"
 msgstr "Parameter"
 
-#: ../../source/api/cli/cheatsheet.md 125855833fc14836878afec89e1777c8
-#: 19e4f5fc5aab471f905e8abc1e63e745 644efa0caa544da4b8a0747554aaa822
-#: 7d7897283f5847ff9aa099d2f362ef3f b6afd8bca5014d1e9455cd213617e43c
+#: ../../source/api/cli/cheatsheet.md 4fd2817daa9840cd9f75aa69566ab877
+#: 761828cdd18446a98753eda4895b200a b4f0460f06964a1daecbbfd2ed693fa1
+#: c15e2b95710e449ba51b12929c79a21e ee1e34d9234d48c59f7ff7a72d188c23
 msgid "默认值"
 msgstr "Default"
 
-#: ../../source/api/cli/cheatsheet.md 08f6aa0bd29643e8b54400c5762614e3
-#: 22cd63da950f4f80a838ee94104937f1 9b55a21c9fa44fc892c8938933bf66a3
-#: b116cff7137b4326bb40cf7e78c318fd c2d2f94e9c3245a393529f230cb32a2b
+#: ../../source/api/cli/cheatsheet.md 4345015bc646464a9f8ed80b89193bf5
+#: 55f06d75582c43f1a909ad7d08b13eb4 5fc39887e2fc42459e16f3c80cda48e1
+#: 7d0889bb1a52449cbbd72ba166b8b40e 9f556b15896442e69f6523ede6c50fff
 msgid "作用与说明"
 msgstr "Function and Description"
 
-#: ../../source/api/cli/cheatsheet.md 47659fd18f23417aad908ef0c1b9d93a
+#: ../../source/api/cli/cheatsheet.md 5ac9483b96994c50b4ebe32667e9e477
 msgid "`--general.device`"
 msgstr "`--general.device`"
 
-#: ../../source/api/cli/cheatsheet.md 3e2582cb104f4bafae9932e719e0fa42
+#: ../../source/api/cli/cheatsheet.md c3c96deb9b6c4f8ba7a9e0dd7da1c2ff
 msgid "`null` (自动检测)"
 msgstr "`null` (auto-detect)"
 
-#: ../../source/api/cli/cheatsheet.md 9b2852a83279433f8474b1edcedc7a5e
+#: ../../source/api/cli/cheatsheet.md 3940e578e55c4a57b77bae64bb054423
 msgid "指定执行硬件：`cuda`, `cuda:0`, `cpu` 等"
 msgstr "Specify execution hardware: `cuda`, `cuda:0`, `cpu`, etc."
 
-#: ../../source/api/cli/cheatsheet.md 8bceb4f5ed7244cd814d00b039c8d204
+#: ../../source/api/cli/cheatsheet.md 19a2bdce9d4748feae2103ad44dcde24
 msgid "`--general.seed`"
 msgstr "`--general.seed`"
 
-#: ../../source/api/cli/cheatsheet.md 10d42c6727fb4e438b2956a04b42540b
-#: 6a59e0ba7b344df188ad25accd3d5cda a0d73cd3246f46899a103351fc8d5890
-#: bb685ab2d3834798b4ec8b91117710a4 bb712e6af4394758a55671dec7121da0
-#: bccbd7039ebd41afba7bb515f8097d99 cafc1fe98d34420ea44739be4c71c345
-#: dac26320b29d47babacd16e743274b61 eb9c3e352c8b44ec8933a83d5368fb87
+#: ../../source/api/cli/cheatsheet.md 0f23d0cd455a4083a5070ed86e1ecb05
+#: 2189c72a730a44ba82e3c0f06a0fee08 8d106920babd4bc9afd9f66a9c976ac2
+#: 9639efe29d65422c855af203082efb1e b3bb1d05f0a24c25bf573cc535aa042e
+#: cf653414c2e745f7b6f758f0ede88aea d8d0d3768e924bb88e653e541ed5a013
+#: e4872128adec444dbb05d3974b476f06 f649e78d9b5c49979eb388e48e59367e
 msgid "`int`"
 msgstr "`int`"
 
-#: ../../source/api/cli/cheatsheet.md f0adcc8b388841d39beee410572a014f
+#: ../../source/api/cli/cheatsheet.md 57b159c08b8e4480a750f07aa65ca307
 msgid "`42`"
 msgstr "`42`"
 
-#: ../../source/api/cli/cheatsheet.md abba0becbbbd43a08de7cd31923c169f
+#: ../../source/api/cli/cheatsheet.md a49755e3c6b142888dc33c7b391b9818
 msgid "全局随机种子（同步设置 Python、NumPy、PyTorch 及 CUDA）"
 msgstr "Global random seed (synchronously sets Python, NumPy, PyTorch, and CUDA)"
 
-#: ../../source/api/cli/cheatsheet.md 30baa91f4b8048eb9671dab7dd27b877
+#: ../../source/api/cli/cheatsheet.md c4b6ebe9ca7e4cddb76652410f8c1a58
 msgid "`--general.deterministic`"
 msgstr "`--general.deterministic`"
 
-#: ../../source/api/cli/cheatsheet.md 6e902c12bbe944a89344fe6e9f56adcd
-#: 936e879e33e84529ac6be37afa2c808b b381c20228b64ac1b7a982efff85d1b4
-#: e33149ba4979433e84a50143592a5386 e8c9364c05ea4ea4af584f905a7f0eba
+#: ../../source/api/cli/cheatsheet.md 4bd014b470054a248e303c05ffa22801
+#: 63a27ba2fd714acba0ad61f87cf4d7a9 8209d31cb88a44839693b0c0b3de4a3c
+#: 92c501c4db9c4d95a879432bcc47a057 dae04f24d61a4c98b7c0f06bc0f55a46
 msgid "`bool`"
 msgstr "`bool`"
 
-#: ../../source/api/cli/cheatsheet.md 441acf6e280847ef995e8e14b8fbd2c4
-#: f539d0352689497085c7b58160372b27
+#: ../../source/api/cli/cheatsheet.md 626b5f5c3feb42f1bb308e782d94e40c
+#: a95b7043f0564685995bde773e5abb01
 msgid "`true`"
 msgstr "`true`"
 
-#: ../../source/api/cli/cheatsheet.md 650760a237454e26b38ec409805758fb
+#: ../../source/api/cli/cheatsheet.md 8121c56e5098439b9d1fe31552577ddd
 msgid "是否启用确定性算法，确保结果可复现"
 msgstr "Whether to enable deterministic algorithms to ensure reproducible results"
 
-#: ../../source/api/cli/cheatsheet.md 17364317e4ba4cbda9a2fa11b03e993f
+#: ../../source/api/cli/cheatsheet.md c86d1159c257432883ee74970d06bc34
 msgid "`--general.cloud_tracking`"
 msgstr "`--general.cloud_tracking`"
 
-#: ../../source/api/cli/cheatsheet.md f50b42b65cf64de2ac2ee026ff6a6931
-msgid "是否启用云端追踪（SwanLab / W&B）"
-msgstr "Whether to enable cloud tracking (SwanLab / W&B)"
+#: ../../source/api/cli/cheatsheet.md 78cd19577f274060a57f08ba6ad6b211
+msgid "是否启用云端追踪（SwanLab / W&B / MLflow）"
+msgstr "Whether to enable cloud tracking (SwanLab / W&B / MLflow)"
 
-#: ../../source/api/cli/cheatsheet.md f5bcbb03805f44ca8f7833c360123046
+#: ../../source/api/cli/cheatsheet.md 2d8d0862f61a499187d3b92d8db52d8e
 msgid "`--general.skip_test`"
 msgstr "`--general.skip_test`"
 
-#: ../../source/api/cli/cheatsheet.md 09d19688de0e4da0813dd0e0e9fb4b63
-#: 61feef4aafb745e6811e66e5dcbf357e ce40053888974160a5ea83d7a64d498a
+#: ../../source/api/cli/cheatsheet.md 22ce9a36a81048fd98312f22ec6a073c
+#: 71db56090e584b45b138db4c20955e0a e37b4b42f73946b1aada1820b585ba1b
 msgid "`false`"
 msgstr "`false`"
 
-#: ../../source/api/cli/cheatsheet.md 50dea8b431274c1ebc9ccec31c71b279
+#: ../../source/api/cli/cheatsheet.md 156592c390744b9c99adb182c2a4e0a1
 msgid "训练完成后是否跳过留出测试集的最终评估"
 msgstr ""
 "Whether to skip final evaluation on held-out test set after training "
 "completes"
 
-#: ../../source/api/cli/cheatsheet.md 5d3c3af12161406881670b0c3d20f306
+#: ../../source/api/cli/cheatsheet.md 8b79ddb491214812bdb56781e1cb888c
 msgid "`--general.checkpoint_path`"
 msgstr "`--general.checkpoint_path`"
 
-#: ../../source/api/cli/cheatsheet.md 24d9c58568f345f1848b87e98243d3f3
-#: 9d0cf33b785343b0977081105acdb425 d6734cdd6b174bb2872dfd04d5c58985
+#: ../../source/api/cli/cheatsheet.md 12b4a836ed944c3a8d9b14b74c326798
+#: 5dad5a7cc8d54b7d855b62c6f9f5305e f9182519ece64c11aafe984f830b2977
 msgid "`null`"
 msgstr "`null`"
 
-#: ../../source/api/cli/cheatsheet.md 6eb0b2db45d0443f9715542f3bc45adc
+#: ../../source/api/cli/cheatsheet.md 2e66906e3d48447e805b8004d4b7434c
 msgid "从指定检查点断点恢复训练（加载模型与优化器）"
 msgstr "Resume training from specified checkpoint (loads model and optimizer)"
 
-#: ../../source/api/cli/cheatsheet.md e81a5b8437a14daa98b37bb7ed6e40ea
+#: ../../source/api/cli/cheatsheet.md 2a1037de2fc64fd3b49c2a2272711e56
 msgid "`--general.log_batch_metrics`"
 msgstr "`--general.log_batch_metrics`"
 
-#: ../../source/api/cli/cheatsheet.md 9218fa167a7540dc8fcb648ca782a87b
+#: ../../source/api/cli/cheatsheet.md 87adcc5192e24d07971e5e53c389dc01
 msgid "是否将每个 batch 的 loss 输出到 `batch_metrics_<phase>.csv`"
 msgstr "Whether to output per-batch loss to `batch_metrics_<phase>.csv`"
 
-#: ../../source/api/cli/cheatsheet.md:36 b10f9edb0dd84d748db91318f1a93010
+#: ../../source/api/cli/cheatsheet.md:36 accb7b3834424e188d45f678b9397a80
 msgid "2. 数据与交叉验证参数 (`--data.*`)"
 msgstr "2\\. Data and Cross-Validation Parameters (`--data.*`)"
 
-#: ../../source/api/cli/cheatsheet.md:38 8ab0c1d38685456aa7eb53b87a88825a
+#: ../../source/api/cli/cheatsheet.md:38 4e148fbdbbf4474291ac904ea328baef
 msgid "控制序列切片、折数选择及截断策略："
 msgstr "Control sequence slicing, fold selection, and truncation policies:"
 
-#: ../../source/api/cli/cheatsheet.md d6e6b48bbb0c43a6882508cbdf81379f
+#: ../../source/api/cli/cheatsheet.md 7f9307638b9e43edb2cbfb7558cbf0c9
 msgid "`--data.fold`"
 msgstr "`--data.fold`"
 
-#: ../../source/api/cli/cheatsheet.md cb805b9e03a24d34866e4c73024e1580
+#: ../../source/api/cli/cheatsheet.md 4ede171c698a494c9493960af95f5a62
 msgid "`0`"
 msgstr "`0`"
 
-#: ../../source/api/cli/cheatsheet.md b2ada5ca64b647c68c6562d91855fce4
+#: ../../source/api/cli/cheatsheet.md ed27f8638cf44cecb46d73b5cfbf8129
 msgid "当前交叉验证选择的验证折（索引从 `0` 到 `kfold - 1`）"
 msgstr ""
 "Validation fold selected for current cross-validation (index from `0` to "
 "`kfold - 1`)"
 
-#: ../../source/api/cli/cheatsheet.md 664acd8defc24ef89e70aca6d4c2e70f
+#: ../../source/api/cli/cheatsheet.md 2c238f1ea5284687b8a56e7abf8b28d9
 msgid "`--data.kfold`"
 msgstr "`--data.kfold`"
 
-#: ../../source/api/cli/cheatsheet.md 2b0300e9be154394ab9c709161c849ea
+#: ../../source/api/cli/cheatsheet.md 91073d33e8234654befdc9158a52c2fa
 msgid "`5`"
 msgstr "`5`"
 
-#: ../../source/api/cli/cheatsheet.md eba867e405a04107a025563b06859a6c
+#: ../../source/api/cli/cheatsheet.md 323f0bdea2004c348164c966aacf2d65
 msgid "交叉验证的总折数（>= 2 生效）"
 msgstr "Total number of cross-validation folds (takes effect when >= 2)"
 
-#: ../../source/api/cli/cheatsheet.md cfbcb09ea691435394ccac1a8867727e
+#: ../../source/api/cli/cheatsheet.md 5973d513e7234de893aa96b99ed0ba39
 msgid "`--data.test_ratio`"
 msgstr "`--data.test_ratio`"
 
-#: ../../source/api/cli/cheatsheet.md 47141e9ccb2e4c0399c0dd60e88d592e
-#: 6c3c16607a07404291271de35c901742 747ea6b28d3e4dd2991cdca92dc6b338
-#: a5d0f2b6ae6c4ebd83029b4e7b92edf9 c6c4783aabb342f4b97b60eda9becb8b
+#: ../../source/api/cli/cheatsheet.md 1a081f757acd49868fdd22527ba3e4bb
+#: 49c7a7c1334a45e1b899c072410dc093 54fd0baab750489385f3dba6585fb8f9
+#: b409a1cb7bc14bc79d0d361af9656cbc f4b5ec8890ef4d5a8a3c1795db5e0685
 msgid "`float`"
 msgstr "`float`"
 
-#: ../../source/api/cli/cheatsheet.md 4596f682f7764b28b0c064f7178e8be6
+#: ../../source/api/cli/cheatsheet.md 488d4c4964cc40069ed93d90d6282ed1
 msgid "`0.2`"
 msgstr "`0.2`"
 
-#: ../../source/api/cli/cheatsheet.md 0f0710220b7b4ccaad63ee12359ee028
+#: ../../source/api/cli/cheatsheet.md d143f2adb84a497b9244ca993215aa6d
 msgid "留出测试集占全部用户的比例"
 msgstr "Proportion of total users held out for the test set"
 
-#: ../../source/api/cli/cheatsheet.md c83f635b68054c8d8d625de791b04433
+#: ../../source/api/cli/cheatsheet.md ef6ef66c975749b2bfcdeb3e984f5693
 msgid "`--data.min_seq_len`"
 msgstr "`--data.min_seq_len`"
 
-#: ../../source/api/cli/cheatsheet.md 602c3ea491f44951bb8325ce2406de42
+#: ../../source/api/cli/cheatsheet.md ab402ade778f4f788ca731c93352b3b9
 msgid "`3`"
 msgstr "`3`"
 
-#: ../../source/api/cli/cheatsheet.md b60d536273c64ddd8e2513aa1f5ea020
+#: ../../source/api/cli/cheatsheet.md 1da7153547154e6c86534f8d722a80e8
 msgid "过滤短于该交互长度的学生序列"
 msgstr "Filter out student sequences shorter than this interaction length"
 
-#: ../../source/api/cli/cheatsheet.md 4fddfb62249c45b9ab2b93a2760707e7
+#: ../../source/api/cli/cheatsheet.md 2a1b638b7374445e939af10435fb503d
 msgid "`--data.max_seq_len`"
 msgstr "`--data.max_seq_len`"
 
-#: ../../source/api/cli/cheatsheet.md b1d87a671a3347d6962cb22b46b3ab88
+#: ../../source/api/cli/cheatsheet.md 9a8f55369e464d9ab04ca8ccaf8ce0ab
 msgid "`200`"
 msgstr "`200`"
 
-#: ../../source/api/cli/cheatsheet.md dccd60e25ef54e5c8ad81eed55e8fca5
+#: ../../source/api/cli/cheatsheet.md a3eb8b12a9ea4812ab12c6ee104b7f0a
 msgid "序列切分的最大截断预算"
 msgstr "Maximum truncation budget for sequence splitting"
 
-#: ../../source/api/cli/cheatsheet.md a7c339b1525147b7a7de1f7a21b96630
+#: ../../source/api/cli/cheatsheet.md 1a6beb37cfd54fabbba15e903ee64593
 msgid "`--data.truncation_stage`"
 msgstr "`--data.truncation_stage`"
 
-#: ../../source/api/cli/cheatsheet.md 0d9945ff35fa493b9d9c1d0e5a5ce443
-#: 69898d4fa16a4cbaa8fba4855063adc0 c07a253ac33f4e95a1b41ab87594a781
-#: da1a5224eded48aca59e4a92501bde2f
+#: ../../source/api/cli/cheatsheet.md 0951071a324843eda65fffd72a108f99
+#: 299a7557a7514c4f81ada72583c46c43 40da9547e6834c08a7c0c48b696b4454
+#: 7c2bb16cc69d40eba337c1894f171343
 msgid "`choice`"
 msgstr "`choice`"
 
-#: ../../source/api/cli/cheatsheet.md 27a816b8f58d456f8d005953847b87e3
+#: ../../source/api/cli/cheatsheet.md ee8f490df802475ab918cf00f497baf6
 msgid "`post_expansion`"
 msgstr "`post_expansion`"
 
-#: ../../source/api/cli/cheatsheet.md 8fd8fc5efbb24e08b28ffd367aff74c7
+#: ../../source/api/cli/cheatsheet.md 10497fc9cff2438c94b1c557e83b6676
 msgid "KC 展开截断阶段：`pre_expansion` 或 `post_expansion`"
 msgstr "KC expansion truncation phase: `pre_expansion` or `post_expansion`"
 
-#: ../../source/api/cli/cheatsheet.md 07a7e440c3b948ce98ad7806706a9415
+#: ../../source/api/cli/cheatsheet.md 9ac9c6b0c70c4e379e2dc85fd0926f3a
 msgid "`--data.sample_size`"
 msgstr "`--data.sample_size`"
 
-#: ../../source/api/cli/cheatsheet.md ec3a8af71bfe435282176624f71d4d5d
+#: ../../source/api/cli/cheatsheet.md 800c2f76751e4b2a9e4cf973a44a3976
 msgid "绝对采样用户数（用于轻量化快速冒烟测试）"
 msgstr "Absolute sampled user count (for lightweight fast smoke testing)"
 
-#: ../../source/api/cli/cheatsheet.md 8e111ffdf0cc40b1900de39f9f77c924
+#: ../../source/api/cli/cheatsheet.md 98c4d8a3efa2463098db6a857f1f6001
 msgid "`--data.sample_ratio`"
 msgstr "`--data.sample_ratio`"
 
-#: ../../source/api/cli/cheatsheet.md 1bdac354b8e949d1b6f2e43adacb639b
+#: ../../source/api/cli/cheatsheet.md ce1c57a267a84bb4b6a357a23e21583e
 msgid "采样用户比例（0.0 ~ 1.0）"
 msgstr "Sampled user ratio (0.0 ~ 1.0)"
 
-#: ../../source/api/cli/cheatsheet.md:51 dba400d760904741b4337879351de486
+#: ../../source/api/cli/cheatsheet.md:51 7972a5b1de004703b007526bec478f4d
 msgid "3. 早停策略参数 (`--early_stopping.*`)"
 msgstr "3\\. Early Stopping Policy Parameters (`--early_stopping.*`)"
 
-#: ../../source/api/cli/cheatsheet.md:53 b8472108648e494cad35a6050130b267
+#: ../../source/api/cli/cheatsheet.md:53 62208a3d45c04a8ab426e35e8022afd1
 msgid "监控验证集指标并在性能停滞时提早终止训练："
 msgstr ""
 "Monitor validation set metrics and terminate training early when "
 "performance stagnates:"
 
-#: ../../source/api/cli/cheatsheet.md cdba5cc5b8944f40aaf6d54fd3da2a6f
+#: ../../source/api/cli/cheatsheet.md 26d438706fd946a292ab888e8dd23dcd
 msgid "`--early_stopping.monitor`"
 msgstr "`--early_stopping.monitor`"
 
-#: ../../source/api/cli/cheatsheet.md cddc9ade76694e0fb92cfa729dd2a4e5
+#: ../../source/api/cli/cheatsheet.md 0c129185c1c9447f81693df9bd126949
 msgid "`auc`"
 msgstr "`auc`"
 
-#: ../../source/api/cli/cheatsheet.md 3d48d3e6f1354c41b72e660ddde05902
+#: ../../source/api/cli/cheatsheet.md c4cf4e3bb6904eca8132a0fd33d0e367
 msgid "监控目标指标：`auc`, `acc`, `rmse`, `loss`, `auprc`"
 msgstr "Target metric to monitor: `auc`, `acc`, `rmse`, `loss`, `auprc`"
 
-#: ../../source/api/cli/cheatsheet.md d4a50a2a8f444b01a64de699690ead28
+#: ../../source/api/cli/cheatsheet.md c9684196808641e1964c4a7c9659033b
 msgid "`--early_stopping.mode`"
 msgstr "`--early_stopping.mode`"
 
-#: ../../source/api/cli/cheatsheet.md bc7fb3c77f22468bb9fb736b4d26f018
+#: ../../source/api/cli/cheatsheet.md 99173676dad04e218b2cde5cc031c919
 msgid "`max`"
 msgstr "`max`"
 
-#: ../../source/api/cli/cheatsheet.md 1bf85e4c8f0b468e854f2c362c48d43c
+#: ../../source/api/cli/cheatsheet.md 36847b42dfa9476a80ad3688e3622290
 msgid "优化方向：`max`（适合 auc/acc）或 `min`（适合 loss/rmse）"
 msgstr "Optimization direction: `max` (for auc/acc) or `min` (for loss/rmse)"
 
-#: ../../source/api/cli/cheatsheet.md 437e8f22a7344f2f967b2df4473abeec
+#: ../../source/api/cli/cheatsheet.md 7667312a8f264e20b3b57c0ec18636be
 msgid "`--early_stopping.patience`"
 msgstr "`--early_stopping.patience`"
 
-#: ../../source/api/cli/cheatsheet.md 13344897bcc84761817c8339a03c36d5
+#: ../../source/api/cli/cheatsheet.md c81f3d7ceda842168e956df9ef384732
 msgid "`10`"
 msgstr "`10`"
 
-#: ../../source/api/cli/cheatsheet.md 9ce1bf53bc0d496080da8e2d435c7229
+#: ../../source/api/cli/cheatsheet.md a9ad2d35f966498083887ffb38f440ba
 msgid "容忍指标无改善的轮次数"
 msgstr "Number of epochs tolerated without metric improvement"
 
-#: ../../source/api/cli/cheatsheet.md a1abdd1f2675443c8626fc3d6642cb1e
+#: ../../source/api/cli/cheatsheet.md 32302608375b4d02bae6e88d4aea851b
 msgid "`--early_stopping.min_delta`"
 msgstr "`--early_stopping.min_delta`"
 
-#: ../../source/api/cli/cheatsheet.md 13255fbce8a04b1db7212f882340b75e
-#: 588b98da93a9473b976dc8c93c914d83
+#: ../../source/api/cli/cheatsheet.md 11406e03fe94425eba2b96653f3b08ce
+#: ed97b933353c4ee7957ee57333a3f9f0
 msgid "`0.0`"
 msgstr "`0.0`"
 
-#: ../../source/api/cli/cheatsheet.md e71ff778c14f4dfcaaeed9fce75bd636
+#: ../../source/api/cli/cheatsheet.md 04aca301df654965b4e368932a3b6fbd
 msgid "判定为“有效改善”的最小绝对差值阈值"
 msgstr "Minimum absolute difference threshold to qualify as a valid improvement"
 
-#: ../../source/api/cli/cheatsheet.md:62 9d470a5d72da40d5995b0711274e60a5
+#: ../../source/api/cli/cheatsheet.md:62 c30c2c5204564766a19faea36ef2d821
 msgid "4. 模型基础与超参数 (`--model.*`)"
 msgstr "4\\. Model Base and Hyperparameters (`--model.*`)"
 
-#: ../../source/api/cli/cheatsheet.md:64 d4b3ddabefa549b29f3da827e9ee6857
+#: ../../source/api/cli/cheatsheet.md:64 1069ccffa8434807a8b1055af3d89d4d
 msgid "基础参数（所有模型通用接口契约）："
 msgstr "Base parameters (common interface contract for all models):"
 
-#: ../../source/api/cli/cheatsheet.md 7be00740e00c4a5c8a7ac1e97a46f742
+#: ../../source/api/cli/cheatsheet.md 8bacc96e485e4df8b0c608c9d56c7f48
 msgid "`--model.epochs`"
 msgstr "`--model.epochs`"
 
-#: ../../source/api/cli/cheatsheet.md 54a90def3a95425d8d8a4183ba48177a
+#: ../../source/api/cli/cheatsheet.md 5eea1e1447614ddab3cc45b4c1fcff6f
 msgid "各模型预设 (通常 100~200)"
 msgstr "Model-specific default (typically 100~200)"
 
-#: ../../source/api/cli/cheatsheet.md 61b8ef23ab254b939bb389239dfb9c42
+#: ../../source/api/cli/cheatsheet.md 9dbb27ae595b4e49b86c71a94bcc1b80
 msgid "训练轮次上限"
 msgstr "Maximum training epochs"
 
-#: ../../source/api/cli/cheatsheet.md dba2758dcc0d42849596fec336085492
+#: ../../source/api/cli/cheatsheet.md aa52269b8fd543bc85d660462b98d064
 msgid "`--model.batch_size`"
 msgstr "`--model.batch_size`"
 
-#: ../../source/api/cli/cheatsheet.md df8530ee82a14cd6a1be772d85566148
+#: ../../source/api/cli/cheatsheet.md c8fa26f7bc2542c792c0bd8af5e299e9
 msgid "各模型预设 (通常 64~256)"
 msgstr "Model-specific default (typically 64~256)"
 
-#: ../../source/api/cli/cheatsheet.md 10f625e9257e4c5683a65812e4e0356a
+#: ../../source/api/cli/cheatsheet.md 340d0e744d844018a2d6db490b485b86
 msgid "批处理大小"
 msgstr "Batch size"
 
-#: ../../source/api/cli/cheatsheet.md c951e3098e4c458784e0faadc2f85d34
+#: ../../source/api/cli/cheatsheet.md c0bf498102ba4a9cb72b59ec83e6259a
 msgid "`--model.learning_rate`"
 msgstr "`--model.learning_rate`"
 
-#: ../../source/api/cli/cheatsheet.md a1dfef91ac084bc2ac826ac8d0da47bc
+#: ../../source/api/cli/cheatsheet.md 5789b81e788e448287bc7d9cdd1aaf6c
 msgid "各模型预设 (通常 1e-3~1e-4)"
 msgstr "Model-specific default (typically 1e-3~1e-4)"
 
-#: ../../source/api/cli/cheatsheet.md 61bd7f1dc5644fefa3180b6653572216
+#: ../../source/api/cli/cheatsheet.md b3c9a558ba2b44c1a4e0a75641c49f6c
 msgid "优化器初始学习率"
 msgstr "Optimizer initial learning rate"
 
-#: ../../source/api/cli/cheatsheet.md eb558208ce0d48dcb2d8c5bd9851933b
+#: ../../source/api/cli/cheatsheet.md 41a0bc473036418b9c35b3315277b63d
 msgid "`--model.weight_decay`"
 msgstr "`--model.weight_decay`"
 
-#: ../../source/api/cli/cheatsheet.md 42bed2bce9c44cc598b2b9134af89e75
+#: ../../source/api/cli/cheatsheet.md 5eccc66c05854cf3990a793d0f1ab0b7
 msgid "优化器 L2 正则化权重衰减系数"
 msgstr "Optimizer L2 regularization weight decay coefficient"
 
-#: ../../source/api/cli/cheatsheet.md:73 d2bd77e147d44e3d81229375e4002bdc
+#: ../../source/api/cli/cheatsheet.md:73 f415f2ec9a794aafb4ba4f4a32ee87e5
 msgid "模型特定参数（根据 `-m` 动态绑定）："
 msgstr "Model-specific parameters (dynamically bound according to `-m`):"
 
-#: ../../source/api/cli/cheatsheet.md:74 92fd10318f994a2ea725f47eb53403d7
+#: ../../source/api/cli/cheatsheet.md:74 f1b7ac449c92475da05336a104f3c554
 msgid "DKT / AKT / GIKT: `--model.hidden_dim 256`、`--model.dropout 0.2`"
 msgstr "DKT / AKT / GIKT: `--model.hidden_dim 256`, `--model.dropout 0.2`"
 
-#: ../../source/api/cli/cheatsheet.md:75 2b97265099654b1bbbefb0a9c8de3a49
+#: ../../source/api/cli/cheatsheet.md:75 1dcf3fd60a1845f7bb8a4751499dfe5d
 msgid "Mamba4KT: `--model.d_state 16`、`--model.d_conv 4`"
 msgstr "Mamba4KT: `--model.d_state 16`, `--model.d_conv 4`"
 
-#: ../../source/api/cli/cheatsheet.md:76 b677926e9df448da838be0ca7b5394f3
+#: ../../source/api/cli/cheatsheet.md:76 bb6a539f86ec41038290fcd3a132428a
 msgid "GIKT: `--model.agg_type mean`、`--model.num_hops 2`"
 msgstr "GIKT: `--model.agg_type mean`, `--model.num_hops 2`"
 
-#: ../../source/api/cli/cheatsheet.md:78 c1feef5d78834f80ab05129e4c1e1fe7
+#: ../../source/api/cli/cheatsheet.md:78 a3774267aebe471aa8ae272cdd6838a1
 msgid "5. 图编译加速参数 (`--compile.*`)"
 msgstr "5\\. Graph Compilation Acceleration Parameters (`--compile.*`)"
 
-#: ../../source/api/cli/cheatsheet.md:80 1bfcc39d6e8243558ce4b1bd0b4d2d08
+#: ../../source/api/cli/cheatsheet.md:80 3bbec1b08a33423a9b32c731d236e098
 msgid "封装 PyTorch 2.0+ `torch.compile` 能力："
 msgstr "Encapsulates PyTorch 2.0+ `torch.compile` capabilities:"
 
-#: ../../source/api/cli/cheatsheet.md e3f7de8e243b425b98ecfe74149368e7
+#: ../../source/api/cli/cheatsheet.md f43f9f67b7334d0a82c601092bc46fbe
 msgid "`--compile.compile`"
 msgstr "`--compile.compile`"
 
-#: ../../source/api/cli/cheatsheet.md e94e389d777f4dd9bc05be058789217c
+#: ../../source/api/cli/cheatsheet.md b7443f4a27f64a77a00c7ea2e780723f
 msgid "是否开启 Inductor JIT 编译"
 msgstr "Whether to enable Inductor JIT compilation"
 
-#: ../../source/api/cli/cheatsheet.md cd3f85e0c3c640678cc20e05a385be13
+#: ../../source/api/cli/cheatsheet.md 8659d3cd184e451680cc6405fb21bf1d
 msgid "`--compile.compile_mode`"
 msgstr "`--compile.compile_mode`"
 
-#: ../../source/api/cli/cheatsheet.md 4615cb591e804af1bbb7ff01d035626f
+#: ../../source/api/cli/cheatsheet.md f1b2461429c04d7bbaf7a730395dac22
 msgid "`default`"
 msgstr "`default`"
 
-#: ../../source/api/cli/cheatsheet.md 85777dc5b31d4c2f9e12236d35596615
+#: ../../source/api/cli/cheatsheet.md cbe01ccba6a64c35a934ee3cdf97fcef
 msgid "编译模式：`default`, `reduce-overhead`, `max-autotune`"
 msgstr "Compilation mode: `default`, `reduce-overhead`, `max-autotune`"
 
-#: ../../source/api/cli/cheatsheet.md:89 5b8464b58dad4842a28a83b2eecaddda
+#: ../../source/api/cli/cheatsheet.md:89 01510e6b041b4a2691ebcaaedfd33296
 msgid "帮助文档与反射查看"
 msgstr "Help Documentation and Reflection Inspection"
 
-#: ../../source/api/cli/cheatsheet.md:91 aa521571cbe54d36a7e5f3ffd47e8cb3
+#: ../../source/api/cli/cheatsheet.md:91 a09f6ba8c9dd4bd49d5bd53f3ff8de8b
 msgid "1. 查看通用框架帮助"
 msgstr "1\\. View General Framework Help"
 
-#: ../../source/api/cli/cheatsheet.md:93 ae75755882b646ec8a281c6ce4016c6e
+#: ../../source/api/cli/cheatsheet.md:93 5d0c7ec95d5f4b8b8972ee2e4ec2554d
 msgid "运行 `python train.py -h` 可查看框架层面的全局配置项："
 msgstr ""
 "Run `python train.py -h` to inspect framework-level global configuration "
 "options:"
 
-#: ../../source/api/cli/cheatsheet.md:95 167fcc36b99a413a8b0e75c5fd1911cc
+#: ../../source/api/cli/cheatsheet.md:95 2a5d78b11cba4449ab85d77137a1a906
 msgid "python train.py -h\n"
 msgstr "python train.py -h\n"
 
-#: ../../source/api/cli/cheatsheet.md:99 4e632c22721d41b98843bc96b1003b81
+#: ../../source/api/cli/cheatsheet.md:99 84aca6b91a1d4ca09b5e752b3aacdc85
 msgid "2. 查看特定模型的全部参数"
 msgstr "2\\. View All Parameters of a Specific Model"
 
-#: ../../source/api/cli/cheatsheet.md:101 ce05d9e932154c2b94221afcdf81e542
+#: ../../source/api/cli/cheatsheet.md:101 fb28eade3b394cf29687ee1fe364437c
 msgid ""
 "当你指定了 `-m <模型名>` 后，jsonargparse 会自动解析该模型的专用 `ModelConfig` 类并将其参数动态挂载在 "
 "`--model.*` 命名空间下："
@@ -536,7 +536,7 @@ msgstr ""
 "the model's dedicated `ModelConfig` class and mounts its parameters "
 "dynamically under the `--model.*` namespace:"
 
-#: ../../source/api/cli/cheatsheet.md:103 c264f013b59a4f9c88dab6ef91d3b470
+#: ../../source/api/cli/cheatsheet.md:103 c5be10cbced54aac8725ceed86b81212
 msgid ""
 "# 查看包含 GIKT 特定超参数的完整帮助文档\n"
 "python train.py -m GIKT -h\n"
@@ -550,17 +550,17 @@ msgstr ""
 "# View full help including Mamba4KT-specific parameters\n"
 "python train.py -m Mamba4KT -h\n"
 
-#: ../../source/api/cli/cheatsheet.md:111 900ccaa188f44d15a8a9d092ce1fd77e
+#: ../../source/api/cli/cheatsheet.md:111 52b01b0603774158932ff18ec38d4713
 msgid "3. 打印解析后的配置快照 (`--print_config`)"
 msgstr "3\\. Print Parsed Configuration Snapshot (`--print_config`)"
 
-#: ../../source/api/cli/cheatsheet.md:113 ec655b6479604565b27fb14510f7b91c
+#: ../../source/api/cli/cheatsheet.md:113 c38c4629cb2a435d9e948ce763b28bc8
 msgid "在实际启动前，若想确认所有默认值与覆盖项合并后的全量 YAML："
 msgstr ""
 "Before actual execution, to confirm the full YAML resulting from merging "
 "all defaults and overrides:"
 
-#: ../../source/api/cli/cheatsheet.md:115 8d2edd4456824a38879f90e97b89a571
+#: ../../source/api/cli/cheatsheet.md:115 f17eb6b051b64ac6a9b0f18ba31d6d68
 msgid ""
 "python train.py -m DKT -d assistments09 --data.fold 1 --model.batch_size "
 "64 --print_config\n"
@@ -568,27 +568,27 @@ msgstr ""
 "python train.py -m DKT -d assistments09 --data.fold 1 --model.batch_size "
 "64 --print_config\n"
 
-#: ../../source/api/cli/cheatsheet.md:121 aa7b5750958c4968b28f1b37f7c3a0f0
+#: ../../source/api/cli/cheatsheet.md:121 9d37b8c100ae464da646df55032a1d4b
 msgid "配置文件支持 (`--config`)"
 msgstr "Configuration File Support (`--config`)"
 
-#: ../../source/api/cli/cheatsheet.md:123 326cfb54c7204906af1f2d24e53df46c
+#: ../../source/api/cli/cheatsheet.md:123 0ad333cadf2245cd94dc7cf3ee345cc9
 msgid "UniKT 支持通过 YAML 配置文件进行批量化配置管理："
 msgstr ""
 "UniKT supports batch configuration management via YAML configuration "
 "files:"
 
-#: ../../source/api/cli/cheatsheet.md:125 0c4a978033354ecdbfa670fbefe2ed4c
+#: ../../source/api/cli/cheatsheet.md:125 55415c857e814972accafe1db4ff6e23
 msgid "python train.py --config configs/my_experiment.yaml\n"
 msgstr "python train.py --config configs/my_experiment.yaml\n"
 
-#: ../../source/api/cli/cheatsheet.md:129 736c497824d741b7a4d0005a7e46e923
+#: ../../source/api/cli/cheatsheet.md:129 16cbfa67f01040dfad8de07790498789
 msgid "CLI 参数的优先级高于配置文件。例如：在载入 YAML 的同时临时修改学习率和设备："
 msgstr ""
 "CLI arguments take precedence over configuration files. For example, "
 "temporarily modifying learning rate and device while loading a YAML file:"
 
-#: ../../source/api/cli/cheatsheet.md:131 a93fb6593b174a708e62cd12a38cb78f
+#: ../../source/api/cli/cheatsheet.md:131 4a1a156cd1c04ba09289c2db87cf80a5
 msgid ""
 "python train.py --config configs/my_experiment.yaml --model.learning_rate"
 " 0.0005 --general.device cuda:1\n"
@@ -596,11 +596,11 @@ msgstr ""
 "python train.py --config configs/my_experiment.yaml --model.learning_rate"
 " 0.0005 --general.device cuda:1\n"
 
-#: ../../source/api/cli/cheatsheet.md:137 5e8fd7c59f0e4fe98c4b02abd9cc4f03
+#: ../../source/api/cli/cheatsheet.md:137 93b42882240f46cf9722ad57c3e20014
 msgid "常用典型命令速查"
 msgstr "Common Typical Command Cheatsheet"
 
-#: ../../source/api/cli/cheatsheet.md:139 7b957659331e45508d5bea8865f4408f
+#: ../../source/api/cli/cheatsheet.md:139 eccf95ae0d54458fbff0abcd56f2c4ea
 msgid ""
 "# 1. 基础 GPU 训练（指定 Fold 0）\n"
 "python train.py -m DKT -d assistments09 --data.fold 0\n"
@@ -649,3 +649,4 @@ msgstr ""
 "# 6. Accelerate training using PyTorch Inductor graph compilation\n"
 "python train.py -m SimpleKT -d assistments09 --compile.compile true "
 "--compile.compile_mode default\n"
+
