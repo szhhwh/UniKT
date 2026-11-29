@@ -28,7 +28,7 @@ UniKT 的参数按关注点划分到顶层命名空间中。使用 `--<节点>.<
 | `--general.device` | `str` | `null` (自动检测) | 指定执行硬件：`cuda`, `cuda:0`, `cpu` 等 |
 | `--general.seed` | `int` | `42` | 全局随机种子（同步设置 Python、NumPy、PyTorch 及 CUDA） |
 | `--general.deterministic` | `bool` | `true` | 是否启用确定性算法，确保结果可复现 |
-| `--general.cloud_tracking` | `bool` | `true` | 是否启用云端追踪（SwanLab / W&B） |
+| `--general.cloud_tracking` | `bool` | `true` | 是否启用云端追踪（SwanLab / W&B / MLflow） |
 | `--general.skip_test` | `bool` | `false` | 训练完成后是否跳过留出测试集的最终评估 |
 | `--general.checkpoint_path`| `str` | `null` | 从指定检查点断点恢复训练（加载模型与优化器） |
 | `--general.log_batch_metrics`| `bool` | `false` | 是否将每个 batch 的 loss 输出到 `batch_metrics_<phase>.csv` |

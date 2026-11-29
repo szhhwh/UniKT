@@ -39,7 +39,7 @@ python train.py --config configs/my_experiment.yaml --model.learning_rate 0.0005
 | `--general.deterministic` | `bool` | `True` | 是否启用 PyTorch 确定性算法（确保完全复现，可能会微弱降低 GPU 吞吐） |
 | `--general.log_dir` | `str \| null` | `None` | 运行日志与模型检查点输出目录；为 `None` 时自动保存至 `runs/normal/<timestamp>` |
 | `--general.checkpoint_path`| `str \| null` | `None` | 断点续训权重路径（若指定，模型将从此检查点恢复权重与优化器状态） |
-| `--general.cloud_tracking` | `bool` | `True` | 是否启用云端/本地实验追踪（SwanLab 或 W&B，由环境变量 `KT_TRACKING_BACKEND` 控制） |
+| `--general.cloud_tracking` | `bool` | `True` | 是否启用云端/本地实验追踪（SwanLab、W&B 或 MLflow，由环境变量 `KT_TRACKING_BACKEND` 控制，可逗号并列多个） |
 | `--general.save_last_checkpoint` | `bool` | `True` | 是否在每个 Epoch 结束时保存最新权重检查点 `last_checkpoint.pth` |
 | `--general.log_batch_metrics` | `bool` | `False` | 是否记录每批次的详细 loss 到 `batch_metrics_<phase>.csv` |
 | `--general.skip_test` | `bool` | `False` | 训练完成后是否跳过最终测试集的推断评估 |

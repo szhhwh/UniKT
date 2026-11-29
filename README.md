@@ -100,7 +100,7 @@ Each experiment is saved under `runs/` with its resolved configuration, checkpoi
 
 ### Tracking experiments
 
-Metrics are always written locally. Cloud tracking is enabled by default (`--general.cloud_tracking`, on by default); the backend is chosen by the `KT_TRACKING_BACKEND` env var (`swanlab` | `wandb`, default `swanlab`), and the two are mutually exclusive.
+Metrics are always written locally. Cloud tracking is enabled by default (`--general.cloud_tracking`, on by default); the backends are chosen by the `KT_TRACKING_BACKEND` env var (`swanlab` | `wandb` | `mlflow`, default `swanlab`); comma-separate several names (e.g. `swanlab,mlflow`) to write the same run to multiple places.
 
 For SwanLab, sign in once before logging runs:
 
