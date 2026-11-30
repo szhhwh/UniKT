@@ -567,7 +567,6 @@ class BaseTrainer(InferenceOpsMixin, ABC):
                 "before run()."
             )
 
-        self._run_start_time = time.perf_counter()
         self._run_status = "FINISHED"
         self._model_checkpoints.clear()
 
@@ -576,6 +575,7 @@ class BaseTrainer(InferenceOpsMixin, ABC):
             # so an interrupt or network error here must still reach _finish() —
             # otherwise the remote run stays RUNNING forever.
             self._init_metric_logger()
+            self._run_start_time = time.perf_counter()
             self._train_core()
         except KeyboardInterrupt:
             self._run_status = "KILLED"
