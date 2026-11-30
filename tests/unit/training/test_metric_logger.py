@@ -958,7 +958,7 @@ class TestMlflowDatasetAndModel:
         assert record["source_run_id"] == "run-1"
         assert record["name"] == "run0_km"
         assert record["model_type"] == "pytorch"
-        assert record["tags"]["unikt.checkpoint_path"] == str(checkpoint)
+        assert record["tags"]["unikt.checkpoint_path"] == checkpoint.name
         assert record["tags"]["unikt.stage"] == "km"
         metric = _mlflow_calls(backend, "log_batch")[-1]["metrics"][0]
         assert (metric.key, metric.value, metric.step, metric.model_id) == (

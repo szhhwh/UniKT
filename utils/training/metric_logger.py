@@ -999,10 +999,11 @@ class MlflowMetricLogger(MetricLogger):
         outputs = []
         for checkpoint in checkpoints:
             name = self._run_name
+            checkpoint_name = os.path.basename(checkpoint.path)
             tags = {
                 **self._provenance,
-                "unikt.checkpoint": os.path.basename(checkpoint.path),
-                "unikt.checkpoint_path": os.path.abspath(checkpoint.path),
+                "unikt.checkpoint": checkpoint_name,
+                "unikt.checkpoint_path": checkpoint_name,
                 "unikt.load": "state_dict + run_config.yaml",
             }
             if checkpoint.stage:
