@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 21:32+0800\n"
+"POT-Creation-Date: 2026-11-30 11:16+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -172,10 +172,12 @@ msgstr ""
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_early_stopping
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_final
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_metrics
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_model_checkpoints
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_run_status
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_timing
 #: utils.training.metric_logger.LocalMetricLogger.init_run
 #: utils.training.metric_logger.LocalMetricLogger.log_timing
+#: utils.training.metric_logger.MetricLogger.log_model_checkpoints
 #: utils.training.metric_logger.MetricLogger.log_timing
 #: utils.training.metric_logger.MetricLoggerComposite.init_run
 #: utils.training.metric_logger.MetricLoggerComposite.log_artifacts
@@ -184,13 +186,16 @@ msgstr ""
 #: utils.training.metric_logger.MetricLoggerComposite.log_early_stopping
 #: utils.training.metric_logger.MetricLoggerComposite.log_final
 #: utils.training.metric_logger.MetricLoggerComposite.log_metrics
+#: utils.training.metric_logger.MetricLoggerComposite.log_model_checkpoints
 #: utils.training.metric_logger.MetricLoggerComposite.log_run_status
 #: utils.training.metric_logger.MetricLoggerComposite.log_timing
 #: utils.training.metric_logger.MlflowMetricLogger.log_artifacts
 #: utils.training.metric_logger.MlflowMetricLogger.log_batch
 #: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs
 #: utils.training.metric_logger.MlflowMetricLogger.log_final
+#: utils.training.metric_logger.MlflowMetricLogger.log_model_checkpoints
 #: utils.training.metric_logger.MlflowMetricLogger.log_timing
+#: utils.training.metric_logger.ModelCheckpoint
 #: utils.training.metric_logger.SwanLabMetricLogger.log_batch
 #: utils.training.metric_logger.SwanLabMetricLogger.log_timing
 #: utils.training.metric_logger.WandbMetricLogger.log_batch
@@ -285,6 +290,7 @@ msgstr ""
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_early_stopping
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_final
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_metrics
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_model_checkpoints
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_run_status
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_timing
 #: utils.training.metric_logger.LocalMetricLogger.finish
@@ -292,6 +298,7 @@ msgstr ""
 #: utils.training.metric_logger.LocalMetricLogger.log_timing
 #: utils.training.metric_logger.MetricLogger.finish
 #: utils.training.metric_logger.MetricLogger.flush
+#: utils.training.metric_logger.MetricLogger.log_model_checkpoints
 #: utils.training.metric_logger.MetricLogger.log_timing
 #: utils.training.metric_logger.MetricLoggerComposite.finish
 #: utils.training.metric_logger.MetricLoggerComposite.flush
@@ -302,6 +309,7 @@ msgstr ""
 #: utils.training.metric_logger.MetricLoggerComposite.log_early_stopping
 #: utils.training.metric_logger.MetricLoggerComposite.log_final
 #: utils.training.metric_logger.MetricLoggerComposite.log_metrics
+#: utils.training.metric_logger.MetricLoggerComposite.log_model_checkpoints
 #: utils.training.metric_logger.MetricLoggerComposite.log_run_status
 #: utils.training.metric_logger.MetricLoggerComposite.log_timing
 #: utils.training.metric_logger.MlflowMetricLogger.finish
@@ -309,6 +317,7 @@ msgstr ""
 #: utils.training.metric_logger.MlflowMetricLogger.log_batch
 #: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs
 #: utils.training.metric_logger.MlflowMetricLogger.log_final
+#: utils.training.metric_logger.MlflowMetricLogger.log_model_checkpoints
 #: utils.training.metric_logger.MlflowMetricLogger.log_timing
 #: utils.training.metric_logger.SwanLabMetricLogger.finish
 #: utils.training.metric_logger.SwanLabMetricLogger.log_batch
@@ -1938,8 +1947,8 @@ msgstr "Idempotent — safe to call from both ``_finish`` and ``atexit``."
 
 #: 58c21868ac514f9e8c0ee08ca7752f83 of
 #: utils.training.checkpoint.CheckpointManager.flush:1
-msgid "Wait for the latest save per path to finish."
-msgstr "Wait for the latest save per path to finish."
+msgid "Wait for the latest save per path and return the successful paths."
+msgstr "Wait for the latest save per path and return the successful paths."
 
 #: b08bee56084749c2830ce07a36420703 of
 #: utils.training.checkpoint.CheckpointManager.flush:3
@@ -2096,9 +2105,9 @@ msgid ""
 "logging, including DagsHub's hosted MLflow server."
 msgstr ""
 "Backends: - LocalMetricLogger: Local CSV logging, always enabled. - "
-"SwanLabMetricLogger: SwanLab remote logging. - WandbMetricLogger: "
-"Weights & Biases remote logging. - MlflowMetricLogger: MLflow tracking "
-"server logging, including DagsHub's hosted MLflow server."
+"SwanLabMetricLogger: SwanLab remote logging. - WandbMetricLogger: Weights"
+" & Biases remote logging. - MlflowMetricLogger: MLflow tracking server "
+"logging, including DagsHub's hosted MLflow server."
 
 #: b6f6b1710867467d9ede279b88a8e4df of utils.training.metric_logger:13
 msgid ""
@@ -2180,23 +2189,14 @@ msgstr ""
 msgid "Wait for all pending log calls to finish, logging any exceptions."
 msgstr "Wait for all pending log calls to finish, logging any exceptions."
 
-#: baf0f7f68e044851a64ef1afa0103d4f of
+#: 2b60d57ea22147509b12ec07cc9e14fb of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.init_run:1
-msgid "Initialize the wrapped backend synchronously."
-msgstr "Initialize the wrapped backend synchronously."
-
-#: a2d5e850b49c4e6b8632e7a983b16b16 of
-#: utils.training.metric_logger.AsyncMetricLoggerProxy.init_run:3
 msgid ""
-"``swanlab.init`` is network I/O; a failure must surface immediately "
-"rather than after a silent run. The composite's ``_fanout`` turns a non-"
-"import failure here into a warning while other backends keep working; "
-"``ImportError`` propagates (see ``_fanout``)."
+"Initialize the backend synchronously so the composite handles startup "
+"errors."
 msgstr ""
-"``swanlab.init`` is network I/O; a failure must surface immediately "
-"rather than after a silent run. The composite's ``_fanout`` turns a non-"
-"import failure here into a warning while other backends keep working; "
-"``ImportError`` propagates (see ``_fanout``)."
+"Initialize the backend synchronously so the composite handles startup "
+"errors."
 
 #: b3e31a98185a454d8ce3ec3803676e19 of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_artifacts:1
@@ -2228,6 +2228,11 @@ msgstr "Log final metrics asynchronously."
 msgid "Log epoch metrics asynchronously."
 msgstr "Log epoch metrics asynchronously."
 
+#: 832527a5877d4eb19b296a97c77a3063 of
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_model_checkpoints:1
+msgid "Record saved checkpoints asynchronously."
+msgstr "Record saved checkpoints asynchronously."
+
 #: 291c769ab38b4d89a6578b2e7c133eeb of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_run_status:1
 msgid "Report the run status asynchronously."
@@ -2254,8 +2259,8 @@ msgstr ""
 
 #: 10e4f28880684b6b88f62e9e3cc7b5a8 of
 #: utils.training.metric_logger.DatasetRef:8
-msgid "Absolute path of the data file."
-msgstr "Absolute path of the data file."
+msgid "Local path of the data file."
+msgstr "Local path of the data file."
 
 #: cc96f51c986644b0be4832ec3ae4ac08 of
 #: utils.training.metric_logger.DatasetRef:14
@@ -2331,10 +2336,8 @@ msgstr "Only writes when ``log_batch_metrics`` was enabled at init."
 #: utils.training.metric_logger.LocalMetricLogger.log_batch:6
 #: utils.training.metric_logger.LocalMetricLogger.log_final:4
 #: utils.training.metric_logger.MetricLogger.log_batch:4
-#: utils.training.metric_logger.MetricLogger.log_early_stopping:7
 #: utils.training.metric_logger.MetricLogger.log_final:4
 #: utils.training.metric_logger.MetricLogger.log_metrics:5
-#: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:7
 #: utils.training.metric_logger.SwanLabMetricLogger.log_final:4
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:5
 msgid "Global step number."
@@ -2351,7 +2354,7 @@ msgstr "Global step number."
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:9
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:7
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:9
-#: utils.training.metric_logger.WandbMetricLogger.log_metrics:11
+#: utils.training.metric_logger.WandbMetricLogger.log_metrics:10
 msgid "Stage name (optional)."
 msgstr "Stage name (optional)."
 
@@ -2386,9 +2389,8 @@ msgstr "Best metric values (optional)."
 
 #: 6c2c7d30c0d643dfa33af1053be45a4a of
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:7
-#: utils.training.metric_logger.LocalMetricLogger.log_metrics:5
-msgid "Global step (unused in CSV logging)."
-msgstr "Global step (unused in CSV logging)."
+msgid "Epoch-based step (unused in CSV logging)."
+msgstr "Epoch-based step (unused in CSV logging)."
 
 #: 2748989937c44647a19a1228c7a226b7 of
 #: utils.training.metric_logger.LocalMetricLogger.log_final:1
@@ -2423,6 +2425,11 @@ msgstr "Phase name (e.g. ``\"train\"``, ``\"val\"``)."
 #: utils.training.metric_logger.WandbMetricLogger.log_metrics:7
 msgid "Metric name to value mapping."
 msgstr "Metric name to value mapping."
+
+#: 6c2c7d30c0d643dfa33af1053be45a4a of
+#: utils.training.metric_logger.LocalMetricLogger.log_metrics:5
+msgid "Global step (unused in CSV logging)."
+msgstr "Global step (unused in CSV logging)."
 
 #: c32d740a65134038ba88a9f98d093fab of
 #: utils.training.metric_logger.LocalMetricLogger.log_timing:1
@@ -2557,6 +2564,14 @@ msgstr "Best monitored score so far."
 msgid "Number of epochs without improvement."
 msgstr "Number of epochs without improvement."
 
+#: 0ccf3db5f9d8406aaf3607f8cf4bbc19 62a3f8e6e0f24b1498ab97e296a3603f
+#: a1e4176f627247e099173064f2e8deee of
+#: utils.training.metric_logger.MetricLogger.log_early_stopping:7
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:7
+#: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:7
+msgid "Epoch-based step including the stage offset."
+msgstr "Epoch-based step including the stage offset."
+
 #: 3458dd5d9149454e8283d1181aef6c79 of
 #: utils.training.metric_logger.MetricLogger.log_final:1
 msgid "Log final summary metrics."
@@ -2571,6 +2586,11 @@ msgstr "Log epoch-level aggregated metrics."
 #: utils.training.metric_logger.MetricLogger.log_metrics:7
 msgid "Stage name for multi-stage training (optional)."
 msgstr "Stage name for multi-stage training (optional)."
+
+#: 2f18d70eab374755878c1fbc5b5e33ac of
+#: utils.training.metric_logger.MetricLogger.log_model_checkpoints:1
+msgid "Record saved best checkpoints from a completed training run."
+msgstr "Record saved best checkpoints from a completed training run."
 
 #: 7ec9f7bae8bd4c99ac6e9240b1cfe6f4 of
 #: utils.training.metric_logger.MetricLogger.log_run_status:1
@@ -2596,14 +2616,10 @@ msgstr "Terminal status of the run."
 msgid "Composite wrapper that fans out to multiple metric logger backends."
 msgstr "Composite wrapper that fans out to multiple metric logger backends."
 
-#: 9056c54c500a49e2a2d3135d99a83839 of
+#: cb2b5c1c0238472d91f864d57e960b97 of
 #: utils.training.metric_logger.MetricLoggerComposite:3
-msgid ""
-"Each method call is forwarded to every backend; exceptions from "
-"individual backends are caught and logged."
-msgstr ""
-"Each method call is forwarded to every backend; exceptions from "
-"individual backends are caught and logged."
+msgid "Backend failures are isolated unless they require aborting the run."
+msgstr "Backend failures are isolated unless they require aborting the run."
 
 #: a0f42bd6ffde409399d7fb6aad1065e4 of
 #: utils.training.metric_logger.MetricLoggerComposite.finish:1
@@ -2650,6 +2666,11 @@ msgstr "Log final metrics to all backends."
 msgid "Log metrics to all backends."
 msgstr "Log metrics to all backends."
 
+#: bfeb2ba065424d0a8188cc6e421c74f6 of
+#: utils.training.metric_logger.MetricLoggerComposite.log_model_checkpoints:1
+msgid "Record checkpoints on backends with model tracking."
+msgstr "Record checkpoints on backends with model tracking."
+
 #: 4d85fbdeed7040a7805af0a9f5400761 of
 #: utils.training.metric_logger.MetricLoggerComposite.log_run_status:1
 msgid "Report the run status to all backends."
@@ -2678,20 +2699,16 @@ msgstr ""
 "used because ``dagshub.init()`` also rewrites ``.dvc/config`` and the git"
 " remote."
 
-#: 4a1c9f502b8e4a2abfe3bb70f2587bc6 of
+#: 01cb3fdf875648f3a6934c43b3660f20 of
 #: utils.training.metric_logger.MlflowMetricLogger:7
 msgid ""
-"Writes go through :class:`mlflow.MlflowClient`, never the fluent API: the"
-" fluent active run lives in a thread-local stack, and ``log_*`` runs on "
-":class:`AsyncMetricLoggerProxy`'s worker thread. ``step`` is forwarded "
-"unchanged because MLflow only requires it to be non-decreasing per metric"
-" key, which the framework's per-key counters already satisfy."
+"Tracking calls pass explicit run IDs because ``log_*`` runs on the "
+"background worker. External model creation also receives the source run "
+"and experiment IDs explicitly."
 msgstr ""
-"Writes go through :class:`mlflow.MlflowClient`, never the fluent API: the"
-" fluent active run lives in a thread-local stack, and ``log_*`` runs on "
-":class:`AsyncMetricLoggerProxy`'s worker thread. ``step`` is forwarded "
-"unchanged because MLflow only requires it to be non-decreasing per metric"
-" key, which the framework's per-key counters already satisfy."
+"Tracking calls pass explicit run IDs because ``log_*`` runs on the "
+"background worker. External model creation also receives the source run "
+"and experiment IDs explicitly."
 
 #: 99bba3a81d484801ba1bf3baaa185877 of
 #: utils.training.metric_logger.MlflowMetricLogger.finish:1
@@ -2703,32 +2720,28 @@ msgstr "Terminate the MLflow run with the status reported to log_run_status."
 msgid "Create the MLflow run and log its hyperparameters."
 msgstr "Create the MLflow run and log its hyperparameters."
 
-#: b8a8ad25212f45e897d3ec9f262d9732 of
+#: e4dc09c324f84c3cab986f937f334a16 of
 #: utils.training.metric_logger.MlflowMetricLogger.init_run:3
-msgid ""
-"Run output dir; checked at ``finish`` for the checkpoint that turns the "
-"run into a Logged Model record."
-msgstr ""
-"Run output dir; checked at ``finish`` for the checkpoint that turns the "
-"run into a Logged Model record."
+msgid "Run output directory (unused by MLflow)."
+msgstr "Run output directory (unused by MLflow)."
 
 #: 1ae8168010934e1da09cb338fcbe9941 of
-#: utils.training.metric_logger.MlflowMetricLogger.init_run:5
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:4
 msgid "MLflow run name (the run-directory basename)."
 msgstr "MLflow run name (the run-directory basename)."
 
 #: 178a3e9bf5b947de98a8dba51f5806a5 of
-#: utils.training.metric_logger.MlflowMetricLogger.init_run:6
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:5
 msgid "Model class name, used when the config carries no model name."
 msgstr "Model class name, used when the config carries no model name."
 
 #: 7a8a22e8f1c84ff28b900bb1f413df6d of
-#: utils.training.metric_logger.MlflowMetricLogger.init_run:7
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:6
 msgid "Extra run tags (hardware, fold, ...)."
 msgstr "Extra run tags (hardware, fold, ...)."
 
 #: 0faf7fb01ff44e3faedc8a1ae78eb42e of
-#: utils.training.metric_logger.MlflowMetricLogger.init_run:8
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:7
 msgid "RunConfig dict, flattened into MLflow params."
 msgstr "RunConfig dict, flattened into MLflow params."
 
@@ -2756,32 +2769,19 @@ msgstr "No-op: per-batch logging would mean one HTTP request per batch."
 msgid "Record consumed datasets on the run (MLflow dataset lineage)."
 msgstr "Record consumed datasets on the run (MLflow dataset lineage)."
 
-#: 416ed1d17e26434aa7dfcbcfb9b87bed of
+#: 11756ab3deaf4820b707d8b147ba5dfe of
 #: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs:3
 msgid ""
-"Only the parquet schema is read: the training data is already resident, "
-"so loading the table again duplicates it for a schema string. The digest "
-"is the md5 the ETL wrote into ``metadata.json``, falling back to a "
-"streaming file hash so MLflow never fingerprints an empty frame. Failures"
-" are warnings, including a missing mlflow dependency: lineage must never "
-"break a training run."
+"The Parquet footer supplies the schema and row count. Reuse the ETL's "
+"digest when available, with a streaming file hash as a fallback."
 msgstr ""
-"Only the parquet schema is read: the training data is already resident, "
-"so loading the table again duplicates it for a schema string. The digest "
-"is the md5 the ETL wrote into ``metadata.json``, falling back to a "
-"streaming file hash so MLflow never fingerprints an empty frame. Failures"
-" are warnings, including a missing mlflow dependency: lineage must never "
-"break a training run."
+"The Parquet footer supplies the schema and row count. Reuse the ETL's "
+"digest when available, with a streaming file hash as a fallback."
 
 #: 0826d7c411654cbb99bf0aa40ffcdb8a of
 #: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:1
 msgid "Log the early-stopping trajectory to MLflow."
 msgstr "Log the early-stopping trajectory to MLflow."
-
-#: 408d0c733f5e4caeace19d72b8869495 of
-#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:7
-msgid "Batch-level global step."
-msgstr "Batch-level global step."
 
 #: e4dc09c324f84c3cab986f937f334a16 of
 #: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:8
@@ -2814,10 +2814,15 @@ msgstr ""
 msgid "Monotonic step for these keys (epoch-based)."
 msgstr "Monotonic step for these keys (epoch-based)."
 
-#: 5030de85aa6c4048b87c591d64d79cc3 of
+#: 2ac32eb97f8443fba6069d7d9e9a9b50 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_model_checkpoints:1
+msgid "Log external models for the run's best checkpoints."
+msgstr "Log external models for the run's best checkpoints."
+
+#: 4d85fbdeed7040a7805af0a9f5400761 of
 #: utils.training.metric_logger.MlflowMetricLogger.log_run_status:1
-msgid "Record the run's terminal status, creating a model record on success."
-msgstr "Record the run's terminal status, creating a model record on success."
+msgid "Record the run's terminal status."
+msgstr "Record the run's terminal status."
 
 #: f14f123a303445e590846f080721e389 of
 #: utils.training.metric_logger.MlflowMetricLogger.log_run_status:3
@@ -2828,6 +2833,11 @@ msgstr "``FINISHED``, ``FAILED`` or ``KILLED``."
 #: utils.training.metric_logger.MlflowMetricLogger.log_timing:1
 msgid "Log per-epoch timing breakdown to MLflow for a stage."
 msgstr "Log per-epoch timing breakdown to MLflow for a stage."
+
+#: 435ca0d49c094695afc5ed2a34ae3feb of
+#: utils.training.metric_logger.ModelCheckpoint:1
+msgid "A best checkpoint and the validation metrics that selected it."
+msgstr "A best checkpoint and the validation metrics that selected it."
 
 #: 565cf3cd583248f980a4754393b733aa of
 #: utils.training.metric_logger.SwanLabMetricLogger:1
@@ -2914,28 +2924,14 @@ msgstr ""
 "``wandb`` is lazily imported inside each method to keep it an optional "
 "dependency at import time."
 
-#: ae970d7ca42a4075bdb2a84b4f31aeba of
+#: aa0fa4a4a0da40618294db7c3651a056 of
 #: utils.training.metric_logger.WandbMetricLogger:6
 msgid ""
-"Step handling: W&B rejects non-monotonic ``step`` values (it drops the "
-"offending log call), but our callers pass two incompatible scales — "
-"``log_metrics``/``log_timing``/test use an epoch-based step while "
-"``log_early_stopping`` (callbacks.py) uses the batch-level "
-"``_global_step``. Interleaving them makes the step jump backward every "
-"epoch, so W&B would silently drop almost every record. We therefore "
-"ignore the external ``step`` and advance our own counter on every commit."
-" (SwanLab tolerates non-monotonic steps, so SwanLabMetricLogger forwards "
-"the raw value unchanged.)"
+"Each epoch can emit several payloads. Each W&B commit gets its own "
+"sequential step."
 msgstr ""
-"Step handling: W&B rejects non-monotonic ``step`` values (it drops the "
-"offending log call), but our callers pass two incompatible scales — "
-"``log_metrics``/``log_timing``/test use an epoch-based step while "
-"``log_early_stopping`` (callbacks.py) uses the batch-level "
-"``_global_step``. Interleaving them makes the step jump backward every "
-"epoch, so W&B would silently drop almost every record. We therefore "
-"ignore the external ``step`` and advance our own counter on every commit."
-" (SwanLab tolerates non-monotonic steps, so SwanLabMetricLogger forwards "
-"the raw value unchanged.)"
+"Each epoch can emit several payloads. Each W&B commit gets its own "
+"sequential step."
 
 #: 80f01bad3ead4449a592e22b630c8efa of
 #: utils.training.metric_logger.WandbMetricLogger.finish:1
@@ -2986,12 +2982,13 @@ msgstr "Log early stopping trajectory to W&B."
 #: 58178b8d07ea481d921746fb9eeca356 of
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:7
 #: utils.training.metric_logger.WandbMetricLogger.log_final:5
+#: utils.training.metric_logger.WandbMetricLogger.log_metrics:8
 msgid "Ignored — see class docstring."
 msgstr "Ignored — see class docstring."
 
 #: e4dc09c324f84c3cab986f937f334a16 of
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:8
-#: utils.training.metric_logger.WandbMetricLogger.log_metrics:10
+#: utils.training.metric_logger.WandbMetricLogger.log_metrics:9
 msgid "Current epoch number (unused in W&B)."
 msgstr "Current epoch number (unused in W&B)."
 
@@ -3023,15 +3020,6 @@ msgid ""
 msgstr ""
 "Metric names are grouped as ``{stage/}{phase}/{name}`` (e.g. "
 "``train/acc``, ``km/val/auc``) so wandb auto-groups panels by slash."
-
-#: b00dcc5c359d428eb46844b60b42cf2d of
-#: utils.training.metric_logger.WandbMetricLogger.log_metrics:8
-msgid ""
-"Ignored — see class docstring (callers pass a non-monotonic mix of epoch-"
-" and batch-based steps)."
-msgstr ""
-"Ignored — see class docstring (callers pass a non-monotonic mix of epoch-"
-" and batch-based steps)."
 
 #: 25143515bd5448128b66c40aa23eebfa of
 #: utils.training.metric_logger.WandbMetricLogger.log_timing:1
@@ -3138,4 +3126,134 @@ msgstr "An instance of the requested MetricLogger subclass."
 
 #~ msgid "hosted MLflow server)."
 #~ msgstr "hosted MLflow server)."
+
+#~ msgid ""
+#~ "``swanlab.init`` is network I/O; a "
+#~ "failure must surface immediately rather "
+#~ "than after a silent run. The "
+#~ "composite's ``_fanout`` turns a non-"
+#~ "import failure here into a warning "
+#~ "while other backends keep working; "
+#~ "``ImportError`` propagates (see ``_fanout``)."
+#~ msgstr ""
+#~ "``swanlab.init`` is network I/O; a "
+#~ "failure must surface immediately rather "
+#~ "than after a silent run. The "
+#~ "composite's ``_fanout`` turns a non-"
+#~ "import failure here into a warning "
+#~ "while other backends keep working; "
+#~ "``ImportError`` propagates (see ``_fanout``)."
+
+#~ msgid ""
+#~ "Each method call is forwarded to "
+#~ "every backend; exceptions from individual "
+#~ "backends are caught and logged."
+#~ msgstr ""
+#~ "Each method call is forwarded to "
+#~ "every backend; exceptions from individual "
+#~ "backends are caught and logged."
+
+#~ msgid ""
+#~ "Writes go through :class:`mlflow.MlflowClient`, "
+#~ "never the fluent API: the fluent "
+#~ "active run lives in a thread-local"
+#~ " stack, and ``log_*`` runs on "
+#~ ":class:`AsyncMetricLoggerProxy`'s worker thread. "
+#~ "``step`` is forwarded unchanged because "
+#~ "MLflow only requires it to be "
+#~ "non-decreasing per metric key, which "
+#~ "the framework's per-key counters already"
+#~ " satisfy."
+#~ msgstr ""
+#~ "Writes go through :class:`mlflow.MlflowClient`, "
+#~ "never the fluent API: the fluent "
+#~ "active run lives in a thread-local"
+#~ " stack, and ``log_*`` runs on "
+#~ ":class:`AsyncMetricLoggerProxy`'s worker thread. "
+#~ "``step`` is forwarded unchanged because "
+#~ "MLflow only requires it to be "
+#~ "non-decreasing per metric key, which "
+#~ "the framework's per-key counters already"
+#~ " satisfy."
+
+#~ msgid ""
+#~ "Run output dir; checked at ``finish``"
+#~ " for the checkpoint that turns the"
+#~ " run into a Logged Model record."
+#~ msgstr ""
+#~ "Run output dir; checked at ``finish``"
+#~ " for the checkpoint that turns the"
+#~ " run into a Logged Model record."
+
+#~ msgid "Batch-level global step."
+#~ msgstr "Batch-level global step."
+
+#~ msgid ""
+#~ "Step handling: W&B rejects non-monotonic"
+#~ " ``step`` values (it drops the "
+#~ "offending log call), but our callers "
+#~ "pass two incompatible scales — "
+#~ "``log_metrics``/``log_timing``/test use an epoch-"
+#~ "based step while ``log_early_stopping`` "
+#~ "(callbacks.py) uses the batch-level "
+#~ "``_global_step``. Interleaving them makes the"
+#~ " step jump backward every epoch, so"
+#~ " W&B would silently drop almost every"
+#~ " record. We therefore ignore the "
+#~ "external ``step`` and advance our own"
+#~ " counter on every commit. (SwanLab "
+#~ "tolerates non-monotonic steps, so "
+#~ "SwanLabMetricLogger forwards the raw value "
+#~ "unchanged.)"
+#~ msgstr ""
+#~ "Step handling: W&B rejects non-monotonic"
+#~ " ``step`` values (it drops the "
+#~ "offending log call), but our callers "
+#~ "pass two incompatible scales — "
+#~ "``log_metrics``/``log_timing``/test use an epoch-"
+#~ "based step while ``log_early_stopping`` "
+#~ "(callbacks.py) uses the batch-level "
+#~ "``_global_step``. Interleaving them makes the"
+#~ " step jump backward every epoch, so"
+#~ " W&B would silently drop almost every"
+#~ " record. We therefore ignore the "
+#~ "external ``step`` and advance our own"
+#~ " counter on every commit. (SwanLab "
+#~ "tolerates non-monotonic steps, so "
+#~ "SwanLabMetricLogger forwards the raw value "
+#~ "unchanged.)"
+
+#~ msgid ""
+#~ "Ignored — see class docstring (callers"
+#~ " pass a non-monotonic mix of "
+#~ "epoch- and batch-based steps)."
+#~ msgstr ""
+#~ "Ignored — see class docstring (callers"
+#~ " pass a non-monotonic mix of "
+#~ "epoch- and batch-based steps)."
+
+#~ msgid ""
+#~ "Only the parquet schema is read: "
+#~ "the training data is already resident,"
+#~ " so loading the table again "
+#~ "duplicates it for a schema string. "
+#~ "The digest is the md5 the ETL "
+#~ "wrote into ``metadata.json``, falling back "
+#~ "to a streaming file hash so MLflow"
+#~ " never fingerprints an empty frame. "
+#~ "Failures are warnings, including a "
+#~ "missing mlflow dependency: lineage must "
+#~ "never break a training run."
+#~ msgstr ""
+#~ "Only the parquet schema is read: "
+#~ "the training data is already resident,"
+#~ " so loading the table again "
+#~ "duplicates it for a schema string. "
+#~ "The digest is the md5 the ETL "
+#~ "wrote into ``metadata.json``, falling back "
+#~ "to a streaming file hash so MLflow"
+#~ " never fingerprints an empty frame. "
+#~ "Failures are warnings, including a "
+#~ "missing mlflow dependency: lineage must "
+#~ "never break a training run."
 
