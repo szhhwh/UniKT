@@ -21,6 +21,7 @@ import atexit
 import csv
 import hashlib
 import importlib
+import json
 import os
 import sys
 import time
@@ -46,7 +47,7 @@ class DatasetRef:
     support materialize it against their own API, the others ignore it.
 
     Attributes:
-        path: Absolute path of the data file.
+        path: Local path of the data file.
         name: Human-readable dataset name shown in the tracking UI.
         digest: Pre-computed content fingerprint (e.g. the md5 the ETL wrote
             into ``metadata.json``). ``None`` lets the backend hash the content.
@@ -950,32 +951,35 @@ class MlflowMetricLogger(MetricLogger):
     def log_dataset_inputs(self, *, datasets: Sequence[DatasetRef]) -> None:
         """Record consumed datasets on the run (MLflow dataset lineage).
 
-        Only the parquet schema is read: the training data is already resident,
-        so loading the table again duplicates it for a schema string. The digest
-        is the md5 the ETL wrote into ``metadata.json``, falling back to a
-        streaming file hash so MLflow never fingerprints an empty frame.
-        Failures are warnings, including a missing mlflow dependency: lineage
-        must never break a training run.
+        The Parquet footer supplies the schema and row count. Reuse the ETL's
+        digest when available, with a streaming file hash as a fallback.
         """
         if not datasets or not self._initialized:
             return
         import polars as pl
+        from mlflow.data import from_polars, sources  # type: ignore[attr-defined]
+        from mlflow.data.meta_dataset import MetaDataset
+        from mlflow.entities import Dataset, DatasetInput
+        from pyarrow.parquet import read_metadata
 
-        # mlflow assembles mlflow.data at import time, so the stubs miss it.
-        from mlflow.data import from_polars  # type: ignore[attr-defined]
-        from mlflow.entities import DatasetInput
-
-        inputs: list[Any] = []
+        inputs: list[DatasetInput] = []
         for ref in datasets:
             try:
-                frame = pl.scan_parquet(ref.path).head(0).collect()
-                digest = ref.digest or _file_md5(ref.path)
-                dataset = from_polars(
-                    frame, source=ref.path, name=ref.name, digest=digest
+                metadata = read_metadata(ref.path)
+                frame = pl.DataFrame(
+                    schema=pl.Schema(metadata.schema.to_arrow_schema())
                 )
-                # DatasetInput needs the entity; the polars wrapper keeps the
-                # fluent API's conversion private, so reuse it directly.
-                inputs.append(DatasetInput(dataset._to_mlflow_entity(), tags=[]))
+                source = sources.LocalArtifactDatasetSource(ref.path)  # type: ignore[attr-defined]
+                digest = ref.digest or _file_md5(ref.path)
+                schema = from_polars(frame, source=source, digest=digest).schema
+                # MLflow documents direct MetaDataset construction without a profile.
+                dataset = MetaDataset(  # type: ignore[abstract]
+                    source=source, name=ref.name, digest=digest, schema=schema
+                )
+                num_rows = metadata.num_rows
+                profile = {"num_rows": num_rows, "num_elements": num_rows * frame.width}
+                entity = Dataset(**dataset.to_dict(), profile=json.dumps(profile))
+                inputs.append(DatasetInput(entity))
             except Exception as e:
                 logger.warning(
                     f"MLflow dataset lineage skipped for {ref.path}: "

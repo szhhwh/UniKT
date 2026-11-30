@@ -278,8 +278,6 @@ class FakeCloudBackend:
         self.fail_create_run = False
         self.fail_log_batch_once = False
         self.fail_log_inputs = False
-        # Frames handed to the faked mlflow.data.from_polars, in call order.
-        self.dataset_calls: list[dict[str, Any]] = []
 
     def login(self, **kwargs: Any) -> None:
         self.calls.append(("login", kwargs))
@@ -299,55 +297,6 @@ class FakeCloudBackend:
 
     def finish(self) -> None:
         self.calls.append(("finish",))
-
-
-class FakeMlflowMetric:
-    """Stand-in for ``mlflow.entities.Metric`` (positional construction)."""
-
-    def __init__(
-        self,
-        key: str,
-        value: float,
-        timestamp: int,
-        step: int,
-        model_id: str | None = None,
-    ) -> None:
-        self.key = key
-        self.value = value
-        self.timestamp = timestamp
-        self.step = step
-        self.model_id = model_id
-
-
-class FakeMlflowParam:
-    """Stand-in for ``mlflow.entities.Param``."""
-
-    def __init__(self, key: str, value: str) -> None:
-        self.key = key
-        self.value = value
-
-
-class FakeMlflowDataset:
-    """Stand-in for the wrapper ``mlflow.data.from_polars`` returns."""
-
-    def __init__(self, frame: Any, **kwargs: Any) -> None:
-        self.frame = frame
-        self.kwargs = kwargs
-
-    def _to_mlflow_entity(self) -> Any:
-        return types.SimpleNamespace(
-            name=self.kwargs.get("name"),
-            digest=self.kwargs.get("digest"),
-            source=self.kwargs.get("source"),
-        )
-
-
-class FakeMlflowDatasetInput:
-    """Stand-in for ``mlflow.entities.DatasetInput``."""
-
-    def __init__(self, dataset: Any, tags: Any = None) -> None:
-        self.dataset = dataset
-        self.tags = tags
 
 
 class FakeMlflowClient:
@@ -465,11 +414,9 @@ class FakeMlflowClient:
 def inject_fake_cloud_logger(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Callable[[str], FakeCloudBackend]:
-    """Install a recording fake ``swanlab``/``wandb``/``mlflow`` into sys.modules.
+    """Intercept tracking calls to SwanLab, W&B, or MLflow.
 
-    Both cloud backends lazy-import their SDK inside every method, so a
-    ``sys.modules`` entry is enough to intercept them. Returns the recording
-    backend; ``monkeypatch.setitem`` restores the real modules on teardown.
+    Keep MLflow's entity and data APIs available so tests exercise its serialization.
     """
 
     def _install(name: str) -> FakeCloudBackend:
@@ -508,39 +455,17 @@ def inject_fake_cloud_logger(
                 sys.modules, f"{name}.plugin.notification", notification
             )
         elif name == "mlflow":
-            setattr(mod, "set_tracking_uri", backend.set_tracking_uri)
-            setattr(mod, "MlflowClient", lambda: FakeMlflowClient(backend))
-            setattr(
-                mod,
+            import mlflow
+
+            monkeypatch.setattr(mlflow, "set_tracking_uri", backend.set_tracking_uri)
+            monkeypatch.setattr(
+                mlflow, "MlflowClient", lambda: FakeMlflowClient(backend)
+            )
+            monkeypatch.setattr(
+                mlflow,
                 "create_external_model",
                 FakeMlflowClient(backend).create_external_model,
             )
-
-            entities = types.ModuleType(f"{name}.entities")
-            setattr(entities, "Metric", FakeMlflowMetric)
-            setattr(entities, "Param", FakeMlflowParam)
-            setattr(entities, "DatasetInput", FakeMlflowDatasetInput)
-            setattr(
-                entities,
-                "LoggedModelOutput",
-                lambda model_id, step: types.SimpleNamespace(
-                    model_id=model_id, step=step
-                ),
-            )
-            setattr(mod, "entities", entities)
-
-            data_mod = types.ModuleType(f"{name}.data")
-
-            def _from_polars(frame: Any, **kwargs: Any) -> FakeMlflowDataset:
-                backend.dataset_calls.append({"frame": frame, **kwargs})
-                return FakeMlflowDataset(frame, **kwargs)
-
-            setattr(data_mod, "from_polars", _from_polars)
-            setattr(mod, "data", data_mod)
-
-            monkeypatch.setitem(sys.modules, name, mod)
-            monkeypatch.setitem(sys.modules, f"{name}.entities", entities)
-            monkeypatch.setitem(sys.modules, f"{name}.data", data_mod)
         else:
             setattr(mod, "init", backend.init)
             setattr(mod, "log", backend.log)

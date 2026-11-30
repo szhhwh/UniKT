@@ -1,13 +1,13 @@
 """Tests for ``utils.training.metric_logger``: local CSV, composite, async, factory.
 
-Cloud backends (swanlab/wandb) are intercepted with sys.modules fakes from the
-``inject_fake_cloud_logger`` fixture — both backends lazy-import their SDK
-inside every method, so the fake is enough to observe init/log/finish traffic.
+The ``inject_fake_cloud_logger`` fixture captures cloud tracking calls locally.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
+import json
 import sys
 import threading
 import time
@@ -768,16 +768,31 @@ class TestModelCodeHash:
 
 
 class TestLineageReadCost:
-    def test_lineage_reads_schema_only_and_falls_back_to_a_file_digest(
+    @pytest.mark.parametrize("relative_path", [True, False])
+    def test_lineage_reads_parquet_metadata_and_falls_back_to_a_file_digest(
         self,
         monkeypatch: pytest.MonkeyPatch,
         inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
         tmp_path: Path,
+        recwarn: pytest.WarningsRecorder,
+        relative_path: bool,
     ) -> None:
         import polars as pl
+        from mlflow.data import get_source  # type: ignore[attr-defined]
 
+        monkeypatch.chdir(tmp_path)
         parquet = tmp_path / "d_split_question_sequence.parquet"
-        pl.DataFrame({"label": [0, 1, 1], "user": [1, 2, 3]}).write_parquet(parquet)
+        pl.DataFrame(
+            {
+                "label": [0, 1, 1],
+                "context": [
+                    {"user": 1, "skills": [1, 3]},
+                    {"user": 2, "skills": [2]},
+                    {"user": 3, "skills": [2, 3]},
+                ],
+            }
+        ).write_parquet(parquet)
+        path = f"./{parquet.name}" if relative_path else str(parquet)
         monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
         backend = inject_fake_cloud_logger("mlflow")
         logger = MlflowMetricLogger()
@@ -789,18 +804,18 @@ class TestLineageReadCost:
             config=_MLFLOW_CONFIG,
         )
 
-        logger.log_dataset_inputs(datasets=(DatasetRef(path=str(parquet), name="d"),))
+        logger.log_dataset_inputs(datasets=(DatasetRef(path=path, name="d"),))
 
-        dataset = _mlflow_calls(backend, "log_inputs")[0]["datasets"][0].dataset
-        frame = _fake_frames(backend)[0]
-        assert frame.height == 0  # schema only, no rows loaded
-        assert len(frame.columns) == 2  # schema still captured
-        assert dataset.digest and len(dataset.digest) == 32  # md5 of the file
-
-
-def _fake_frames(backend: FakeCloudBackend) -> list[Any]:
-    """Frames handed to the faked ``mlflow.data.from_polars``."""
-    return [call["frame"] for call in backend.dataset_calls]
+        dataset_input = _mlflow_calls(backend, "log_inputs")[0]["datasets"][0]
+        dataset = dataset_input.dataset
+        assert json.loads(dataset.profile) == {"num_rows": 3, "num_elements": 6}
+        columns = json.loads(dataset.schema)["mlflow_colspec"]
+        assert [column["name"] for column in columns] == ["label", "context"]
+        assert dataset.digest == hashlib.md5(parquet.read_bytes()).hexdigest()
+        assert get_source(dataset_input).to_dict() == {"uri": path}
+        assert not any(
+            "interpreted in multiple ways" in str(w.message) for w in recwarn
+        )
 
 
 class TestMlflowDatasetAndModel:
