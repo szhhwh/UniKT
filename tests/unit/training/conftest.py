@@ -275,6 +275,7 @@ class FakeCloudBackend:
         # failure switches for the create-race and rejected-params paths.
         self.existing_experiment: str | None = None
         self.create_experiment_conflicts = False
+        self.fail_create_run = False
         self.fail_log_batch_once = False
         self.fail_log_inputs = False
         # Frames handed to the faked mlflow.data.from_polars, in call order.
@@ -388,6 +389,8 @@ class FakeMlflowClient:
                 {"experiment_id": experiment_id, "run_name": run_name, "tags": tags},
             )
         )
+        if self._backend.fail_create_run:
+            raise RuntimeError("403 Forbidden")
         return types.SimpleNamespace(info=types.SimpleNamespace(run_id="run-1"))
 
     def log_batch(

@@ -827,6 +827,10 @@ def _flatten_config(config: dict[str, Any], prefix: str = "") -> dict[str, str]:
     return flat
 
 
+class _MlflowRunInitError(RuntimeError):
+    """MLflow could not establish a tracking run."""
+
+
 @register_metric_logger("mlflow")
 class MlflowMetricLogger(MetricLogger):
     """MLflow tracking backend; also serves DagsHub's hosted MLflow server.
@@ -843,10 +847,7 @@ class MlflowMetricLogger(MetricLogger):
     def __init__(self) -> None:
         """Initialize the MLflow logger with uninitialized state.
 
-        ``MLFLOW_TRACKING_URI`` is validated here, not in ``init_run``: the
-        factory constructs backends outside ``MetricLoggerComposite._fanout``,
-        so a missing URI fails the run at startup instead of degrading into a
-        warning that silently drops every record.
+        Validate ``MLFLOW_TRACKING_URI`` before setting up the backend.
         """
         self._tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
         if not self._tracking_uri:
@@ -887,11 +888,7 @@ class MlflowMetricLogger(MetricLogger):
 
         tracking_uri = self._tracking_uri
         assert tracking_uri is not None, "validated in __init__"
-        mlflow.set_tracking_uri(tracking_uri)
-        client: Any = mlflow.MlflowClient()
-
         experiment = self._experiment_name(config, group)
-        experiment_id = self._ensure_experiment(client, experiment)
 
         # Code provenance: MLflow only auto-tags git state on the fluent
         # start_run() path; the client API used here (thread-safe, required by
@@ -910,11 +907,21 @@ class MlflowMetricLogger(MetricLogger):
         if self._code_hash:
             run_tags["unikt.code_hash"] = self._code_hash
 
-        run = client.create_run(
-            experiment_id,
-            run_name=experiment_name,
-            tags=run_tags,
-        )
+        try:
+            mlflow.set_tracking_uri(tracking_uri)
+            client: Any = mlflow.MlflowClient()
+            experiment_id = self._ensure_experiment(client, experiment)
+            run = client.create_run(
+                experiment_id,
+                run_name=experiment_name,
+                tags=run_tags,
+            )
+        except Exception as error:
+            # An SDK traceback can include credentials from the request.
+            raise _MlflowRunInitError(
+                f"Failed to create an MLflow run ({type(error).__name__}). "
+                "Check MLFLOW_TRACKING_URI, credentials and write permissions."
+            ) from None
 
         # Mark the run as live before writing params: a rejected params request
         # must not leave a created-but-untracked run stuck in RUNNING while every
@@ -1226,8 +1233,7 @@ class MlflowMetricLogger(MetricLogger):
 class MetricLoggerComposite(MetricLogger):
     """Composite wrapper that fans out to multiple metric logger backends.
 
-    Each method call is forwarded to every backend; exceptions from
-    individual backends are caught and logged.
+    Backend failures are isolated unless they require aborting the run.
     """
 
     def __init__(self, loggers: list[MetricLogger]):
@@ -1239,16 +1245,11 @@ class MetricLoggerComposite(MetricLogger):
         self._loggers = loggers
 
     def _fanout(self, method: str, **kwargs: Any) -> None:
-        """Call a method on all wrapped loggers, isolating exceptions.
-
-        ``ImportError`` propagates instead: a missing dependency fails every
-        call for the rest of the run, so isolating it would silently drop
-        that backend's records behind a single warning.
-        """
+        """Forward calls and propagate missing dependencies or MLflow setup errors."""
         for lg in self._loggers:
             try:
                 getattr(lg, method)(**kwargs)
-            except ImportError:
+            except (ImportError, _MlflowRunInitError):
                 raise
             except Exception as e:
                 logger.warning(
@@ -1335,13 +1336,7 @@ class AsyncMetricLoggerProxy(MetricLogger):
         atexit.register(self.close)
 
     def init_run(self, **kwargs: Any) -> None:
-        """Initialize the wrapped backend synchronously.
-
-        ``swanlab.init`` is network I/O; a failure must surface immediately
-        rather than after a silent run. The composite's ``_fanout`` turns a
-        non-import failure here into a warning while other backends keep
-        working; ``ImportError`` propagates (see ``_fanout``).
-        """
+        """Initialize the backend synchronously so the composite handles startup errors."""
         self._inner.init_run(**kwargs)
 
     def _check_completed(self) -> None:

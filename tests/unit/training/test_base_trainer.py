@@ -41,6 +41,7 @@ from utils.training.metric_logger import (
 from utils.training.runtime_components import RuntimeComponents
 
 if TYPE_CHECKING:
+    from tests.unit.training.conftest import FakeCloudBackend
     from utils.config.run_config import RunConfig
 
 
@@ -371,26 +372,29 @@ class TestRunLifecycle:
 
         assert rec_logger.finish_status == "KILLED"
 
-    def test_backend_init_failure_still_reaches_finish(
+    def test_mlflow_create_run_failure_stops_training_and_finishes_other_backends(
         self,
         make_tiny_trainer: Callable[..., TinyTrainer],
+        make_run_config: Callable[..., RunConfig],
         monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
     ) -> None:
-        # init creates the remote run, so a failure there must still close the
-        # backend instead of leaving a half-open run behind.
-        trainer = make_tiny_trainer()
-        rec_logger = _RecordingMetricLogger()
-        trainer.metric_logger = cast(MetricLogger, rec_logger)
+        monkeypatch.setenv("KT_TRACKING_BACKEND", "swanlab,mlflow")
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        monkeypatch.setenv("METRIC_LOGGING_ASYNC", "1")
+        monkeypatch.delenv("LARK_WEBHOOK_URL", raising=False)
+        swanlab = inject_fake_cloud_logger("swanlab")
+        mlflow = inject_fake_cloud_logger("mlflow")
+        mlflow.fail_create_run = True
+        trainer = make_tiny_trainer(rc=make_run_config(cloud_tracking=True))
 
-        def failing_init() -> None:
-            raise RuntimeError("tracking server unreachable")
-
-        monkeypatch.setattr(trainer, "_init_metric_logger", failing_init)
-
-        with pytest.raises(RuntimeError, match="unreachable"):
+        with pytest.raises(RuntimeError, match=r"MLflow run.*credentials"):
             trainer.run()
 
-        assert rec_logger.calls[-1] == "finish"
+        assert trainer._run_status == "FAILED"
+        assert trainer._run_start_time is None
+        assert any(call[0] == "init" for call in swanlab.calls)
+        assert swanlab.calls[-1] == ("finish",)
 
     def test_interrupt_while_draining_uploads_still_closes_checkpoints(
         self,
