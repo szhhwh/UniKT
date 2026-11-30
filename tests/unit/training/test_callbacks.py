@@ -41,7 +41,7 @@ class _StubTrainer:
         self.lr_scheduler = lr_scheduler
         self._resumed = resumed
         self.metric_logger = metric_logger
-        self._global_step = 7
+        self._metric_step_offset = 7
         self.calls: list[object] = []
 
 
@@ -248,12 +248,12 @@ class TestEarlyStoppingCallback:
         rec = _RecordingLogger()
         trainer = _StubTrainer(metric_logger=rec)
         cb, _ = self._cb()
-        cb.on_phase_end(0, "val", 0.3, {"auc": 0.8}, trainer=trainer)
+        cb.on_phase_end(2, "val", 0.3, {"auc": 0.8}, trainer=trainer)
         assert len(rec.events) == 1
         event = rec.events[0]
         assert event["best_score"] == 0.8
-        assert event["epoch"] == 0
-        assert event["step"] == trainer._global_step
+        assert event["epoch"] == 2
+        assert event["step"] == 9
 
     def test_no_trainer_no_logger_crash(self) -> None:
         cb, _ = self._cb()

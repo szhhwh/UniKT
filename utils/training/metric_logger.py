@@ -134,7 +134,7 @@ class MetricLogger(ABC):
             best_score: Best monitored score so far.
             num_bad_epochs: Number of epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Global step number.
+            step: Epoch-based step including the stage offset.
             epoch: Current epoch number.
             stage: Stage name (optional).
         """
@@ -357,7 +357,7 @@ class LocalMetricLogger(MetricLogger):
             best_score: Best monitored score.
             num_bad_epochs: Consecutive epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Global step (unused in CSV logging).
+            step: Epoch-based step (unused in CSV logging).
             epoch: Current epoch number.
             stage: Stage name (optional).
         """
@@ -555,7 +555,7 @@ class SwanLabMetricLogger(MetricLogger):
             best_score: Best monitored score.
             num_bad_epochs: Consecutive epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Global step number.
+            step: Epoch-based step including the stage offset.
             epoch: Current epoch number (unused in SwanLab).
             stage: Stage name (optional).
         """
@@ -629,15 +629,8 @@ class WandbMetricLogger(MetricLogger):
     ``wandb`` is lazily imported inside each method to keep it an
     optional dependency at import time.
 
-    Step handling: W&B rejects non-monotonic ``step`` values (it drops the
-    offending log call), but our callers pass two incompatible scales —
-    ``log_metrics``/``log_timing``/test use an epoch-based step while
-    ``log_early_stopping`` (callbacks.py) uses the batch-level
-    ``_global_step``. Interleaving them makes the step jump backward every
-    epoch, so W&B would silently drop almost every record. We therefore
-    ignore the external ``step`` and advance our own counter on every
-    commit. (SwanLab tolerates non-monotonic steps, so SwanLabMetricLogger
-    forwards the raw value unchanged.)
+    Each epoch can emit several payloads. Each W&B commit gets its own
+    sequential step.
     """
 
     def __init__(self) -> None:
@@ -710,8 +703,7 @@ class WandbMetricLogger(MetricLogger):
         Args:
             phase: Phase name (e.g. ``"train"``, ``"val"``).
             metrics: Metric name to value mapping.
-            step: Ignored — see class docstring (callers pass a non-monotonic
-                mix of epoch- and batch-based steps).
+            step: Ignored — see class docstring.
             epoch: Current epoch number (unused in W&B).
             stage: Stage name (optional).
         """
@@ -1150,7 +1142,7 @@ class MlflowMetricLogger(MetricLogger):
             best_score: Best monitored score so far.
             num_bad_epochs: Consecutive epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Batch-level global step.
+            step: Epoch-based step including the stage offset.
             epoch: Current epoch number (unused by MLflow).
             stage: Stage name (optional).
         """

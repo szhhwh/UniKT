@@ -454,14 +454,16 @@ class EarlyStoppingCallback(Callback):
         current = self._select_monitor_value(metrics, loss)
         self.step(current, epoch, metrics)
         trainer = kwargs.get("trainer")
-        metric_logger = getattr(trainer, "metric_logger", None) if trainer else None
+        if trainer is None:
+            return
+        metric_logger = getattr(trainer, "metric_logger", None)
         if metric_logger is not None:
             metric_logger.log_early_stopping(
                 phase="val",
                 best_score=self.early_stopping.best_score,
                 num_bad_epochs=self.early_stopping.num_bad_epochs,
                 best_metrics=self.early_stopping.best_metrics,
-                step=getattr(trainer, "_global_step", epoch),
+                step=epoch + trainer._metric_step_offset,
                 epoch=epoch,
                 stage=self.stage,
             )

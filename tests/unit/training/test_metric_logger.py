@@ -510,13 +510,13 @@ class TestMlflowMetricLogger:
             step=40,
             epoch=4,
         )
-        logger.log_timing(step=4, epoch=4, timings={"train_time": 1.5})
+        logger.log_timing(step=40, epoch=4, timings={"train_time": 1.5})
 
         logged = _logged_metrics(backend)
         assert logged["early_stopping/best_score"] == (0.8, 40)
         assert logged["early_stopping/num_bad_epochs"] == (2.0, 40)
         assert logged["early_stopping/best_auc"] == (0.8, 40)
-        assert logged["time/train"] == (1.5, 4)
+        assert logged["time/train"] == (1.5, 40)
 
     def test_log_batch_and_uninitialized_calls_are_noops(
         self,
