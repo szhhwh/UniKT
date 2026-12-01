@@ -443,9 +443,10 @@ class TestMlflowMetricLogger:
     ) -> None:
         _, backend = self._init(monkeypatch, inject_fake_cloud_logger)
 
-        assert _mlflow_calls(backend, "set_tracking_uri") == [
-            {"uri": "https://dagshub.com/o/r.mlflow"}
+        assert _mlflow_calls(backend, "MlflowClient") == [
+            {"tracking_uri": "https://dagshub.com/o/r.mlflow"}
         ]
+        assert not _mlflow_calls(backend, "set_tracking_uri")
         assert _mlflow_calls(backend, "create_experiment") == ["assistments09/GIKT"]
         run_kwargs = _mlflow_calls(backend, "create_run")[0]
         assert run_kwargs["experiment_id"] == "exp-1"
@@ -826,8 +827,9 @@ class TestMlflowDatasetAndModel:
         *,
         log_dir: Path,
         dataset_inputs: tuple[DatasetRef, ...] = (),
+        tracking_uri: str = "https://dagshub.com/o/r.mlflow",
     ) -> tuple[MlflowMetricLogger, FakeCloudBackend]:
-        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", tracking_uri)
         backend = inject("mlflow")
         logger = MlflowMetricLogger()
         logger.init_run(
@@ -946,7 +948,7 @@ class TestMlflowDatasetAndModel:
         assert run_tags["mlflow.source.git.dirty"] == "true"
         assert run_tags["unikt.code_hash"] == "c0ffee123456"
 
-        model_tags = _mlflow_calls(backend, "create_external_model")[0]["tags"]
+        model_tags = _mlflow_calls(backend, "create_logged_model")[0]["tags"]
         assert model_tags["mlflow.source.git.commit"] == "a" * 40
         assert model_tags["unikt.code_hash"] == "c0ffee123456"
         assert model_tags["unikt.checkpoint"] == "best_model.pth"
@@ -968,13 +970,20 @@ class TestMlflowDatasetAndModel:
         logger.log_run_status(status="FINISHED")
         logger.finish()
 
-        record = _mlflow_calls(backend, "create_external_model")[0]
+        record = _mlflow_calls(backend, "create_logged_model")[0]
         assert record["experiment_id"] == "exp-1"
         assert record["source_run_id"] == "run-1"
         assert record["name"] == "run0_km"
         assert record["model_type"] == "pytorch"
         assert record["tags"]["unikt.checkpoint_path"] == checkpoint.name
         assert record["tags"]["unikt.stage"] == "km"
+        assert record["tags"]["mlflow.model.isExternal"] == "true"
+        assert _mlflow_calls(backend, "log_model_artifacts") == [
+            {"model_id": "model-1", "files": ["MLmodel"]}
+        ]
+        assert _mlflow_calls(backend, "finalize_logged_model") == [
+            {"model_id": "model-1", "status": "READY"}
+        ]
         metric = _mlflow_calls(backend, "log_batch")[-1]["metrics"][0]
         assert (metric.key, metric.value, metric.step, metric.model_id) == (
             "checkpoint/km/val/auc",
@@ -984,6 +993,37 @@ class TestMlflowDatasetAndModel:
         )
         output = _mlflow_calls(backend, "log_outputs")[0]["models"][0]
         assert (output.model_id, output.step) == ("model-1", 2)
+
+    def test_checkpoint_uses_its_original_tracking_client(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+        tmp_path: Path,
+    ) -> None:
+        logger, first = self._init(
+            monkeypatch, inject_fake_cloud_logger, log_dir=tmp_path / "first"
+        )
+        other_logger, second = self._init(
+            monkeypatch,
+            inject_fake_cloud_logger,
+            log_dir=tmp_path / "second",
+            tracking_uri="https://dagshub.com/o/other.mlflow",
+        )
+
+        logger.log_model_checkpoints(
+            checkpoints=[ModelCheckpoint(str(tmp_path / "best_model.pth"), None, 0, {})]
+        )
+        logger.finish()
+        other_logger.finish()
+
+        for method in (
+            "create_logged_model",
+            "log_model_artifacts",
+            "finalize_logged_model",
+            "log_outputs",
+        ):
+            assert len(_mlflow_calls(first, method)) == 1
+            assert not _mlflow_calls(second, method)
 
 
 class TestRedactCredentials:

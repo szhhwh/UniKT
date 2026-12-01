@@ -309,8 +309,9 @@ class FakeMlflowClient:
     create-race and rejected-params paths.
     """
 
-    def __init__(self, backend: FakeCloudBackend) -> None:
+    def __init__(self, backend: FakeCloudBackend, *, tracking_uri: str) -> None:
         self._backend = backend
+        backend.calls.append(("MlflowClient", {"tracking_uri": tracking_uri}))
 
     def get_experiment_by_name(self, name: str) -> Any:
         self._backend.calls.append(("get_experiment_by_name", name))
@@ -376,7 +377,7 @@ class FakeMlflowClient:
             ("log_inputs", {"run_id": run_id, "datasets": list(datasets)})
         )
 
-    def create_external_model(
+    def create_logged_model(
         self,
         experiment_id: str,
         name: str | None = None,
@@ -387,7 +388,7 @@ class FakeMlflowClient:
     ) -> Any:
         self._backend.calls.append(
             (
-                "create_external_model",
+                "create_logged_model",
                 {
                     "experiment_id": experiment_id,
                     "name": name,
@@ -397,7 +398,22 @@ class FakeMlflowClient:
                 },
             )
         )
-        return types.SimpleNamespace(model_id="model-1")
+        return types.SimpleNamespace(
+            model_id="model-1",
+            source_run_id=source_run_id,
+            artifact_location="file:///unused/model-1",
+        )
+
+    def log_model_artifacts(self, model_id: str, local_dir: str) -> None:
+        files = sorted(path.name for path in Path(local_dir).iterdir())
+        self._backend.calls.append(
+            ("log_model_artifacts", {"model_id": model_id, "files": files})
+        )
+
+    def finalize_logged_model(self, model_id: str, status: str) -> None:
+        self._backend.calls.append(
+            ("finalize_logged_model", {"model_id": model_id, "status": status})
+        )
 
     def log_outputs(self, run_id: str, models: Iterable[Any]) -> None:
         self._backend.calls.append(
@@ -459,13 +475,13 @@ def inject_fake_cloud_logger(
 
             monkeypatch.setattr(mlflow, "set_tracking_uri", backend.set_tracking_uri)
             monkeypatch.setattr(
-                mlflow, "MlflowClient", lambda: FakeMlflowClient(backend)
-            )
-            monkeypatch.setattr(
                 mlflow,
-                "create_external_model",
-                FakeMlflowClient(backend).create_external_model,
+                "MlflowClient",
+                lambda *, tracking_uri: FakeMlflowClient(
+                    backend, tracking_uri=tracking_uri
+                ),
             )
+            monkeypatch.delattr(mlflow, "create_external_model", raising=False)
         else:
             setattr(mod, "init", backend.init)
             setattr(mod, "log", backend.log)

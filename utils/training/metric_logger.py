@@ -30,6 +30,8 @@ from collections.abc import Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import IO, Any
 
 from ..core import METRIC_LOGGERS, get_logger, register_metric_logger
@@ -909,8 +911,7 @@ class MlflowMetricLogger(MetricLogger):
             run_tags["unikt.code_hash"] = self._code_hash
 
         try:
-            mlflow.set_tracking_uri(tracking_uri)
-            client: Any = mlflow.MlflowClient()
+            client: Any = mlflow.MlflowClient(tracking_uri=tracking_uri)
             experiment_id = self._ensure_experiment(client, experiment)
             run = client.create_run(
                 experiment_id,
@@ -996,8 +997,10 @@ class MlflowMetricLogger(MetricLogger):
         """Log external models for the run's best checkpoints."""
         if not self._initialized:
             return
-        import mlflow
         from mlflow.entities import LoggedModelOutput
+        from mlflow.models.model import MLMODEL_FILE_NAME
+        from mlflow.models.utils import get_external_mlflow_model_spec
+        from mlflow.utils.mlflow_tags import MLFLOW_MODEL_IS_EXTERNAL
 
         outputs = []
         for checkpoint in checkpoints:
@@ -1005,6 +1008,7 @@ class MlflowMetricLogger(MetricLogger):
             checkpoint_name = os.path.basename(checkpoint.path)
             tags = {
                 **self._provenance,
+                MLFLOW_MODEL_IS_EXTERNAL: "true",
                 "unikt.checkpoint": checkpoint_name,
                 "unikt.checkpoint_path": checkpoint_name,
                 "unikt.load": "state_dict + run_config.yaml",
@@ -1015,13 +1019,18 @@ class MlflowMetricLogger(MetricLogger):
             if self._code_hash:
                 tags["unikt.code_hash"] = self._code_hash
             try:
-                model = mlflow.create_external_model(
+                model = self._client.create_logged_model(
                     experiment_id=self._experiment_id,
                     name=name,
                     source_run_id=self._run_id,
                     model_type="pytorch",
                     tags=tags,
                 )
+                with TemporaryDirectory() as directory:
+                    spec = get_external_mlflow_model_spec(model)
+                    spec.save(str(Path(directory) / MLMODEL_FILE_NAME))
+                    self._client.log_model_artifacts(model.model_id, directory)
+                self._client.finalize_logged_model(model.model_id, status="READY")
                 outputs.append(LoggedModelOutput(model.model_id, checkpoint.step))
                 prefix = self._prefix("val", checkpoint.stage)
                 self._log_metrics(
