@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 17:09+0800\n"
+"POT-Creation-Date: 2026-11-29 21:25+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -195,11 +195,13 @@ msgstr "Enable deterministic algorithms (on by default; may reduce speed on GPU)
 
 #: 184b1e14de564ed5beb88ace5d741be5 of utils.config.run_config.GeneralConfig:9
 msgid ""
-"Enable cloud experiment tracking (SwanLab or W&B; backend chosen via the "
-"``KT_TRACKING_BACKEND`` env var, default SwanLab)."
+"Enable cloud experiment tracking (SwanLab, W&B or MLflow; backends chosen"
+" via the comma-separated ``KT_TRACKING_BACKEND`` env var, default "
+"SwanLab)."
 msgstr ""
-"Enable cloud experiment tracking (SwanLab or W&B; backend chosen via the "
-"``KT_TRACKING_BACKEND`` env var, default SwanLab)."
+"Enable cloud experiment tracking (SwanLab, W&B or MLflow; backends "
+"chosen via the comma-separated ``KT_TRACKING_BACKEND`` env var, default "
+"SwanLab)."
 
 #: f87681fbe61f4d7a9f4a1024ed5ac696 of utils.config.run_config.GeneralConfig:12
 msgid "Log per-batch loss to batch_metrics_<phase>.csv."

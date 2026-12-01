@@ -228,19 +228,22 @@ class CheckpointManager:
         os.replace(tmp, filepath)
         logger.info(f"Checkpoint saved to {filepath}")
 
-    def flush(self) -> None:
-        """Wait for the latest save per path to finish.
+    def flush(self) -> set[str]:
+        """Wait for the latest save per path and return the successful paths.
 
         Exceptions are already surfaced by the done-callback, so they are
         swallowed here. ``close`` follows this with ``shutdown(wait=True)``,
         which also drains any older running save whose future was replaced.
         """
-        for future in list(self._latest.values()):
+        saved = set()
+        for path, future in self._latest.items():
             if future.cancelled():
                 continue
             with suppress(Exception):
                 future.result()
+                saved.add(path)
         self._latest = {p: f for p, f in self._latest.items() if not f.done()}
+        return saved
 
     def close(self) -> None:
         """Drain the save queue and shut down the executor.

@@ -12,6 +12,7 @@ import csv
 import pathlib
 from collections.abc import Callable
 from pathlib import Path
+from threading import Event
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 import pytest
@@ -32,6 +33,7 @@ from utils.training.callbacks import (
 from utils.training.checkpoint import CheckpointManager
 from utils.training.metric_logger import (
     AsyncMetricLoggerProxy,
+    DatasetRef,
     LocalMetricLogger,
     MetricLogger,
     MetricLoggerComposite,
@@ -39,6 +41,7 @@ from utils.training.metric_logger import (
 from utils.training.runtime_components import RuntimeComponents
 
 if TYPE_CHECKING:
+    from tests.unit.training.conftest import FakeCloudBackend
     from utils.config.run_config import RunConfig
 
 
@@ -106,6 +109,7 @@ class _RecordingMetricLogger:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.finish_status: str | None = None
 
     def init_run(self, **kwargs: Any) -> None:
         self.calls.append("init_run")
@@ -124,6 +128,22 @@ class _RecordingMetricLogger:
 
     def log_timing(self, **kwargs: Any) -> None:
         self.calls.append("log_timing")
+
+    def log_artifacts(self, **kwargs: Any) -> None:
+        self.calls.append("log_artifacts")
+
+    def flush(self) -> None:
+        self.calls.append("flush")
+
+    def log_dataset_inputs(self, **kwargs: Any) -> None:
+        self.calls.append("log_dataset_inputs")
+
+    def log_run_status(self, *, status: str = "FINISHED") -> None:
+        self.calls.append("log_run_status")
+        self.finish_status = status
+
+    def log_model_checkpoints(self, **kwargs: Any) -> None:
+        self.calls.append("log_model_checkpoints")
 
     def finish(self) -> None:
         self.calls.append("finish")
@@ -311,6 +331,133 @@ class TestRunLifecycle:
         local = _find_local_backend(trainer.metric_logger)
         assert local is not None and local._csv_files == {}  # finish() closed handles
 
+    def test_finish_metric_logger_uploads_artifacts_then_finishes(
+        self, make_tiny_trainer: Callable[..., TinyTrainer]
+    ) -> None:
+        import pathlib
+
+        trainer = make_tiny_trainer()
+        log_dir = pathlib.Path(cast(str, trainer.log_dir))
+        (log_dir / "run_config.yaml").write_text("general: {}\n")
+        (log_dir / "best_model.pth").write_text("weights")
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        trainer._finish_metric_logger()
+
+        assert rec_logger.calls == [
+            "flush",
+            "log_artifacts",
+            "flush",
+            "log_run_status",
+            "finish",
+        ]
+
+    def test_interrupt_maps_to_killed_status(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        def interrupted() -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(trainer, "_train_core", interrupted)
+
+        with pytest.raises(KeyboardInterrupt):
+            trainer.run()
+
+        assert rec_logger.finish_status == "KILLED"
+
+    def test_mlflow_create_run_failure_stops_training_and_finishes_other_backends(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        make_run_config: Callable[..., RunConfig],
+        monkeypatch: pytest.MonkeyPatch,
+        inject_fake_cloud_logger: Callable[[str], FakeCloudBackend],
+    ) -> None:
+        monkeypatch.setenv("KT_TRACKING_BACKEND", "swanlab,mlflow")
+        monkeypatch.setenv("MLFLOW_TRACKING_URI", "https://dagshub.com/o/r.mlflow")
+        monkeypatch.setenv("METRIC_LOGGING_ASYNC", "1")
+        monkeypatch.delenv("LARK_WEBHOOK_URL", raising=False)
+        swanlab = inject_fake_cloud_logger("swanlab")
+        mlflow = inject_fake_cloud_logger("mlflow")
+        mlflow.fail_create_run = True
+        trainer = make_tiny_trainer(rc=make_run_config(cloud_tracking=True))
+
+        with pytest.raises(RuntimeError, match=r"MLflow run.*credentials"):
+            trainer.run()
+
+        assert trainer._run_status == "FAILED"
+        assert trainer._run_start_time is None
+        assert any(call[0] == "init" for call in swanlab.calls)
+        assert swanlab.calls[-1] == ("finish",)
+
+    def test_interrupt_while_draining_uploads_still_closes_checkpoints(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        trainer.metric_logger = cast(MetricLogger, rec_logger)
+
+        def interrupt() -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(rec_logger, "flush", interrupt)
+
+        with pytest.raises(KeyboardInterrupt):
+            trainer._finish()
+
+        assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
+        assert rec_logger.finish_status == "KILLED"
+
+    def test_interrupt_during_async_upload_terminates_run(
+        self,
+        make_tiny_trainer: Callable[..., TinyTrainer],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        trainer = make_tiny_trainer()
+        rec_logger = _RecordingMetricLogger()
+        proxy = AsyncMetricLoggerProxy(cast(MetricLogger, rec_logger))
+        trainer.metric_logger = MetricLoggerComposite([proxy])
+        release_upload = Event()
+        record_upload = rec_logger.log_artifacts
+        queue_upload = proxy.log_artifacts
+
+        def upload(**kwargs: Any) -> None:
+            release_upload.wait()
+            record_upload(**kwargs)
+
+        def queue_interruptible_upload(**kwargs: Any) -> None:
+            queue_upload(**kwargs)
+            future = proxy._futures[-1]
+            wait_for_upload = future.result
+
+            def interrupt() -> None:
+                monkeypatch.setattr(future, "result", wait_for_upload)
+                release_upload.set()
+                raise KeyboardInterrupt
+
+            monkeypatch.setattr(future, "result", interrupt)
+
+        monkeypatch.setattr(rec_logger, "log_artifacts", upload)
+        monkeypatch.setattr(proxy, "log_artifacts", queue_interruptible_upload)
+        try:
+            with pytest.raises(KeyboardInterrupt):
+                trainer.run()
+        finally:
+            release_upload.set()
+            proxy.close()
+
+        assert rec_logger.calls[-3:] == ["log_artifacts", "log_run_status", "finish"]
+        assert rec_logger.finish_status == "KILLED"
+        assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
+
     def test_forward_pass_failure_still_runs_finish(
         self,
         make_tiny_trainer: Callable[..., TinyTrainer],
@@ -335,7 +482,43 @@ class TestRunLifecycle:
             trainer.run()
 
         assert rec_logger.calls[-1] == "finish"  # run()'s finally invariant
+        assert rec_logger.finish_status == "FAILED"  # not reported as a success
         assert cast(CheckpointManager, trainer.checkpoint_manager)._closed is True
+
+    def test_dataset_inputs_come_from_the_data_source(
+        self, make_tiny_trainer: Callable[..., TinyTrainer]
+    ) -> None:
+        from types import SimpleNamespace
+
+        trainer = make_tiny_trainer()
+        trainer._data_src = SimpleNamespace(
+            get_consumed_split_dataset=lambda: {
+                "path": "/data/assistments09/assistments09_split_skill_sequence.parquet",
+                "name": "assistments09/split_skill_sequence",
+                "digest": "76d2d984a2ce84757491c868aaf203e6",
+            }
+        )
+
+        refs = trainer._dataset_inputs()
+
+        assert refs == [
+            DatasetRef(
+                path="/data/assistments09/assistments09_split_skill_sequence.parquet",
+                name="assistments09/split_skill_sequence",
+                digest="76d2d984a2ce84757491c868aaf203e6",
+            )
+        ]
+
+    def test_dataset_inputs_empty_when_nothing_was_consumed(
+        self, make_tiny_trainer: Callable[..., TinyTrainer]
+    ) -> None:
+        from types import SimpleNamespace
+
+        trainer = make_tiny_trainer()
+        assert trainer._dataset_inputs() == []  # no data source at all
+
+        trainer._data_src = SimpleNamespace(get_consumed_split_dataset=lambda: None)
+        assert trainer._dataset_inputs() == []
 
     def test_stage_result_fields(
         self, make_tiny_trainer: Callable[..., TinyTrainer]

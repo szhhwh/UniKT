@@ -81,6 +81,67 @@ KT_WANDB_PROJECT=UniKT
 KT_WANDB_ENTITY=your_team
 ```
 
+### 5. 接入 DagsHub / MLflow
+
+DagsHub 为每个仓库自带一个托管 MLflow tracking server，UniKT 的 `mlflow`
+后端直接对接该服务，同时也能对接自建或云厂商的 MLflow server。
+
+在 DagsHub 仓库页获取 access token（Settings → Tokens）后写入 `.env`：
+
+```bash
+# 在 .env 中配置
+KT_TRACKING_BACKEND=mlflow
+MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow
+MLFLOW_TRACKING_USERNAME=<dagshub_username>
+MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>
+```
+
+启动训练后，控制台会打印本次 run 的地址：
+
+```text
+MLflow tracking run: https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/runs/<run_id>
+```
+
+映射规则：
+
+| MLflow 概念 | 取值 |
+| :--- | :--- |
+| Experiment | `<dataset>/<model>`，例如 `assistments09/GIKT` |
+| Run 名称 | run 目录名，例如 `GIKT_assistments09_20261109-120000_fold0_bs128` |
+| Params | `run_config.yaml` 打平成点路径，例如 `data.fold`、`model.learning_rate` |
+| Tags | `unikt.model` / `unikt.dataset` / `unikt.fold` / `unikt.tags`；代码版本 `mlflow.source.git.commit` / `.branch` / `.repoURL` / `.dirty`、`mlflow.source.name`、`unikt.code_hash` |
+| 代码指纹 | `unikt.code_hash` 取 `model/<模型目录>/**/*.py` 与 `model/layers/**/*.py` 的 sha256 前 12 位 |
+| Artifacts | `run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log` |
+| Datasets | 本次 run 实际读取的 split 表（`split_question_sequence` 或 `split_skill_sequence`），含 digest 与 schema |
+| Logged Models | 训练成功后，每个已写入的最佳 checkpoint 对应一条 `READY` 的外部模型记录，关联来源 run 和该 checkpoint 的验证指标 |
+
+数据集血缘的 digest 取自预处理阶段写入 `data/<dataset>/metadata.json` 的 md5。
+
+外部模型记录对应的最佳 checkpoint 文件名：单阶段训练为 `best_model.pth`，ABKT 分别为 `best_km_model.pth` 与 `best_am_model.pth`。
+
+```{note}
+模型权重（`best_model.pth` / `last_checkpoint.pth`）及超过 20 MB 的 CSV 文件不会上传到 MLflow artifact 库。
+```
+
+```{note}
+`MLFLOW_TRACKING_URI` 必须显式设置，未设置时会在训练启动阶段直接抛 `RuntimeError`。
+```
+
+```{note}
+UniKT 默认只依赖 `mlflow-skinny`（tracking client）；如需在本机运行 `mlflow server` 或使用 `sqlite:///` 后端存储，请另行安装完整版 `mlflow`。
+```
+
+### 6. 并行写入多个后端
+
+`KT_TRACKING_BACKEND` 支持以逗号分隔多个后端，同时写入多个平台：
+
+```bash
+# 在 .env 中配置：SwanLab 看板 + DagsHub 归档同时记录
+KT_TRACKING_BACKEND=swanlab,mlflow
+```
+
+单个后端上报失败只输出 warning，不影响其他后端与训练主流程；缺少对应依赖时会在启动阶段抛 `RuntimeError`。
+
 ## 追踪指标命名规范
 
 UniKT 自动记录各阶段指标，并在看板中采用层级分明的前缀规范：
@@ -92,6 +153,10 @@ UniKT 自动记录各阶段指标，并在看板中采用层级分明的前缀�
 | **多阶段提升模型** | `STAGE1/Val/auc`<br/>`STAGE2/Val/auc` | 针对 ABKT 等多阶段训练模型的专属分阶段指标 |
 | **测试阶段** | `Test/auc`<br/>`Test/acc`<br/>`Test/rmse` | 最终使用最佳模型权重在独立测试集上评测的指标 |
 | **早停决策轨迹** | `EarlyStopping/best_score`<br/>`EarlyStopping/wait_epochs` | 当前累计的最优指标值与已连续未提升的 Epoch 计数器 |
+
+```{note}
+上表为 SwanLab 看板的命名规范；W&B 与 MLflow 后端使用小写加斜杠的层级命名，例如 `train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`time/epoch`。
+```
 
 ```{note}
 为了兼顾网络吞吐与训练效率，UniKT 默认采用异步指标上报器（`METRIC_LOGGING_ASYNC=1`），在独立的后台线程中提交网络请求，不阻塞 GPU 反向传播与前向计算。

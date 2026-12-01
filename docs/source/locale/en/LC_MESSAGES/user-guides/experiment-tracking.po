@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 23:00+0800\n"
+"POT-Creation-Date: 2026-11-30 11:12+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -20,12 +20,12 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: ../../source/user-guides/experiment-tracking.md:1
-#: 0d85a36071474a579293a659a94074a6
+#: 6160047c8ea246aa8301dadd2a3f8bcb
 msgid "实验追踪与配置归档"
 msgstr "Experiment Tracking and Configuration Archiving"
 
 #: ../../source/user-guides/experiment-tracking.md:3
-#: a5b60f17e5a240d0890fe82bdd984121
+#: ee61eff3f4ff4c479c4e934452b34544
 msgid ""
 "本指南介绍 UniKT 的实验追踪与元数据无损归档体系，包括如何配置 SwanLab "
 "云端及本地看板、如何使用飞书通知接收训练预警，以及如何利用生成的 `run_config.yaml` 与 `run_metadata.yaml` "
@@ -37,67 +37,67 @@ msgstr ""
 " `run_metadata.yaml` for strict experiment reproducibility."
 
 #: ../../source/user-guides/experiment-tracking.md:5
-#: 61e14f632f5a4ff18932eec4a0b68293
+#: 42754025cad84bd092da4fe8f19a1abc
 msgid "目标与适用场景"
 msgstr "Objectives & Use Cases"
 
 #: ../../source/user-guides/experiment-tracking.md:7
-#: 3fef66bfdb7b4e889510ab5a3147a0e6
+#: 505469a77efa4650bf6dfdec2fd4e224
 msgid "实时监控模型训练过程中的训练损失、验证损失以及各项验证性能指标。"
 msgstr ""
 "Monitor training loss, validation loss, and validation metrics in real "
 "time throughout training."
 
 #: ../../source/user-guides/experiment-tracking.md:8
-#: 9626d8d32afe4bec9ea44e85db1f2376
+#: b7077299ea6c4d40b9844d052a344c25
 msgid "跟踪硬件资源消耗情况（GPU 显存占用、利用率）。"
 msgstr "Track hardware resource consumption (GPU memory allocation, utilization)."
 
 #: ../../source/user-guides/experiment-tracking.md:9
-#: fd72d06e52dd4c31984ad0ab2082cb4a
+#: dac8323a62c148db9e42978ac255d285
 msgid "配置离线/局域网私有化部署模式或直接关闭云端上报。"
 msgstr ""
 "Configure offline/LAN private deployments or completely disable cloud "
 "telemetry."
 
 #: ../../source/user-guides/experiment-tracking.md:10
-#: 94fb40645fc84840960ceb8887e46ed3
+#: 210007d50f614da69a12f6da60584500
 msgid "保证每一次实验的配置完全自包含、可追溯并可一键复现。"
 msgstr ""
 "Ensure every experiment configuration is fully self-contained, auditable,"
 " and reproducible with a single command."
 
 #: ../../source/user-guides/experiment-tracking.md:12
-#: 548ecedd36e047b18e11665f00eb0133
+#: ddab5dc665374ac19263e9117ec925de
 msgid "前置条件"
 msgstr "Prerequisites"
 
 #: ../../source/user-guides/experiment-tracking.md:14
-#: 66f3b55165a4413b9a1166fd73600594
+#: 0bce763b11114a959e5fd70a328d5efb
 msgid "**环境准备**：已进入 Pixi 环境（SwanLab 依赖已内置安装）。"
 msgstr ""
 "**Environment**: Pixi environment activated (SwanLab dependencies pre-"
 "installed)."
 
 #: ../../source/user-guides/experiment-tracking.md:15
-#: 21a2b06616b6417c9bd48197cb27d021
+#: 4a7fe3b32f83450e9ffa6d443e633375
 msgid "**环境变量文件**：在仓库根目录下基于 `.env.example` 复制生成 `.env` 文件："
 msgstr ""
 "**Environment Variables File**: Copy `.env.example` in the repository "
 "root to create `.env`:"
 
 #: ../../source/user-guides/experiment-tracking.md:16
-#: 9c8f8a043d8448a99b3612a80b4cd7b7
+#: 0d868ac4daa3404e841e2909a1b1ad56
 msgid "cp .env.example .env\n"
 msgstr "cp .env.example .env\n"
 
 #: ../../source/user-guides/experiment-tracking.md:20
-#: d656d9b0abfd49388d2264650d751ced
+#: 59f36ab272474a92ac059c0de8ee207e
 msgid "SwanLab 实验追踪配置"
 msgstr "SwanLab Experiment Tracking Configuration"
 
 #: ../../source/user-guides/experiment-tracking.md:22
-#: f2a6136779d74f178dcb2b438e01274a
+#: 3b48ea06940842f89cf6e78befe97d7d
 msgid ""
 "UniKT 默认集成 [SwanLab](https://swanlab.cn/) 作为轻量级、开箱即用的实验追踪看板（同时兼容 Weights "
 "& Biases）。"
@@ -106,17 +106,17 @@ msgstr ""
 "the-box experiment dashboard (also compatible with Weights & Biases)."
 
 #: ../../source/user-guides/experiment-tracking.md:24
-#: 9f65a69006fd499b93a8a06d585a7f2a
+#: 2869428262394a65aa224d6f06c134a0
 msgid "1. 云端追踪模式"
 msgstr "1\\. Cloud Tracking Mode"
 
 #: ../../source/user-guides/experiment-tracking.md:26
-#: b3a6b1ac4d144de697253124ace82062
+#: b3a4deb6cd1a4037ba661affc1c25e4e
 msgid "在 `.env` 文件中填入你的凭据信息："
 msgstr "Fill in your credentials in `.env`:"
 
 #: ../../source/user-guides/experiment-tracking.md:28
-#: b0b3a29e840543218dcd2d828ede9277
+#: 04b914c095914f2a8aa11d73748a8186
 msgid ""
 "# .env 文件配置\n"
 "SWANLAB_MODE=cloud\n"
@@ -139,24 +139,24 @@ msgstr ""
 "LARK_SECRET=your_lark_secret_if_any\n"
 
 #: ../../source/user-guides/experiment-tracking.md:40
-#: 41fcee7095e346b4a88a1cb67f33e6f6
+#: e15402ab47f84ff0916993c857ce75da
 msgid "首次使用时，也可以在终端运行一键登录："
 msgstr "When using SwanLab for the first time, you can also log in via terminal:"
 
 #: ../../source/user-guides/experiment-tracking.md:41
-#: 4af62961c0ba4447b215853a04fec7dd
+#: e21eab194ea9466b91b675f1fe830fc6
 msgid "swanlab login\n"
 msgstr "swanlab login\n"
 
 #: ../../source/user-guides/experiment-tracking.md:45
-#: 972c74473cf146089742d264800615b7
+#: 93e3469f3a384e0888e732559dbd26d3
 msgid "启动训练后，控制台将输出 SwanLab 实验看板链接："
 msgstr ""
 "Upon launching training, the console outputs the SwanLab experiment "
 "dashboard URL:"
 
 #: ../../source/user-guides/experiment-tracking.md:46
-#: 7b96c544158440a6b2919a2dd0ffa879
+#: 329c7bf2962042dcb336de42b5a4c962
 msgid ""
 "swanlab: Tracking run: https://swanlab.cn/@my-workspace/UniKT-"
 "Experiments/runs/run-20261109_120000\n"
@@ -165,12 +165,12 @@ msgstr ""
 "Experiments/runs/run-20261109_120000\n"
 
 #: ../../source/user-guides/experiment-tracking.md:50
-#: 6c4a5f00dcec4b0db58a7ecb5e59a2b1
+#: 85cd855ad2c143bfbd7778fbf1a4ed62
 msgid "2. 本地离线模式"
 msgstr "2\\. Local Offline Mode"
 
 #: ../../source/user-guides/experiment-tracking.md:52
-#: f6cf3ca065e948948cd97ccc91bb4f84
+#: 96ad239651f2448889e4e5688824a117
 msgid "在无外网连接的集群服务器或保密计算环境中，可切换为本地模式。训练数据将仅保存在本机的 `swanlog/` 目录下，不向外网发送任何数据："
 msgstr ""
 "In offline cluster environments or air-gapped systems, switch to local "
@@ -178,7 +178,7 @@ msgstr ""
 "no data sent over the network:"
 
 #: ../../source/user-guides/experiment-tracking.md:54
-#: a448d029922947dfb196ac1e435ebd6b
+#: cfa8fe40bf164215b8736dc140115a7a
 msgid ""
 "# 在 .env 中修改\n"
 "SWANLAB_MODE=local\n"
@@ -187,29 +187,29 @@ msgstr ""
 "SWANLAB_MODE=local\n"
 
 #: ../../source/user-guides/experiment-tracking.md:59
-#: ac369db346ff40fbbf8e375782f863d1
+#: bbe3c4ddc28947298500e6a34c047b6e
 msgid "启动本地看板服务查看历史实验："
 msgstr "Launch the local dashboard server to view experiment histories:"
 
 #: ../../source/user-guides/experiment-tracking.md:60
-#: 6a2ffb551e304943b56b9f07d2f83f98
+#: a7ecbdb368c049d0905a6d8bcbc5c9f6
 msgid "swanlab watch swanlog\n"
 msgstr "swanlab watch swanlog\n"
 
 #: ../../source/user-guides/experiment-tracking.md:63
-#: f9f435e2e6b94460a4b7dde2af446664
+#: e53347e034484c2d824ef223c81d5d23
 msgid "在浏览器中打开 `http://localhost:5092` 即可浏览本地所有训练曲线。"
 msgstr ""
 "Open `http://localhost:5092` in a browser to explore all local training "
 "curves."
 
 #: ../../source/user-guides/experiment-tracking.md:65
-#: b068ff94fc3d4c799971be38be0a3fd8
+#: 58daede3145d4ab8bfee47ed2f76220f
 msgid "3. 完全禁用云端追踪"
 msgstr "3\\. Completely Disable Cloud Telemetry"
 
 #: ../../source/user-guides/experiment-tracking.md:67
-#: 35ba1451fc964b3691ba38b749788573
+#: 78e5b984b4f944539a94501b21eec09d
 msgid ""
 "如果仅需要本地控制台输出与 CSV 文件记录，可以在命令行中通过 `--general.cloud_tracking false` "
 "完全关闭指标上报器："
@@ -218,24 +218,24 @@ msgstr ""
 "via `--general.cloud_tracking false` on the CLI:"
 
 #: ../../source/user-guides/experiment-tracking.md:69
-#: d77888e92643457da36a6147287887c1
+#: a63144b1ca204944a46da233b00288db
 msgid "python train.py -m GIKT -d assistments09 --general.cloud_tracking false\n"
 msgstr "python train.py -m GIKT -d assistments09 --general.cloud_tracking false\n"
 
 #: ../../source/user-guides/experiment-tracking.md:73
-#: deda9ebacf8e4f0881646031906a6dab
+#: 65dd38c28dbb473eb4ef6193824d8f71
 msgid "4. 切换为 Weights & Biases"
 msgstr "4\\. Switch to Weights & Biases"
 
 #: ../../source/user-guides/experiment-tracking.md:75
-#: d519e35463794306bad5a2cac46e1f7e
+#: d491f9f7f3b94670a350dea3eb857591
 msgid "若团队习惯使用 W&B，可通过环境变量轻松切换："
 msgstr ""
 "If your team prefers W&B, switch tracking backends via environment "
 "variables:"
 
 #: ../../source/user-guides/experiment-tracking.md:77
-#: 93b5ce8faae244c5b656ca7fa4fc52e9
+#: 76716cf488bf4894aa565324800a53a2
 msgid ""
 "# 在 .env 中配置\n"
 "KT_TRACKING_BACKEND=wandb\n"
@@ -248,109 +248,360 @@ msgstr ""
 "KT_WANDB_ENTITY=your_team\n"
 
 #: ../../source/user-guides/experiment-tracking.md:84
-#: a517ffad70c3406693d688d4f16be5da
+#: 137ea5f63ccd42e9a5a426af5ecfc6f6
+msgid "5. 接入 DagsHub / MLflow"
+msgstr "5\\. DagsHub / MLflow"
+
+#: ../../source/user-guides/experiment-tracking.md:86
+#: 42aecc59d154451f959ff2a68215e872
+msgid ""
+"DagsHub 为每个仓库自带一个托管 MLflow tracking server，UniKT 的 `mlflow` "
+"后端直接对接该服务，同时也能对接自建或云厂商的 MLflow server。"
+msgstr ""
+"DagsHub gives every repository a hosted MLflow tracking server. The "
+"`mlflow` backend talks to it directly and also works with a self-hosted "
+"MLflow server."
+
+#: ../../source/user-guides/experiment-tracking.md:89
+#: 18d9cf072c8c403dbdc90a287b518c39
+msgid "在 DagsHub 仓库页获取 access token（Settings → Tokens）后写入 `.env`："
+msgstr ""
+"Get an access token on the DagsHub repository page (Settings → Tokens) "
+"and write it into `.env`:"
+
+#: ../../source/user-guides/experiment-tracking.md:91
+#: c80d5b2f7c034aa1a653348525b25a1e
+msgid ""
+"# 在 .env 中配置\n"
+"KT_TRACKING_BACKEND=mlflow\n"
+"MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow\n"
+"MLFLOW_TRACKING_USERNAME=<dagshub_username>\n"
+"MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>\n"
+msgstr ""
+"# in .env\n"
+"KT_TRACKING_BACKEND=mlflow\n"
+"MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow\n"
+"MLFLOW_TRACKING_USERNAME=<dagshub_username>\n"
+"MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>\n"
+
+#: ../../source/user-guides/experiment-tracking.md:99
+#: b00cd34edfbb4e58910901090a98c857
+msgid "启动训练后，控制台会打印本次 run 的地址："
+msgstr "After training starts, the console prints the address of this run:"
+
+#: ../../source/user-guides/experiment-tracking.md:101
+#: 6dee4b6293b14437b93abb9a1fbb5d60
+msgid ""
+"MLflow tracking run: "
+"https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/runs/<run_id>\n"
+msgstr ""
+"MLflow tracking run: "
+"https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/runs/<run_id>\n"
+
+#: ../../source/user-guides/experiment-tracking.md:105
+#: 15b3c456cd8a4a3e9b08cd6a1127b69e
+msgid "映射规则："
+msgstr "Field mapping:"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: d5ff4576ddcd4180829f4524d886d9ce
+msgid "MLflow 概念"
+msgstr "MLflow concept"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 342fb22ee1594d38b541925f8afe4940
+msgid "取值"
+msgstr "Value"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 63bd80b3c1f149969cc92ff9b414c409
+msgid "Experiment"
+msgstr "Experiment"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 095ddd9f1c3c4538b662ee1e48db17b5
+msgid "`<dataset>/<model>`，例如 `assistments09/GIKT`"
+msgstr "`<dataset>/<model>`, for example `assistments09/GIKT`"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: d08ed168799d401cbdc177756ede05dd
+msgid "Run 名称"
+msgstr "Run name"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 38fa6e4962bf474fb94b466fe67463b8
+msgid "run 目录名，例如 `GIKT_assistments09_20261109-120000_fold0_bs128`"
+msgstr ""
+"Run directory name, for example "
+"`GIKT_assistments09_20261109-120000_fold0_bs128`"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 3d8d726db74e48e98392159e7cbc5f8d
+msgid "Params"
+msgstr "Params"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 1d9f86e280e04810a73363a98a7df019
+msgid "`run_config.yaml` 打平成点路径，例如 `data.fold`、`model.learning_rate`"
+msgstr ""
+"`run_config.yaml` flattened to dotted paths, for example `data.fold` or "
+"`model.learning_rate`"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 5330d531a1d246979efadb2172dcb023
+msgid "Tags"
+msgstr "Tags"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: d7e49a9d55434a878093f51088301cc7
+msgid ""
+"`unikt.model` / `unikt.dataset` / `unikt.fold` / `unikt.tags`；代码版本 "
+"`mlflow.source.git.commit` / `.branch` / `.repoURL` / "
+"`.dirty`、`mlflow.source.name`、`unikt.code_hash`"
+msgstr ""
+"`unikt.model` / `unikt.dataset` / `unikt.fold` / `unikt.tags`; code "
+"version `mlflow.source.git.commit` / `.branch` / `.repoURL` / `.dirty`, "
+"`mlflow.source.name`, `unikt.code_hash`"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 901c227d28fc411a87cf8abd8956ce94
+msgid "代码指纹"
+msgstr "Code fingerprint"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 82747adb688f4ec192cd54f9be04a6dc
+msgid ""
+"`unikt.code_hash` 取 `model/<模型目录>/**/*.py` 与 `model/layers/**/*.py` 的 "
+"sha256 前 12 位"
+msgstr ""
+"`unikt.code_hash` is the first 12 hex characters of the sha256 over "
+"`model/<model dir>/**/*.py` and `model/layers/**/*.py`"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 8a75390df4e048e0b9e9a40c71be79e6
+msgid "Artifacts"
+msgstr "Artifacts"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 79e3caaec1c9403888fea3eb99052e72
+msgid "`run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log`"
+msgstr "`run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log`"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: ff991172c6564d0b9e5dc5f9c16a77cd
+msgid "Datasets"
+msgstr "Datasets"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: ee39e31807fd436daab31605661e6aa9
+msgid ""
+"本次 run 实际读取的 split 表（`split_question_sequence` 或 "
+"`split_skill_sequence`），含 digest 与 schema"
+msgstr ""
+"The split table this run actually read (`split_question_sequence` or "
+"`split_skill_sequence`), with its digest and schema"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 7922702e64c040d7a4f6717bf64cf7c2
+msgid "Logged Models"
+msgstr "Logged Models"
+
+#: ../../source/user-guides/experiment-tracking.md
+#: 6f61ffc7ec8b4515b4054fec20ff5e29
+msgid ""
+"训练成功后，每个已写入的最佳 checkpoint 对应一条 `READY` 的外部模型记录，关联来源 run 和该 checkpoint "
+"的验证指标"
+msgstr ""
+"After successful training, each saved best checkpoint has a `READY` "
+"external model record linked to its source run and validation metrics."
+
+#: ../../source/user-guides/experiment-tracking.md:118
+#: cda9ece1bc904db381e81f28870ce6b8
+msgid "数据集血缘的 digest 取自预处理阶段写入 `data/<dataset>/metadata.json` 的 md5。"
+msgstr ""
+"The dataset lineage digest reuses the md5 written to "
+"`data/<dataset>/metadata.json` during preprocessing."
+
+#: ../../source/user-guides/experiment-tracking.md:120
+#: 3a5881d0c3e84352a047bd69c02a72b5
+msgid ""
+"外部模型记录对应的最佳 checkpoint 文件名：单阶段训练为 `best_model.pth`，ABKT 分别为 "
+"`best_km_model.pth` 与 `best_am_model.pth`。"
+msgstr ""
+"Each external model record maps to a best checkpoint filename: "
+"`best_model.pth` for single-stage training, and `best_km_model.pth` and "
+"`best_am_model.pth` for ABKT."
+
+#: ../../source/user-guides/experiment-tracking.md:123
+#: a021ea7223524b7999bee152bb530bf7
+msgid ""
+"模型权重（`best_model.pth` / `last_checkpoint.pth`）及超过 20 MB 的 CSV 文件不会上传到 "
+"MLflow artifact 库。"
+msgstr ""
+"Model weights (`best_model.pth` / `last_checkpoint.pth`) and CSV files "
+"larger than 20 MB are not uploaded to the MLflow artifact store."
+
+#: ../../source/user-guides/experiment-tracking.md:127
+#: bb4b429e39d14582adaa6d899a4dd7e4
+msgid "`MLFLOW_TRACKING_URI` 必须显式设置，未设置时会在训练启动阶段直接抛 `RuntimeError`。"
+msgstr ""
+"`MLFLOW_TRACKING_URI` must be set explicitly; missing it raises "
+"`RuntimeError` at training startup."
+
+#: ../../source/user-guides/experiment-tracking.md:131
+#: 910c34edd6d440248f9f213c741ef0f6
+msgid ""
+"UniKT 默认只依赖 `mlflow-skinny`（tracking client）；如需在本机运行 `mlflow server` 或使用 "
+"`sqlite:///` 后端存储，请另行安装完整版 `mlflow`。"
+msgstr ""
+"UniKT only depends on `mlflow-skinny` (the tracking client) by default; "
+"install the full `mlflow` package if you need to run `mlflow server` "
+"locally or use a `sqlite:///` backend store."
+
+#: ../../source/user-guides/experiment-tracking.md:134
+#: 96e513d14d5041978bd35101338a3e05
+msgid "6. 并行写入多个后端"
+msgstr "6\\. Writing to several backends"
+
+#: ../../source/user-guides/experiment-tracking.md:136
+#: cf5607f591a144a8954056cf5b01fd66
+msgid "`KT_TRACKING_BACKEND` 支持以逗号分隔多个后端，同时写入多个平台："
+msgstr ""
+"`KT_TRACKING_BACKEND` accepts a comma-separated list of backends to "
+"write to multiple platforms at once:"
+
+#: ../../source/user-guides/experiment-tracking.md:138
+#: ae19b29e0b0444d7b113468f14165ff0
+msgid ""
+"# 在 .env 中配置：SwanLab 看板 + DagsHub 归档同时记录\n"
+"KT_TRACKING_BACKEND=swanlab,mlflow\n"
+msgstr ""
+"# in .env: record on the SwanLab dashboard and archive to DagsHub at the "
+"same time\n"
+"KT_TRACKING_BACKEND=swanlab,mlflow\n"
+
+#: ../../source/user-guides/experiment-tracking.md:143
+#: 29b2ad122673442c89a6112b2e39892c
+msgid "单个后端上报失败只输出 warning，不影响其他后端与训练主流程；缺少对应依赖时会在启动阶段抛 `RuntimeError`。"
+msgstr ""
+"A failing backend only logs a warning and does not affect other backends "
+"or training; missing dependencies raise `RuntimeError` at startup."
+
+#: ../../source/user-guides/experiment-tracking.md:145
+#: b221db7ef15041249db00ed9bbc71ff1
 msgid "追踪指标命名规范"
 msgstr "Tracked Metric Naming Conventions"
 
-#: ../../source/user-guides/experiment-tracking.md:86
-#: 1407ff2d8b4d4ae386f492a05eb31a87
+#: ../../source/user-guides/experiment-tracking.md:147
+#: 327ee258c1c14499b9f2cccc4020d775
 msgid "UniKT 自动记录各阶段指标，并在看板中采用层级分明的前缀规范："
 msgstr ""
 "UniKT records metrics across all training phases using hierarchical "
 "prefix conventions:"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: b484903121054ad6b69784876d1ffe68
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 1f4bcf332504408da27103aa20b8df38
 msgid "命名空间"
 msgstr "Namespace"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: c53ccec02f2d4e1598aa13b3b26f22c6
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 6e293739e6e84bc996f08a24dbed738e
 msgid "指标名称示例"
 msgstr "Example Metric Name"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 5271536b9d7c49d5994074cca0505712
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 24364654713948058e6f97683af8d7cc
 msgid "说明"
 msgstr "Description"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 374143d7ffa746d9a8fab38da2cc21da
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 3d100a0296224ddcb3fd374be1b4e51b
 msgid "**训练阶段**"
 msgstr "**Training Phase**"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: fc02ddf8e5504b76ab0640c35e38e6a0
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 18a48bda58c645baaaf6bf4130819ab4
 msgid "`Train/loss`<br/>`Train/lr`"
 msgstr "`Train/loss`<br/>`Train/lr`"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 6b6245bd59434abcbfd707cf1714dd5c
+#: ../../source/user-guides/experiment-tracking.md:130
+#: ae408eef275c4913a15e434e611af907
 msgid "每个 Epoch 结束时的平均训练损失与当前优化器学习率"
 msgstr "Average training loss and current optimizer learning rate at epoch end"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: eb151b190c9c475e8e82f24199e7cf78
+#: ../../source/user-guides/experiment-tracking.md:130
+#: f21bdc1c9ffc42fda1ee49960cfba9b8
 msgid "**验证阶段**"
 msgstr "**Validation Phase**"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: a1c5ff526e2743e88ffd6f8b61f5906e
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 58c80fd500944d98aa3e50da7e608e6d
 msgid "`Val/auc`<br/>`Val/acc`<br/>`Val/rmse`<br/>`Val/loss`"
 msgstr "`Val/auc`<br/>`Val/acc`<br/>`Val/rmse`<br/>`Val/loss`"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: cf9d1ea7f6544b8d989e1718f3432b7e
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 5a93b983d45a4176ba6a8c2001f356f8
 msgid "用于早停决策与超参数评估的验证集指标"
 msgstr "Validation metrics used for early stopping and hyperparameter assessment"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 3c937578dfbc4b13b0e1ca94e0cc86cf
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 9f5b11756f744a339dbe0e68ac6738d8
 msgid "**多阶段提升模型**"
 msgstr "**Multi-Stage Boosted Models**"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 8b4fc5a392cd471d95bf8e7e21432763
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 01af0834871b4891b9a6754a2ae78b4d
 msgid "`STAGE1/Val/auc`<br/>`STAGE2/Val/auc`"
 msgstr "`STAGE1/Val/auc`<br/>`STAGE2/Val/auc`"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: b2c06bf79fa6417e9ac956dd07521386
+#: ../../source/user-guides/experiment-tracking.md:130
+#: c431dae709974fcdb3103810855c4554
 msgid "针对 ABKT 等多阶段训练模型的专属分阶段指标"
 msgstr "Stage-specific metrics for multi-stage models like ABKT"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 83ee7b4bbe0148729c357845ccb0af61
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 824d313120ce4652bf9d009e021b3dc7
 msgid "**测试阶段**"
 msgstr "**Test Phase**"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: d31d2ec440ba47b5b1968d8b91f19cdb
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 6e667ffcad5c4f66ae0f20e0c68642c0
 msgid "`Test/auc`<br/>`Test/acc`<br/>`Test/rmse`"
 msgstr "`Test/auc`<br/>`Test/acc`<br/>`Test/rmse`"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: dcdfbad4329f430282af0d7ae54290a8
+#: ../../source/user-guides/experiment-tracking.md:130
+#: f7cb9633905e4eb0a4be26012c093751
 msgid "最终使用最佳模型权重在独立测试集上评测的指标"
 msgstr "Final evaluation metrics on the held-out test set using best weights"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: a6000f9801114580a4bc278480b72b0f
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 4895bb45965948ca8405fae232ef4ac8
 msgid "**早停决策轨迹**"
 msgstr "**Early Stopping Trajectory**"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 67fe61bba85b455c90b5965ea40db4be
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 9b6bea700a954e9a9e7bfe9972fef9b6
 msgid "`EarlyStopping/best_score`<br/>`EarlyStopping/wait_epochs`"
 msgstr "`EarlyStopping/best_score`<br/>`EarlyStopping/wait_epochs`"
 
-#: ../../source/user-guides/experiment-tracking.md
-#: 14f0030873a941cc8551bd0a05328305
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 76079bbc383e4e24af9c087eb156861c
 msgid "当前累计的最优指标值与已连续未提升的 Epoch 计数器"
 msgstr "Cumulative best metric value and consecutive un-improved epoch counter"
 
-#: ../../source/user-guides/experiment-tracking.md:97
-#: 3368b0b01ba541558f23c439e3a80d78
+#: ../../source/user-guides/experiment-tracking.md:158
+#: 860e12b344c6425991f5e0ba488e712d
+msgid ""
+"上表为 SwanLab 看板的命名规范；W&B 与 MLflow 后端使用小写加斜杠的层级命名，例如 "
+"`train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`time/epoch`。"
+msgstr ""
+"The table above shows the SwanLab naming convention; the W&B and MLflow "
+"backends use lowercase, slash-separated hierarchical names such as "
+"`train/acc`, `val/auc`, `km/val/auc`, `early_stopping/best_score`, and "
+"`time/epoch`."
+
+#: ../../source/user-guides/experiment-tracking.md:162
+#: ebefc295516641148d0816c505b8f5a8
 msgid ""
 "为了兼顾网络吞吐与训练效率，UniKT "
 "默认采用异步指标上报器（`METRIC_LOGGING_ASYNC=1`），在独立的后台线程中提交网络请求，不阻塞 GPU 反向传播与前向计算。"
@@ -359,20 +610,20 @@ msgstr ""
 "asynchronous logging (`METRIC_LOGGING_ASYNC=1`), dispatching requests on "
 "a background thread without stalling GPU execution."
 
-#: ../../source/user-guides/experiment-tracking.md:100
-#: 7595f9f709a1495a945f4e96e5336eb3
+#: ../../source/user-guides/experiment-tracking.md:165
+#: 5a066528f5b14fd79fd0127be8d90c8d
 msgid "实验归档产物"
 msgstr "Experiment Archive Artifacts"
 
-#: ../../source/user-guides/experiment-tracking.md:102
-#: 390b011949e349198f923fab547f2e6d
+#: ../../source/user-guides/experiment-tracking.md:167
+#: c5898cdf87e44c94a3e35ef21fef0439
 msgid "任何一次训练（无论是常规训练、超参数搜索还是多折评估）结束时，都会在指定的 `runs/` 目录下落盘一套自包含的归档文件。"
 msgstr ""
 "Whenever training terminates (regular runs, hyperparameter sweeps, or "
 "K-fold evaluations), a self-contained archive is written to `runs/`."
 
-#: ../../source/user-guides/experiment-tracking.md:104
-#: 23f210b2cb2044ef9d354ed4b7379a21
+#: ../../source/user-guides/experiment-tracking.md:169
+#: b6984b2946264cc2964a42017f37a505
 msgid ""
 "runs/normal/GIKT_assistments09_20261109-120000_fold0_bs128/\n"
 "├── run_config.yaml         # 完整的静态配置快照\n"
@@ -392,20 +643,20 @@ msgstr ""
 "├── best_model.pth          # Best model weights\n"
 "└── run.log                 # Complete console log\n"
 
-#: ../../source/user-guides/experiment-tracking.md:115
-#: a5ec6cff9ca5481f9663479f9ebaaf5d
+#: ../../source/user-guides/experiment-tracking.md:180
+#: e18f89131a664ebd88bf675a2203a24d
 msgid "1. `run_config.yaml`：无损复现配置"
 msgstr "1\\. `run_config.yaml`: Lossless Reproduction Config"
 
-#: ../../source/user-guides/experiment-tracking.md:117
-#: 3d31dd26a3d74a59b0746156c280c6a1
+#: ../../source/user-guides/experiment-tracking.md:182
+#: 216f4b5bae024db984aa85a510052d57
 msgid "该文件保存了本次运行的所有输入参数（类型安全的 dataclass 树序列化），排除了任何运行时易变对象："
 msgstr ""
 "Stores all input parameters serialized from the type-safe dataclass tree,"
 " excluding runtime volatile state:"
 
-#: ../../source/user-guides/experiment-tracking.md:119
-#: 8ae9830fcc684eac938232359c832aad
+#: ../../source/user-guides/experiment-tracking.md:184
+#: 166573b27df147f696966650ef87e333
 msgid ""
 "general:\n"
 "  device: cuda:0\n"
@@ -455,15 +706,15 @@ msgstr ""
 "  learning_rate: 0.001\n"
 "  hidden_dim: 100\n"
 
-#: ../../source/user-guides/experiment-tracking.md:145
-#: 16e734675bf945ce83d64729e7916e7a
+#: ../../source/user-guides/experiment-tracking.md:210
+#: 97267e006587466d86479be8d91c54a1
 msgid "你可以随时将此文件直接喂给 `train.py` 来 100% 精确复现实验："
 msgstr ""
 "You can pass this file directly back to `train.py` to reproduce the "
 "experiment 100% identically:"
 
-#: ../../source/user-guides/experiment-tracking.md:146
-#: 2e812155b16d4c36b7640cdc96743950
+#: ../../source/user-guides/experiment-tracking.md:211
+#: 38fa6e4962bf474fb94b466fe67463b8
 msgid ""
 "python train.py --config "
 "runs/normal/GIKT_assistments09_20261109-120000_fold0_bs128/run_config.yaml"
@@ -473,21 +724,21 @@ msgstr ""
 "runs/normal/GIKT_assistments09_20261109-120000_fold0_bs128/run_config.yaml"
 "\n"
 
-#: ../../source/user-guides/experiment-tracking.md:150
-#: ee1fd5316c87482eaf10079ae928479d
+#: ../../source/user-guides/experiment-tracking.md:215
+#: e2f91e047e4148f2b9f034c017c237af
 msgid "2. `run_metadata.yaml`：运行时环境特征"
 msgstr "2\\. `run_metadata.yaml`: Runtime Environment Characteristics"
 
-#: ../../source/user-guides/experiment-tracking.md:152
-#: bfd0177da49340288d150072e18b19d4
+#: ../../source/user-guides/experiment-tracking.md:217
+#: b4fbfd2a897e4f7695867e4c91e6c342
 msgid "为了防止“环境差异导致不可复现”，UniKT 还会生成一份元数据辅助文件，忠实记录本次训练在硬件和网络层面的真实属性："
 msgstr ""
 "To prevent environment discrepancy from hindering reproducibility, UniKT "
 "generates a metadata companion recording physical hardware and "
 "environment attributes:"
 
-#: ../../source/user-guides/experiment-tracking.md:154
-#: 6aa2058cebb74fa7a3751cf235cd7400
+#: ../../source/user-guides/experiment-tracking.md:219
+#: e1922a01134f45b58010d0df89be62fe
 msgid ""
 "execution:\n"
 "  start_time: '2026-11-09T12:00:00'\n"
@@ -513,9 +764,10 @@ msgstr ""
 "  trainable_parameters: 412850\n"
 "  optimizer: AdamW\n"
 
-#: ../../source/user-guides/experiment-tracking.md:168
-#: 677de5ca05ea4e2ebaa5a0402cebbfd6
+#: ../../source/user-guides/experiment-tracking.md:233
+#: 8c4d012d204e41219aec3ca5d91ec99f
 msgid "该机制保证了学术研究与工程协作中的可追溯性与严谨性。"
 msgstr ""
 "This mechanism ensures traceability and rigor in academic research and "
 "engineering collaboration."
+

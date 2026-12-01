@@ -45,9 +45,9 @@ class GeneralConfig:
         seed: Random seed for reproducibility.
         deterministic: Enable deterministic algorithms (on by default; may
             reduce speed on GPU).
-        cloud_tracking: Enable cloud experiment tracking (SwanLab or W&B;
-            backend chosen via the ``KT_TRACKING_BACKEND`` env var, default
-            SwanLab).
+        cloud_tracking: Enable cloud experiment tracking (SwanLab, W&B or
+            MLflow; backends chosen via the comma-separated
+            ``KT_TRACKING_BACKEND`` env var, default SwanLab).
         log_batch_metrics: Log per-batch loss to batch_metrics_<phase>.csv.
         skip_test: Skip test-set evaluation after training.
         cache: Enable disk cache for model data preparation.

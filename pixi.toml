@@ -15,6 +15,7 @@ index-url = "https://pypi.org/simple"
 [feature.common.pypi-dependencies]
 swanlab = ">=0.9.6,<1.0"
 wandb = ">=0.18,<1.0"
+mlflow-skinny = ">=3.7,<4"
 
 [feature.base]
 platforms = ["linux-64"]

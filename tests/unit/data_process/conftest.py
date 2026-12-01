@@ -128,6 +128,7 @@ def make_data_source(tmp_path: Path) -> Callable[..., _MinimalDataSource]:
         ds.sequence_data = cast(pl.DataFrame, sequence_data)
         ds.relation_data = {} if relation_data is None else dict(relation_data)
         ds.metadata = {} if metadata is None else metadata
+        ds._split_sequence_kind = None
         ds.seed = seed
         ds.raw_data = None
         ds.cleaned_raw_data = None

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 23:48+0800\n"
+"POT-Creation-Date: 2026-11-29 21:25+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -20,12 +20,12 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 #: ../../source/getting-started/installation.md:1
-#: 8d98dc256f804623b902fb8ff888231d
+#: 049e006fc0de4ffbb1e3b7c3872be956
 msgid "环境安装与配置"
 msgstr "Environment Installation and Configuration"
 
 #: ../../source/getting-started/installation.md:3
-#: 17fa0bd561834823b113d68fb0e270c0
+#: aee1da7416cd440a88dd402f12539ed8
 msgid ""
 "UniKT 采用 [Pixi](https://pixi.sh/) "
 "进行依赖和多环境生命周期管理。通过严格的版本锁定（`pixi.lock`），Pixi 确保了跨不同实验机器与计算节点环境的一致性，有效避免了 "
@@ -38,60 +38,60 @@ msgstr ""
 "extension libraries such as PyTorch, CUDA, and PyTorch Geometric (PyG)."
 
 #: ../../source/getting-started/installation.md:7
-#: f290b8df2a3246a495d7d4ebf024ba0f
+#: 54190d8cdb2f410c8ab985c57b29453a
 msgid "前置要求"
 msgstr "Prerequisites"
 
 #: ../../source/getting-started/installation.md:9
-#: d1abf7b707b84c5e9dd463d3b7882227
+#: b1b5dbb4bf4e44e2bf895522a02afc16
 msgid "**操作系统**：Linux x86_64（推荐 Ubuntu 22.04 / 24.04 等主流发行版，需要 glibc >= 2.38）。"
 msgstr ""
 "**Operating System**: Linux x86_64 (Ubuntu 22.04 / 24.04 and other "
 "mainstream distributions recommended, glibc >= 2.38 required)."
 
 #: ../../source/getting-started/installation.md:10
-#: 2509164f79984590b89c8cc5c4e1c992
+#: 78e3920c40b54f70885c1a51cdf2bd37
 msgid "**硬件支持**："
 msgstr "**Hardware Support**:"
 
 #: ../../source/getting-started/installation.md:11
-#: e549860d1cc94bed86fd23f7f628fea7
+#: adaebb56b3034787b93e0720dc4324b9
 msgid "GPU 环境：推荐 NVIDIA GPU（计算能力 >= 7.0），驱动版本需支持 CUDA 12.8（驱动版本 >= 525.60.13）。"
 msgstr ""
 "GPU environment: NVIDIA GPU recommended (Compute Capability >= 7.0), "
 "driver must support CUDA 12.8 (driver version >= 525.60.13)."
 
 #: ../../source/getting-started/installation.md:12
-#: 5ee0a4a61a474a59bcdcdcfb44145ad2
+#: b0c83983a14e47b78f14a28977a8d0b3
 msgid "CPU 环境：支持任意 x86_64 架构机器，适合轻量调试与无 GPU 服务器。"
 msgstr ""
 "CPU environment: Supports any x86_64 machine, suitable for lightweight "
 "debugging and GPU-less servers."
 
 #: ../../source/getting-started/installation.md:13
-#: 82771a974a154b34896f47def4984516
+#: a7854d6346fa47eea4f18353ae5c3410
 msgid "**包管理工具**：[Pixi](https://pixi.sh/)（>= 0.84）。"
 msgstr "**Package Manager**: [Pixi](https://pixi.sh/) (>= 0.84)."
 
 #: ../../source/getting-started/installation.md:17
-#: 257402e3c3a347ea94a1f5920b4b9d22
+#: de9944d3b0db4b01a00b8a59ec9b0c80
 msgid "安装 Pixi"
 msgstr "Installing Pixi"
 
 #: ../../source/getting-started/installation.md:19
-#: 408588175de74ac9bac604097e54d107
+#: 8c7a62246ad44b98a37e95b559c89ace
 msgid "若尚未安装 Pixi，可通过官方单行脚本完成安装："
 msgstr ""
 "If Pixi is not yet installed, install it using the official one-liner "
 "script:"
 
 #: ../../source/getting-started/installation.md:21
-#: c5fd614f4bab465585f3deb15d8c6df0
+#: 8771cf5871ce4072b16cdb16e35c7295
 msgid "curl -fsSL https://pixi.sh/install.sh | bash\n"
 msgstr "curl -fsSL https://pixi.sh/install.sh | bash\n"
 
 #: ../../source/getting-started/installation.md:25
-#: 1af4d1fb63b24da3948e17ce64e2b6e8
+#: d1f8ae85b1e7432ea9c8e479ab902cdf
 msgid "安装完成后，根据终端提示重新加载 Shell 配置（如 `source ~/.bashrc` 或重启终端），确保 `pixi` 命令就绪："
 msgstr ""
 "After installation, reload your shell configuration (e.g., `source "
@@ -99,72 +99,72 @@ msgstr ""
 "command is available:"
 
 #: ../../source/getting-started/installation.md:27
-#: 5624f8269643417bb03966c7043f649d
+#: 3582818f35a44210b2af178d4194bbae
 msgid "pixi --version\n"
 msgstr "pixi --version\n"
 
 #: ../../source/getting-started/installation.md:33
-#: 6c49eb8a8ff34064832874b4a96ac749
+#: db0cd05117124b67b8ee501924ede627
 msgid "预置环境"
 msgstr "Preset Environments"
 
 #: ../../source/getting-started/installation.md:35
-#: 91c335065a5f49b3b2a36ca6130b2275
+#: 53bc5c376a454e06a0d17286e0adcb02
 msgid "UniKT 在 `pixi.toml` 中定义了 6 套隔离环境："
 msgstr "UniKT defines 6 isolated environments in `pixi.toml`:"
 
 #: ../../source/getting-started/installation.md
-#: fa0f5ad2379443fb8534c6a2f3587011
+#: e339f810a9d340ffa5def620d3a7fea7
 msgid "GPU"
 msgstr "GPU"
 
 #: ../../source/getting-started/installation.md:-1
-#: 0966978ae2854b33b3be0178098d6e09 0a39dd2399c84cfa8a9c539422dc69d9
-#: 19e15da6d86341518d9399c05a704eac 24793f1a2a30433abb3c7a47fd498460
-#: 38238df46ad049afa1f5e97f2f3e9e8f 738d60cfac344f539cc902d1bc467339
+#: 117b6745cb514ab48bf1c12564cd022d 15cb5ae51a1f44c99287ced647a32bdf
+#: 1b54ab42c5454b3396b1e66b989694ff 5685a2d4a19f4af287aba06986dc44c1
+#: c6faa4ba61b44c739dfd90451953f3b3 cfe1504036194269943df4f91e4496da
 msgid "配置项"
 msgstr "Configuration Item"
 
 #: ../../source/getting-started/installation.md:-1
-#: 0e7cf81558c44b0590b871bdaf8e22c6 141f37b5bf0d4d858a92fed9cde1eb33
-#: 1cbc39a282e345acb97c98ad9b549b40 76c0f5c72f8e4c6f97be89479e43e41f
-#: a74512dd69bd4eeba03fe41f9114482f cbaff6a9ef1b454da2c8b0fb96235389
+#: 0bd3677a5ffe42099acf12c88d096b28 107cc2f067b24767b1a913148b28cfe1
+#: 7d252581cc244e6aada15e5f827517e1 9b4d5aaf8c7a4efcaeac1ca34e95f55f
+#: c582572487ac4dbeaf3020492a3f751a e6185aa91082418e8d6cbe8574b13b39
 msgid "详细参数"
 msgstr "Detailed Parameters"
 
 #: ../../source/getting-started/installation.md:-1
-#: 1713c565e39741f580a7fc662f9c36a6 1e21329a43614c8eaa6a4aa5a317faa2
-#: 37f51d6504104cc9adaaa7e459cb1e03 514bed2830b844eaa0e952620c350ec1
-#: d47834094d7845248ad721d4d446374c e1ff2af8b43c42c2adc690c3f72e523d
+#: 04a60bed2cc14424b331948f7babc6ae 0ae39f197dd84af98d1da98feeb44ef2
+#: 1d5d25bcc0ca4f1cb7911fafdc424f36 41474b6a51bc465695e957b293e792f3
+#: 8dd3517428e5433aaf9fa4b6952534ed afe4e384724043a2ab2f9eed6a6e034e
 msgid "**环境标识**"
 msgstr "**Environment Identifier**"
 
 #: ../../source/getting-started/installation.md:-1
-#: 118f97d1538a4e43a96bab230b19c2cd
+#: 7f34271d3d8444f8b12e0ea0219bd2bb
 msgid "`default`"
 msgstr "`default`"
 
 #: ../../source/getting-started/installation.md:-1
-#: 0af21945afb342d190b4af21f7287920 1a6c24e2c6a74436affba7a0ade128c9
-#: 4c748c31843a4a6cada74f86ee371d82 56202f45ec4d40288be9a7142b65ede0
-#: 74bfbc48be9647798d0b5433fdd70ffb 83ce3a8f550e4df4b3d41843e570dfeb
+#: 83deea52b89a4ebf9ad9c66de94f2057 92e962527f1345678a01525ce5b713d3
+#: acf88386bd374e12911f46ceee124449 c07f41b5f177419a88ef92c5dc2458ec
+#: ebd10746c266479a865553443bf5c5b5 f24573e9be81458fb0ac46e980e29d14
 msgid "**硬件后端**"
 msgstr "**Hardware Backend**"
 
 #: ../../source/getting-started/installation.md:-1
-#: 55c11115b12641a4bd4fb23ff101b31c f9e8639f11d742ac819f142769515342
+#: b2195b6dd0474d5b94969f44fda65fff c0a0d48ee1884c14a859c71e0b537adb
 msgid "CUDA 12.8、NVIDIA GPU"
 msgstr "CUDA 12.8, NVIDIA GPU"
 
 #: ../../source/getting-started/installation.md:-1
-#: 3ab28fa525e54a55a7c2b3298611d0f7 493faab23446410e8d97fd0e3a1b3867
-#: 688824f5b93448c1a28199308af6c687 94a64cc7a408441aac7b86d104aa9f8c
-#: b64fe0578d91477aa25cceb2be96b2bb d058b3997d78488c8636f3ce0e230b1b
+#: 191f36d780674922852724e174c19e46 56e0a87146834aafa8445fef8794f85c
+#: 8e00c019dd614e2386496ba023a0f5df a33a2f7aacbc4b26b294bc44a30e7188
+#: bb1c2e3d7f5c4c37a4e754c5ed57c9f3 db48af6b294e4f8a9d2b1ec606864307
 msgid "**核心依赖**"
 msgstr "**Core Dependencies**"
 
 #: ../../source/getting-started/installation.md:-1
-#: d9bb7174a88f4ebb9fe620193cbed4f1
+#: 669b730b985e453297269edd78414b94
 msgid ""
 "Python 3.12、PyTorch 2.10.0+cu128、PyG 2.7.0、torch-scatter 2.1.2、pyg_lib "
 "0.6.0"
@@ -178,34 +178,34 @@ msgstr ""
 #: ../../source/getting-started/installation.md:89
 #: ../../source/getting-started/installation.md:103
 #: ../../source/getting-started/installation.md:117
-#: 355465e353724a539308ee139c73fb0f 48729d294d614d1ab5fb56e36b24d5e2
-#: 48a8323ad9a54581ac98cc750f03ea9b 937bce3a41c04aef96b7171410e5aaec
-#: c601ee94d3d2478baff13a6167eb117b e4a2514ab0de4fdf8326abb90a824d4d
+#: 7192e69120c74f129ae1ebf7bf3df66a 7a2a01740d764decbfca0db1ae142453
+#: 860eae268c0347aaa2d27a4c82f35049 94dd1b405c794903bcc4d26903093df9
+#: d1438f8998dc4feab50d69f78910e9a9 dbcdfbc5a819485b96ddd3ea8c829e6d
 msgid "**激活命令**"
 msgstr "**Activation Command**"
 
 #: ../../source/getting-started/installation.md:49
-#: 8d20388ebcb04f41ae1d603746046a4f
+#: 909d42a6ce2046c89a53ebe87624791d
 msgid "pixi shell\n"
 msgstr "pixi shell\n"
 
 #: ../../source/getting-started/installation.md
-#: 62cf49a6e4774099b7e5f0a8143cdaea
+#: 6685b4991145483eab789374c73514c0
 msgid "CPU"
 msgstr "CPU"
 
 #: ../../source/getting-started/installation.md:-1
-#: 319e9eb854cc41dda451a27d36626e29
+#: c5b7f49b79e94250a9b2a2f9506bab43
 msgid "`cpu`"
 msgstr "`cpu`"
 
 #: ../../source/getting-started/installation.md:-1
-#: 0d94e5ed89f5470583bc74284a44b9cd d42ed40650284fb9be3ac948f7ec26bb
+#: 25ee875d80c44bf381387cef4b738eb9 705550e252b84f9f9db615a0ee4d738a
 msgid "x86_64 CPU"
 msgstr "x86_64 CPU"
 
 #: ../../source/getting-started/installation.md:-1
-#: fecb6d38c0c1490f96820612fa95dac9
+#: e8445b3fd36c4b8fb5375cc9a5c4207f
 msgid ""
 "Python 3.12、PyTorch 2.10.0+cpu、PyG 2.7.0 CPU、torch-scatter 2.1.2、pyg_lib "
 "0.6.0"
@@ -214,137 +214,137 @@ msgstr ""
 "pyg_lib 0.6.0"
 
 #: ../../source/getting-started/installation.md:63
-#: 3b7e1d537e3e460f86d6101103950572
+#: 2b44f85f7d884a1d8508aa08c1223fc4
 msgid "pixi shell -e cpu\n"
 msgstr "pixi shell -e cpu\n"
 
 #: ../../source/getting-started/installation.md
-#: 02fdb27314ea473c95d63f2bbe9b6f3f
+#: dbf10068000c491d95ecd8f475e358ca
 msgid "Mamba"
 msgstr "Mamba"
 
 #: ../../source/getting-started/installation.md:-1
-#: 68b1394c66b04508872d71810aa9a40a
+#: 0681551612854d6197d53e3f272d0cad
 msgid "`mamba`"
 msgstr "`mamba`"
 
 #: ../../source/getting-started/installation.md:-1
-#: b9ce71ccd92640dcbdbf5ea9945d518c
+#: 8fa7a9ba09434d5988e751f407bb1081
 msgid "mamba-ssm 2.3.1、causal-conv1d 1.6.1、PyTorch 2.10.0+cu128"
 msgstr "mamba-ssm 2.3.1, causal-conv1d 1.6.1, PyTorch 2.10.0+cu128"
 
 #: ../../source/getting-started/installation.md:77
-#: a4d9a6cdf0b7462887e2f2e5f03b4ae5
+#: 1d268753f8c1474999d6607943d76c0e
 msgid "pixi shell -e mamba\n"
 msgstr "pixi shell -e mamba\n"
 
 #: ../../source/getting-started/installation.md
-#: 56f9b5f545ce40348e4bff1226463f7f
+#: d9bb8f5ecf964d719809b0ba3c35f3ad
 msgid "xLSTM"
 msgstr "xLSTM"
 
 #: ../../source/getting-started/installation.md:-1
-#: 8b627cf8b1674fc7935c704cf3ed589d
+#: c16c3fa84a9b41e79ac1c2e8f2519fff
 msgid "`xlstm`"
 msgstr "`xlstm`"
 
 #: ../../source/getting-started/installation.md:-1
-#: 2fdb033ab53e452ebb3b6ec7539da9f9
+#: 24ec39fa29ad44559f0f0944ecd47cf9
 msgid "CUDA 12.8、NVIDIA GPU、CUDA-NVCC"
 msgstr "CUDA 12.8, NVIDIA GPU, CUDA-NVCC"
 
 #: ../../source/getting-started/installation.md:-1
-#: 13a07fc3265f4aed88c0e56992f4c858
+#: 3b240815d40d4836baf9f7b6bd201d69
 msgid "xlstm 2.0.5、mlstm_kernels 2.0.4、cuda-nvcc 12.8"
 msgstr "xlstm 2.0.5, mlstm_kernels 2.0.4, cuda-nvcc 12.8"
 
 #: ../../source/getting-started/installation.md:91
-#: 6c396b1d1b674708a6c1109fc74396b6
+#: 3a257cfdeeea49ceb673fa777e6b9f6e
 msgid "pixi shell -e xlstm\n"
 msgstr "pixi shell -e xlstm\n"
 
 #: ../../source/getting-started/installation.md
-#: 30ef572c9b9b41d3960a085380a1086a
+#: ffa4b494db8c4a04946a376b0347a766
 msgid "Web"
 msgstr "Web"
 
 #: ../../source/getting-started/installation.md:-1
-#: 4ce509dc13a04025a800013ba3267a36
+#: 39843b94c1e54be0978c58e831def1f7
 msgid "`web`"
 msgstr "`web`"
 
 #: ../../source/getting-started/installation.md:-1
-#: 7769b0e3da0b4a2da9e958907f8bedca
+#: 4373191d628f4359b3ba6191574586f4
 msgid "x86_64 CPU、Node.js 运行时"
 msgstr "x86_64 CPU, Node.js runtime"
 
 #: ../../source/getting-started/installation.md:-1
-#: 2a546eba239b46ef88293702334ba4e7
+#: 00f7f9654a154737b94f36ef2cc486d2
 msgid "FastAPI 0.115、Uvicorn 0.39、SQLAlchemy 2.0、Pydantic 2.0、Vite"
 msgstr "FastAPI 0.115, Uvicorn 0.39, SQLAlchemy 2.0, Pydantic 2.0, Vite"
 
 #: ../../source/getting-started/installation.md:105
-#: c52b46f236ff4700990cc731a91c304d
+#: d36bd465292c4600880fae16656e9a48
 msgid "pixi shell -e web\n"
 msgstr "pixi shell -e web\n"
 
 #: ../../source/getting-started/installation.md
-#: 9290bc2512d540a8a57ca3f8ef0c5fef
+#: 8ca6db61446f480ba7bdb0aff97327ca
 msgid "Docs"
 msgstr "Docs"
 
 #: ../../source/getting-started/installation.md:-1
-#: 4f413a792b6b473d9616be2d16a1884d
+#: 92637b5bd3344b868c2d814d6b9937ef
 msgid "`docs`"
 msgstr "`docs`"
 
 #: ../../source/getting-started/installation.md:-1
-#: fcc86133041e44ecbeb394b8c70da1cd
+#: aa0b853220b84854b86e59a776925286
 msgid "Sphinx 8.0、Furo 2025、MyST-Parser 4.0、Pandoc 3.8"
 msgstr "Sphinx 8.0, Furo 2025, MyST-Parser 4.0, Pandoc 3.8"
 
 #: ../../source/getting-started/installation.md:119
-#: 189d35addc704a06ad3c66cf419290b1
+#: 93b36e95797944d9b9bb9bb34d22837c
 msgid "pixi shell -e docs\n"
 msgstr "pixi shell -e docs\n"
 
 #: ../../source/getting-started/installation.md:125
-#: bea12168072c46b0b29586ddd9b5dc17
+#: 258f000d29cd45e2b1da81fc9d8ee16e
 msgid "退出当前激活的环境执行 `exit`。"
 msgstr "To exit the currently active environment, run `exit`."
 
 #: ../../source/getting-started/installation.md:127
-#: 36407e2827f6483a9692af382325a16e
+#: 9141a78f4fc247efa273b0c63478eb96
 msgid "单次命令执行"
 msgstr "One-off Command Execution"
 
 #: ../../source/getting-started/installation.md:129
-#: f59215ac58e44897a9060abd211fc205
+#: afa87c98f33040dab277b1e856eabc94
 msgid "直接在目标环境中运行单次任务："
 msgstr "Run one-off tasks directly in the target environment:"
 
 #: ../../source/getting-started/installation.md:131
-#: 371d1192744543239f63171d110721c1
+#: c8325615de3f442cae4cb1c26c4b1b46
 msgid "pixi run -e <env> <command>\n"
 msgstr "pixi run -e <env> <command>\n"
 
 #: ../../source/getting-started/installation.md:135
-#: 45231154cfbb4be894ca060341d0b329
+#: 0ef5a20295454c568e5ef7f15f2f0a2e
 msgid "示例："
 msgstr "Example:"
 
 #: ../../source/getting-started/installation.md:137
-#: e811de344c0c4ed9bf7878d6bcb2d561
+#: e7829ce26d42425ebb68c2021c0fce2e
 msgid "pixi run -e cpu python -m pytest tests -q\n"
 msgstr "pixi run -e cpu python -m pytest tests -q\n"
 
 #: ../../source/getting-started/installation.md:143
-#: 2359ece8bedc4ca4a1bbe779a1872cbc
+#: a1ffd9c50795407993e4489648670506
 msgid "环境变量配置"
 msgstr "Environment Variables Configuration"
 
 #: ../../source/getting-started/installation.md:145
-#: 1162708e9767485fbca6859a9f5d7136
+#: 4e163718bc9644ffa8ec60d411d605b3
 msgid "UniKT 使用 `python-dotenv` 自动管理实验追踪、告警通知及运行参数。在项目根目录下复制模板文件并进行配置："
 msgstr ""
 "UniKT uses `python-dotenv` to manage experiment tracking, alert "
@@ -352,23 +352,23 @@ msgstr ""
 "root and configure it:"
 
 #: ../../source/getting-started/installation.md:147
-#: bee55ca932384145bc61e7c609f48799
+#: 4eba964a45ff446fa1fc5d9805c20d4b
 msgid "cp .env.example .env\n"
 msgstr "cp .env.example .env\n"
 
 #: ../../source/getting-started/installation.md:151
-#: 6ab83e94604944229584ee55f6d72a11
+#: 1f0484ba8c9f4d1c953f0ab9f9c86b74
 msgid "打开 `.env` 文件，根据需求填入相应的配置项："
 msgstr "Open `.env` and configure the settings according to your needs:"
 
 #: ../../source/getting-started/installation.md:153
-#: bc651588dba148aca0b18093b24379d8
+#: 30a3a52963da4861867bc1502a82a37c
 msgid ""
 "# Lark (飞书) 训练完成/异常 Webhook 通知（可选）\n"
 "LARK_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx\n"
 "LARK_SECRET=\n"
 "\n"
-"# 实验追踪后端类型: swanlab | wandb (默认: swanlab)\n"
+"# 实验追踪后端类型: swanlab | wandb | mlflow，可用逗号并列多个 (默认: swanlab)\n"
 "KT_TRACKING_BACKEND=swanlab\n"
 "\n"
 "# SwanLab 实验追踪配置\n"
@@ -381,6 +381,11 @@ msgid ""
 "KT_WANDB_PROJECT=UniKT\n"
 "KT_WANDB_ENTITY=my-team\n"
 "\n"
+"# MLflow / DagsHub 配置 (当 KT_TRACKING_BACKEND=mlflow 时生效)\n"
+"MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow\n"
+"MLFLOW_TRACKING_USERNAME=<dagshub_username>\n"
+"MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>\n"
+"\n"
 "# 全局日志输出级别: DEBUG, INFO, WARNING, ERROR (默认: INFO)\n"
 "LOG_LEVEL=INFO\n"
 "\n"
@@ -390,37 +395,40 @@ msgid ""
 "# Web 前端预览服务默认端口\n"
 "KT_WEB_PORT=5173\n"
 msgstr ""
-"# Lark (Feishu) Webhook for training finish/exception notifications "
-"(optional)\n"
+"# Lark (Feishu) webhook for training-finished/failure notifications (optional)\n"
 "LARK_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx\n"
 "LARK_SECRET=\n"
 "\n"
-"# Experiment tracking backend: swanlab | wandb (default: swanlab)\n"
+"# Experiment tracking backends: swanlab | wandb | mlflow, comma-separated for several (default: swanlab)\n"
 "KT_TRACKING_BACKEND=swanlab\n"
 "\n"
-"# SwanLab experiment tracking configuration\n"
-"# Mode choices: cloud (sync to cloud) or local (offline local records)\n"
+"# SwanLab experiment tracking\n"
+"# mode: cloud (sync to the cloud) or local (record locally)\n"
 "SWANLAB_MODE=cloud\n"
 "KT_SWANLAB_WORKSPACE=my-workspace\n"
 "KT_SWANLAB_PROJECT=UniKT-Experiments\n"
 "\n"
-"# Weights & Biases (W&B) configuration (effective when "
-"KT_TRACKING_BACKEND=wandb)\n"
+"# Weights & Biases (W&B) config (used when KT_TRACKING_BACKEND=wandb)\n"
 "KT_WANDB_PROJECT=UniKT\n"
 "KT_WANDB_ENTITY=my-team\n"
 "\n"
-"# Global logging level: DEBUG, INFO, WARNING, ERROR (default: INFO)\n"
+"# MLflow / DagsHub config (used when KT_TRACKING_BACKEND=mlflow)\n"
+"MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow\n"
+"MLFLOW_TRACKING_USERNAME=<dagshub_username>\n"
+"MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>\n"
+"\n"
+"# Log level: DEBUG, INFO, WARNING, ERROR (default: INFO)\n"
 "LOG_LEVEL=INFO\n"
 "\n"
-"# Asynchronous metric logging (1 = background thread write, 0 = "
-"synchronous blocking write)\n"
+"# Async metric logging (1 = background thread, 0 = blocking writes)\n"
 "METRIC_LOGGING_ASYNC=1\n"
 "\n"
-"# Web frontend preview server default port\n"
+"# Web frontend preview server port\n"
 "KT_WEB_PORT=5173\n"
+""
 
-#: ../../source/getting-started/installation.md:182
-#: e9463bc0b85c4422948c1e3bd1f1e62a
+#: ../../source/getting-started/installation.md:187
+#: 2d9f01e0ec72427d8bdc46fa9b3b4154
 msgid ""
 "若使用 SwanLab 云端记录，建议在初次运行前执行 `swanlab login` 绑定个人或团队 API Key。若在离线集群上训练，可设置"
 " `SWANLAB_MODE=local`，指标将仅保存在本地的 `runs/swanlog/` 目录中。"
@@ -430,25 +438,25 @@ msgstr ""
 "clusters, set `SWANLAB_MODE=local` so metrics are stored solely in the "
 "local `runs/swanlog/` directory."
 
-#: ../../source/getting-started/installation.md:187
-#: edc8d1e097d14355a6827454a7c4951e
+#: ../../source/getting-started/installation.md:192
+#: 5921058124094d7b80416270cb395381
 msgid "安装验证"
 msgstr "Verifying Installation"
 
-#: ../../source/getting-started/installation.md:189
-#: 3129772f9a5a404cbcf65d7179a10f63
+#: ../../source/getting-started/installation.md:194
+#: 518ae660d8064d56ac970a388cc166c8
 msgid "完成环境配置后，可执行以下命令验证环境是否就绪："
 msgstr ""
 "After completing configuration, run the following commands to verify "
 "environment readiness:"
 
-#: ../../source/getting-started/installation.md:191
-#: ee82013ca49244fe88cd2a35f302e6b1
+#: ../../source/getting-started/installation.md:196
+#: f76d6f5558fb4ba8a639cd1884431a2b
 msgid "1. 验证 PyTorch 与 CUDA 状态"
 msgstr "1\\. Verify PyTorch and CUDA Status"
 
-#: ../../source/getting-started/installation.md:193
-#: 61aec6cdd7224a7c9e45c998ce2d9321
+#: ../../source/getting-started/installation.md:198
+#: 195a1a4db66a4358bf45128cf1cbba89
 #, python-brace-format
 msgid ""
 "pixi run python -c \"import torch; print(f'PyTorch Version: "
@@ -461,35 +469,35 @@ msgstr ""
 "{torch.cuda.is_available()}'); print(f'Device Count: "
 "{torch.cuda.device_count()}')\"\n"
 
-#: ../../source/getting-started/installation.md:197
-#: 349aa2f995b84077b457e78bf5696ed5
+#: ../../source/getting-started/installation.md:202
+#: be8eb4da36a9413ca5133a8abb849b02
 msgid "预期输出应显示版本号（如 `2.10.0+cu128`）且 `CUDA Available: True`。"
 msgstr ""
 "Expected output should show version details (e.g. `2.10.0+cu128`) and "
 "`CUDA Available: True`."
 
-#: ../../source/getting-started/installation.md:199
-#: c74f20a44a754555b41bbbb863f8097a
+#: ../../source/getting-started/installation.md:204
+#: 4febd3ca81594b46a9ea1e1b9abee75d
 msgid "2. 运行自动化单元测试"
 msgstr "2\\. Run Automated Unit Tests"
 
-#: ../../source/getting-started/installation.md:201
-#: 75554100e660419eac07da03f8693de8
+#: ../../source/getting-started/installation.md:206
+#: 996fd46061124697b8191bf0727dbc7f
 msgid "框架自带基于 CPU 的完整单元测试套件："
 msgstr "The framework includes a comprehensive CPU-based unit test suite:"
 
-#: ../../source/getting-started/installation.md:203
-#: 157957334b624ea6b088cd288b212f9a
+#: ../../source/getting-started/installation.md:208
+#: 535e8645ab2e434abd57bfef08407ffc
 msgid "pixi run test\n"
 msgstr "pixi run test\n"
 
-#: ../../source/getting-started/installation.md:207
-#: 17b8e28a92b74566a061383dde590950
+#: ../../source/getting-started/installation.md:212
+#: fd3332e6c3d74be5b3a6679a4516d454
 msgid "预期输出样例："
 msgstr "Expected output example:"
 
-#: ../../source/getting-started/installation.md:209
-#: 7da9da1bfb60425b95c65b5b948dcdf1
+#: ../../source/getting-started/installation.md:214
+#: 6bec9a22a82e4ac88938b68e7b696057
 msgid ""
 "........................................................................ "
 "[  6%]\n"
@@ -513,18 +521,18 @@ msgstr ""
 "[100%]\n"
 "1068 passed, 1 skipped in 40.05s\n"
 
-#: ../../source/getting-started/installation.md:220
-#: 05cacb4d741946f4994663620ec51145
+#: ../../source/getting-started/installation.md:225
+#: 5b991a38ad3849d3816d9d936a3b6291
 msgid "文档与 Web 开发任务"
 msgstr "Documentation and Web Development Tasks"
 
-#: ../../source/getting-started/installation.md:222
-#: c52e8ff8d06745188956e73aaa9c260f
+#: ../../source/getting-started/installation.md:227
+#: c147e9f02b564b9ca11888404d162cf2
 msgid "Pixi 同样封装了项目级常用脚本："
 msgstr "Pixi also packages frequently used project scripts:"
 
-#: ../../source/getting-started/installation.md:224
-#: c046da321aa54098814d04f88cf97058
+#: ../../source/getting-started/installation.md:229
+#: 18f2862f84144861b001e6b236553d78
 msgid ""
 "# 代码风格检查与格式化\n"
 "pixi run lint       # ruff check\n"
@@ -553,3 +561,5 @@ msgstr ""
 "pixi run web-backend # Start FastAPI backend (port 8765)\n"
 "pixi run web-frontend# Start Vite frontend dev server\n"
 "pixi run web-dev     # Start both backend and frontend concurrently\n"
+""
+

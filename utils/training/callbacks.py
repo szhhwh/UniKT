@@ -454,14 +454,16 @@ class EarlyStoppingCallback(Callback):
         current = self._select_monitor_value(metrics, loss)
         self.step(current, epoch, metrics)
         trainer = kwargs.get("trainer")
-        metric_logger = getattr(trainer, "metric_logger", None) if trainer else None
+        if trainer is None:
+            return
+        metric_logger = getattr(trainer, "metric_logger", None)
         if metric_logger is not None:
             metric_logger.log_early_stopping(
                 phase="val",
                 best_score=self.early_stopping.best_score,
                 num_bad_epochs=self.early_stopping.num_bad_epochs,
                 best_metrics=self.early_stopping.best_metrics,
-                step=getattr(trainer, "_global_step", epoch),
+                step=epoch + trainer._metric_step_offset,
                 epoch=epoch,
                 stage=self.stage,
             )
@@ -568,6 +570,7 @@ class CheckpointCallback(Callback):
 
         self.best_metric: float | None = None
         self.best_epoch: int | None = None
+        self.best_metrics: dict[str, float] = {}
         self.best_model_state: dict | None = None
 
     def on_train_begin(self, epochs: int, **kwargs: Any) -> None:
@@ -582,6 +585,7 @@ class CheckpointCallback(Callback):
             return
         self.best_metric = None
         self.best_epoch = None
+        self.best_metrics = {}
         self.best_model_state = None
 
     def on_phase_end(
@@ -611,6 +615,7 @@ class CheckpointCallback(Callback):
 
         self.best_metric = current
         self.best_epoch = epoch
+        self.best_metrics = {**metrics, "loss": loss}
         snapshot = self.checkpoint_manager.save_weights(
             trainer.model, self.best_filename
         )

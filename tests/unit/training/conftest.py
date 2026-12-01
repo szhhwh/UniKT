@@ -271,9 +271,19 @@ class FakeCloudBackend:
 
     def __init__(self) -> None:
         self.calls: list[tuple[Any, ...]] = []
+        # mlflow double state: the experiment already on the server, plus
+        # failure switches for the create-race and rejected-params paths.
+        self.existing_experiment: str | None = None
+        self.create_experiment_conflicts = False
+        self.fail_create_run = False
+        self.fail_log_batch_once = False
+        self.fail_log_inputs = False
 
     def login(self, **kwargs: Any) -> None:
         self.calls.append(("login", kwargs))
+
+    def set_tracking_uri(self, uri: str) -> None:
+        self.calls.append(("set_tracking_uri", {"uri": uri}))
 
     def Settings(self) -> object:
         self.calls.append(("settings",))
@@ -289,15 +299,140 @@ class FakeCloudBackend:
         self.calls.append(("finish",))
 
 
+class FakeMlflowClient:
+    """Recording stand-in for ``mlflow.MlflowClient``.
+
+    Deliberately exposes no active-run state: the real client is stateless
+    apart from ``run_id``, and tests assert that the backend never relies on
+    the thread-local fluent run. ``existing_experiment`` plus the
+    ``create_experiment_conflicts`` / ``fail_log_batch_once`` switches model the
+    create-race and rejected-params paths.
+    """
+
+    def __init__(self, backend: FakeCloudBackend, *, tracking_uri: str) -> None:
+        self._backend = backend
+        backend.calls.append(("MlflowClient", {"tracking_uri": tracking_uri}))
+
+    def get_experiment_by_name(self, name: str) -> Any:
+        self._backend.calls.append(("get_experiment_by_name", name))
+        existing = self._backend.existing_experiment
+        return types.SimpleNamespace(experiment_id=existing) if existing else None
+
+    def create_experiment(self, name: str) -> str:
+        self._backend.calls.append(("create_experiment", name))
+        if self._backend.create_experiment_conflicts:
+            # Another process won the race between get and create.
+            self._backend.existing_experiment = "exp-race"
+            raise RuntimeError("RESOURCE_ALREADY_EXISTS: Experiment 'x' already exists")
+        self._backend.existing_experiment = "exp-1"
+        return "exp-1"
+
+    def create_run(
+        self,
+        experiment_id: str,
+        run_name: str | None = None,
+        tags: dict[str, str] | None = None,
+    ) -> Any:
+        self._backend.calls.append(
+            (
+                "create_run",
+                {"experiment_id": experiment_id, "run_name": run_name, "tags": tags},
+            )
+        )
+        if self._backend.fail_create_run:
+            raise RuntimeError("403 Forbidden")
+        return types.SimpleNamespace(info=types.SimpleNamespace(run_id="run-1"))
+
+    def log_batch(
+        self,
+        run_id: str,
+        metrics: Iterable[Any] = (),
+        params: Iterable[Any] = (),
+        tags: Iterable[Any] = (),
+        synchronous: bool | None = None,
+    ) -> None:
+        if self._backend.fail_log_batch_once and not list(metrics):
+            self._backend.fail_log_batch_once = False
+            raise RuntimeError("param request rejected")
+        self._backend.calls.append(
+            (
+                "log_batch",
+                {
+                    "run_id": run_id,
+                    "metrics": list(metrics),
+                    "params": list(params),
+                    "tags": list(tags),
+                    "synchronous": synchronous,
+                },
+            )
+        )
+
+    def log_artifact(self, run_id: str, path: str) -> None:
+        self._backend.calls.append(("log_artifact", {"run_id": run_id, "path": path}))
+
+    def log_inputs(self, run_id: str, datasets: Iterable[Any] = ()) -> None:
+        if self._backend.fail_log_inputs:
+            raise RuntimeError("log_inputs rejected")
+        self._backend.calls.append(
+            ("log_inputs", {"run_id": run_id, "datasets": list(datasets)})
+        )
+
+    def create_logged_model(
+        self,
+        experiment_id: str,
+        name: str | None = None,
+        source_run_id: str | None = None,
+        tags: dict[str, str] | None = None,
+        params: dict[str, str] | None = None,
+        model_type: str | None = None,
+    ) -> Any:
+        self._backend.calls.append(
+            (
+                "create_logged_model",
+                {
+                    "experiment_id": experiment_id,
+                    "name": name,
+                    "source_run_id": source_run_id,
+                    "tags": tags,
+                    "model_type": model_type,
+                },
+            )
+        )
+        return types.SimpleNamespace(
+            model_id="model-1",
+            source_run_id=source_run_id,
+            artifact_location="file:///unused/model-1",
+        )
+
+    def log_model_artifacts(self, model_id: str, local_dir: str) -> None:
+        files = sorted(path.name for path in Path(local_dir).iterdir())
+        self._backend.calls.append(
+            ("log_model_artifacts", {"model_id": model_id, "files": files})
+        )
+
+    def finalize_logged_model(self, model_id: str, status: str) -> None:
+        self._backend.calls.append(
+            ("finalize_logged_model", {"model_id": model_id, "status": status})
+        )
+
+    def log_outputs(self, run_id: str, models: Iterable[Any]) -> None:
+        self._backend.calls.append(
+            ("log_outputs", {"run_id": run_id, "models": list(models)})
+        )
+
+    def set_terminated(self, run_id: str, status: str | None = None) -> None:
+        self._backend.calls.append(
+            ("set_terminated", {"run_id": run_id, "status": status})
+        )
+
+
 @pytest.fixture
 def inject_fake_cloud_logger(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Callable[[str], FakeCloudBackend]:
-    """Install a recording fake ``swanlab``/``wandb`` into sys.modules.
+    """Intercept tracking calls to SwanLab, W&B, or MLflow.
 
-    Both cloud backends lazy-import their SDK inside every method, so a
-    ``sys.modules`` entry is enough to intercept them. Returns the recording
-    backend; ``monkeypatch.setitem`` restores the real modules on teardown.
+    Keep MLflow's entity and data APIs available so tests exercise its serialization.
     """
 
     def _install(name: str) -> FakeCloudBackend:
@@ -335,6 +470,18 @@ def inject_fake_cloud_logger(
             monkeypatch.setitem(
                 sys.modules, f"{name}.plugin.notification", notification
             )
+        elif name == "mlflow":
+            import mlflow
+
+            monkeypatch.setattr(mlflow, "set_tracking_uri", backend.set_tracking_uri)
+            monkeypatch.setattr(
+                mlflow,
+                "MlflowClient",
+                lambda *, tracking_uri: FakeMlflowClient(
+                    backend, tracking_uri=tracking_uri
+                ),
+            )
+            monkeypatch.delattr(mlflow, "create_external_model", raising=False)
         else:
             setattr(mod, "init", backend.init)
             setattr(mod, "log", backend.log)

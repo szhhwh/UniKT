@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 17:09+0800\n"
+"POT-Creation-Date: 2026-11-30 11:16+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -115,64 +115,44 @@ msgstr ""
 "y_label)``); auxiliary terms added here are excluded from val/test loss, "
 "which always goes through :meth:`_compute_eval_loss`."
 
-#: ../../source/api/reference/training.md 0085a9c413d540aa9f382db4d72dc233
-#: 0ca74c0d174645c18546b71c7c9407e9 0d26b7c755ae4347bcc4cc14a22538b7
-#: 0e1223ce8d7f4f8bb88cd182ac0f0f45 0f78844a1e984e2ab5e8c1e57014229e
-#: 1b94251b35b24aedabb226f1009f73d9 1ccf4f2775a04064b1d5e74aefc5c190
-#: 1f02f0bc187a4cd4b4510edb0638dd32 22b73d9071ab4e4db321b9fe6c8dddfb
-#: 288438f6b2f849d287c406a0c42fee73 2b04675ff0ad4f0eb33c6dfadc482e62
-#: 2bf691df5ce14776b85b05e60618a60a 2c689fc15bbe4066a92eeb965a3cc889
-#: 2cf661aa30a84c05969bc3f371f5b5bb 2d628f0ad2bd4494a044fc4253aefc08
-#: 2dac8e2edf1841ef8ca3880ed18e5b92 30304f8da0094f26b1c12a69b8719693
-#: 321c688f225c4e4cb6aa7c6c0835d1c7 33d55d2dcf2f4bb9bf0bba0f25678463
-#: 371e5a3470eb40fb8e21262fe0cddd6b 3e07330a86b8452aa97567e7f716d0bb
-#: 3ecf081584e640f6a575c1055b19ad92 4336435a133b4dbfba82be958386a777
-#: 465f3e75364f4ea880f401015525fdee 48d8f8e1071d4d80b770082d8c3d1082
+#: ../../source/api/reference/training.md 0ca74c0d174645c18546b71c7c9407e9
+#: 0d26b7c755ae4347bcc4cc14a22538b7 0f78844a1e984e2ab5e8c1e57014229e
+#: 22b73d9071ab4e4db321b9fe6c8dddfb 288438f6b2f849d287c406a0c42fee73
+#: 2b04675ff0ad4f0eb33c6dfadc482e62 2bf691df5ce14776b85b05e60618a60a
+#: 2c689fc15bbe4066a92eeb965a3cc889 321c688f225c4e4cb6aa7c6c0835d1c7
+#: 33d55d2dcf2f4bb9bf0bba0f25678463 371e5a3470eb40fb8e21262fe0cddd6b
+#: 3e07330a86b8452aa97567e7f716d0bb 3ecf081584e640f6a575c1055b19ad92
+#: 4336435a133b4dbfba82be958386a777 465f3e75364f4ea880f401015525fdee
 #: 49b34bb9eac74f3290f62bd7cdf46007 4a88fd398e454fb3a4d10ebdfcacb999
 #: 4ad6d7e0d9e74131b0082010dd905826 4d58470af3d044b8a60d37fbcf00dc81
 #: 4eaf9894833a412c92182644ac8086f0 508bf9916ab64058b9d176b9a4acc775
-#: 519111de758242699c53672cf91cbfa3 520181e3a43641ff90f31d945985bedc
-#: 532229d480c242cd9fe47e28e622924b 547b9ea33e024c6391c3f023d72124ab
-#: 56ab53ca455743cfb2f1734b5a51c57f 5943a82672244b068a3956a68c379ea6
-#: 59dab8ebb87d4753a5fa907f44de8ff8 59f4bc61d48b4074aa7365536fd7c944
+#: 532229d480c242cd9fe47e28e622924b 56ab53ca455743cfb2f1734b5a51c57f
 #: 5d5f0c30dcaf46eeb0e43bc2214255a1 606e77e046d64f0ca2234a3d8817f107
 #: 627ae35c6fe64c88b1e86dccf4f276a3 64f9bfb860e042ac94074c25b01de98c
 #: 660c8c74269e48ce90a6348df9c3a0e0 6bc525c457414edbb456a7a7d5ac52cd
-#: 6c6998232cdb4c4a8272c7369a0c288c 6cc4f594686b42adbf8aa8516920e3b1
 #: 737c3fd808164a3da66c6335cc678332 73b376f475874fdc9700e3867c06424c
 #: 79d48af406a14ff1a15ca6c84e4c8fa5 7a77ef9d9b3e4d39803f12693877a5e5
-#: 7ac5b1d39ff34ea9955925f10358056f 7ae74187a5ea4afba43ef9abb4098bdf
 #: 808fda824fa149489cab7cf9d3dde2ad 81d2dbc1c49d423ba5222d6f5f964f71
-#: 825995e88d154e9c92dd114fab2bc6d8 862d79536e224fdbba481745fa0ed1d6
-#: 8bd389b3bc4c496492da954bd69ade95 8f892a3485a94d1aae63a9f9166d7a4b
-#: 8f9c32bc98134611b191a9fa8e096e5e 90915015adde43d0b4ace3b83c5b6ae2
-#: 91acad3c161e4399aab703ae0745c0ec 924d2adc58a54ac393682feb139b44e4
-#: 92fab8ad0e1041f28a67b786255994a2 9373dd5915c2473d98470b77a5ddf739
-#: 96d3e24122d24b7bb62f42de04f68adb 983250991f704fdaa6c58b49b0b63c07
-#: 9a0102df999b4d948a01d0dfcbcadcbe 9cdf9ff432134cd3baa3dca3dd58f975
+#: 862d79536e224fdbba481745fa0ed1d6 8bd389b3bc4c496492da954bd69ade95
+#: 8f9c32bc98134611b191a9fa8e096e5e 91acad3c161e4399aab703ae0745c0ec
+#: 924d2adc58a54ac393682feb139b44e4 92fab8ad0e1041f28a67b786255994a2
+#: 983250991f704fdaa6c58b49b0b63c07 9cdf9ff432134cd3baa3dca3dd58f975
 #: 9e58602888e3401dbbb80a2793609334 9fe24a21ddb4412da07a1bd0374779a7
 #: a2272d4176ef4441bcd3a914ddcb1315 a2b71e2c9d0b4c4fa426c6aa3bac04b1
 #: a690f8e3d21e4e54b225d2cbede4a352 a8ce4d0596f04ffb8edb381f1f85d5b8
-#: aa51145896e54f5fbcab77a13aefbe4e b31b2294daac4bdc99444bb74d28f770
-#: b847bcd88ec14b6787cb5dcf0db36488 bf6d86b445c2451986a2a6213a909710
-#: bfa5b58d5c5a46a5bc9927458c24e81c c0aeafdc21cd43809386278bd279bfc9
-#: c2d3f6d97d674975b5e657436e76c718 c41cc9bdc54b4bbca73da4df701e7f08
+#: b847bcd88ec14b6787cb5dcf0db36488 bfa5b58d5c5a46a5bc9927458c24e81c
+#: c0aeafdc21cd43809386278bd279bfc9 c2d3f6d97d674975b5e657436e76c718
 #: ca1612aa95b847b7b85888e42748f1ae cc76c1b5d0524368aeb52debd6b94601
-#: cd25ffb9b37c423b95e675c9f7013d82 cf34391cf80d401e8925cbdd42fcb153
-#: d192848a43b041a0b9bf02d8b0f251a0 d2525d32323749fcb7af86e6affc92e9
-#: d37d88ed5ba84a178bab994125279a5f d5e0aa2b3dc4432d83896090e646459d
-#: d633c5662d0941dea7c5e26eb420a6c1 d7bb90bb1f9f4024a9fcae2b0581db3b
-#: d8d3f4096c344e34a3356a6df7ad65de da880f69f7304877801e8be663253654
+#: cd25ffb9b37c423b95e675c9f7013d82 d192848a43b041a0b9bf02d8b0f251a0
+#: d2525d32323749fcb7af86e6affc92e9 d37d88ed5ba84a178bab994125279a5f
+#: d5e0aa2b3dc4432d83896090e646459d d633c5662d0941dea7c5e26eb420a6c1
 #: dd97a2703f914e658a894e32b40cd83c de10d2e2bfbd48b783dc9b824d0f5be5
 #: def51d679f0d4cd5989e0cecad79bc36 e040b3804cef4bb699495e3ec7890b61
 #: e35e441bca0540458cf05b0fcddeb82a e3915b632cc44cdbb597a70eb8274d04
-#: e42ea23398ea4057a049b07ccfc58dc3 e7e0bfc56fda4868ab51241157654fcb
-#: e7e5cfbbb2844b779047841c8305f1bc e8d62536b33148b1bb8f95e4d86b9e98
-#: e95c79c31f264e0fb15f7a0710a7502b eab9d8bd3d494981ad3f98afce1e3404
-#: ed045e6828f749948e17636249c49e21 ef1cbc7b8bca40a8ada260c6645c05fa
+#: e42ea23398ea4057a049b07ccfc58dc3 e7e5cfbbb2844b779047841c8305f1bc
+#: e8d62536b33148b1bb8f95e4d86b9e98 ef1cbc7b8bca40a8ada260c6645c05fa
 #: f0dadc85d0c44d37bbddd7b876c5190a f1e9b489e46c4f53ac61026cb53641f5
-#: f3e63ba5c08248ae8839f3a1b14916f0 f53ac9da3d824ac7974a686f6b90cfb7
-#: f9f890207c6f430497154963a68a97e8 fed46f1d40ee4b74b1ff94aa35da5f46 of
+#: f3e63ba5c08248ae8839f3a1b14916f0 fed46f1d40ee4b74b1ff94aa35da5f46 of
 #: utils.training.base_trainer.BaseTrainer.add_callback
 #: utils.training.base_trainer.BaseTrainer.build_components
 #: utils.training.base_trainer.BaseTrainer.compute_train_step
@@ -186,20 +166,36 @@ msgstr ""
 #: utils.training.callbacks.FunctionCallback.on_train_end
 #: utils.training.checkpoint.CheckpointManager.read_model_state_dict
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.init_run
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_artifacts
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_batch
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_dataset_inputs
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_early_stopping
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_final
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_metrics
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_model_checkpoints
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_run_status
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_timing
 #: utils.training.metric_logger.LocalMetricLogger.init_run
 #: utils.training.metric_logger.LocalMetricLogger.log_timing
+#: utils.training.metric_logger.MetricLogger.log_model_checkpoints
 #: utils.training.metric_logger.MetricLogger.log_timing
 #: utils.training.metric_logger.MetricLoggerComposite.init_run
+#: utils.training.metric_logger.MetricLoggerComposite.log_artifacts
 #: utils.training.metric_logger.MetricLoggerComposite.log_batch
+#: utils.training.metric_logger.MetricLoggerComposite.log_dataset_inputs
 #: utils.training.metric_logger.MetricLoggerComposite.log_early_stopping
 #: utils.training.metric_logger.MetricLoggerComposite.log_final
 #: utils.training.metric_logger.MetricLoggerComposite.log_metrics
+#: utils.training.metric_logger.MetricLoggerComposite.log_model_checkpoints
+#: utils.training.metric_logger.MetricLoggerComposite.log_run_status
 #: utils.training.metric_logger.MetricLoggerComposite.log_timing
+#: utils.training.metric_logger.MlflowMetricLogger.log_artifacts
+#: utils.training.metric_logger.MlflowMetricLogger.log_batch
+#: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs
+#: utils.training.metric_logger.MlflowMetricLogger.log_final
+#: utils.training.metric_logger.MlflowMetricLogger.log_model_checkpoints
+#: utils.training.metric_logger.MlflowMetricLogger.log_timing
+#: utils.training.metric_logger.ModelCheckpoint
 #: utils.training.metric_logger.SwanLabMetricLogger.log_batch
 #: utils.training.metric_logger.SwanLabMetricLogger.log_timing
 #: utils.training.metric_logger.WandbMetricLogger.log_batch
@@ -228,65 +224,42 @@ msgstr ""
 " callback runs in every stage."
 
 #: ../../source/api/reference/training.md 000666d268294c60ae23c55539221978
-#: 014caedf034649af9a5bb6e4c8ff1ba5 03fad5d532854c90b0259f00e4a9e278
-#: 054036f567c048169546a2ea1d547269 0595f518a8a84a24aade9fbb87ae1331
-#: 089b10b5dbcc422a949001434ba3ec92 098521d414e847a599f87a347ebf68f9
+#: 03fad5d532854c90b0259f00e4a9e278 054036f567c048169546a2ea1d547269
+#: 0595f518a8a84a24aade9fbb87ae1331 098521d414e847a599f87a347ebf68f9
 #: 0c9a9e7d9df1400586975472b9ae6131 149f0555e5a74d46a07e3d1da51dbee4
 #: 1681786207fe4009bc30d3cc589e0dc2 1761f98e514e47d3a020ebb64c93d400
 #: 1769deb310a1403c82d7592ea1d05155 17f8ba40ea794f529e6b16eb50c4849d
 #: 197a4081718b4c109b06b354faaa6ee8 1a13fe7912244af0aba227ef0d205a7b
 #: 1c9073edf3de446c8799b89afbad2082 1e26a39e21764da297654f40365c8fdf
 #: 1f8d643db45f48aa8e8ba4f3cf99835d 22a2f4b259134648aa159b5f750a4d82
-#: 246270045dbf488f9de5d3380ab0ee81 25e85bec963f41498e3f8d5b92628daa
-#: 268a1647d8f44582b4798f62020c2dcb 29bff08bacaa444cb952d7729914dc0e
+#: 246270045dbf488f9de5d3380ab0ee81 29bff08bacaa444cb952d7729914dc0e
 #: 2cc3729703194e34a7ad646a2842ad3d 34920448a6c1478ca6d906c8da30235a
 #: 3b782269afb2478e975549ee438f4de6 3b988e09fb404c7b8085b1128c6fde74
 #: 3fba0c21247c4111b8710e67ea56c723 3fbd36abaf8247d9928740817cca7376
-#: 41a62f6f82674dfda3774838c2d9d52e 41cdf476e7444fd3b43ca53a7097fd2a
-#: 45a161cc36744d528bd6be4ee767ce84 47d4af64b19b442784ec353048f77884
-#: 4ad1098b62da4620b9d6e98b2e7bbf46 4b8a923ac3724393b8da54f05d7a98d7
-#: 4be76df3a2d848c7bac8dfad1c96e197 4c91fb69952046b4b038beef886902a5
-#: 518ab09e5f9246dc880b5bf78e02c0a0 52fd72952448485aa3f27d519009ce11
-#: 54c741b43a25474f8b4d592de9b6ab30 5e44aac358df4fdda526e147ce48c297
-#: 5ff84eda9d1e4f17b7f3267586418124 63dbeb868b6d48ff80004471b4cb6db4
-#: 65d32e7c8c7c43b291261adfec60c61a 6a2639eff7ea4097af67af5e117f3aa0
-#: 71f27af392304d1f97401fad48fd63d0 7279d602b70a4304abdf8c31cf6263cb
+#: 41cdf476e7444fd3b43ca53a7097fd2a 45a161cc36744d528bd6be4ee767ce84
+#: 47d4af64b19b442784ec353048f77884 4b8a923ac3724393b8da54f05d7a98d7
+#: 518ab09e5f9246dc880b5bf78e02c0a0 5e44aac358df4fdda526e147ce48c297
+#: 5ff84eda9d1e4f17b7f3267586418124 71f27af392304d1f97401fad48fd63d0
 #: 72e3e7fab0c94b63b64612432c5fbb72 732d01466d614a6ebf8d9073334aca9e
-#: 7b2fc90fa6584d95a37701c689aec826 7bf1980f5a44485787127c0b32bdb717
 #: 7d2a93480405474b81a590e9f0133a58 7d76e801d1184675ac9a9e8a8f3919c5
-#: 7e1df934d16548a7b22d778e15d22bfa 806e23347f1b4081934c08efdc83d569
-#: 80dd4e44c9884d6682b14309213c4221 8189342c175b4d87a57e6a4ad2dbd616
+#: 7e1df934d16548a7b22d778e15d22bfa 8189342c175b4d87a57e6a4ad2dbd616
 #: 82e94afe15be44c7988df66507ad3b3d 8501d9cf512b4eb9a60cdc3e4878d7e8
 #: 85be404236d14a04b86cee419b81322f 896720e87ab64c15a4e72d0c26b2c0bb
-#: 8b6415ea53cc42f5ab6416a7707f0a15 8b89099e17ca4dfdb67aae5325cbefaa
-#: 8d4983d05ff04d0fadbdc7e173b7663b 8e0d37cf58a141f8a9dad31507807a35
 #: 8fa76861787c4ba7a59acdc405c6653c 92e86f7546aa4d1198e11c6099a9c362
-#: 93c21f51c18b47309fb21c81ae025c3c 969b1a47bb684199a47cc2b8f4874dd1
 #: 970db21f74844e7fa42389449016d907 9ae24e9535fa438a93cd5efc8be810d6
-#: a00a82c5266a48728c7c15f80f6253ca a2faf78014a9452793e61cca8d6171a1
-#: a3a5e40cb8124f76bf83837de219c533 a3b1870bb2f44dd5a3680d18f533e621
-#: a41ea24a37c54e17937ee5044ab36a1e a432737af61146e28d1758aeacbfdd18
+#: a2faf78014a9452793e61cca8d6171a1 a41ea24a37c54e17937ee5044ab36a1e
 #: a46829021e1745108f5e22770cac90ad a52681be1773419e829f0b475ec4d995
 #: a5dae3aefdef49cab77659f66ecf602d a9779c7991fc4c868c196d9323ae93db
-#: a9ce9ea808184e819a8a652947fc267e b003f5718d244fcaa8dfdbcc2e060c45
-#: b016601b3f13422dab6220de1c58c045 b17e81a833e94071a8c3378434de9c39
-#: b2e726dcaa04455a9cc54489d4b35345 b4c82a70c2254b6cbdf1f8316a39933d
-#: b9827ec3721c41f6bb78a3785a1f92c5 ba73576e2bd84797b585420232100179
-#: c1a1292a15b548f8bec1f9a24fafc224 c2d7d61c2afb49ffbabd47f254351bf7
-#: c397d09f8c09425ea17153aa941e9eab c562c1c5ae324e47a4939c71aa3dac05
-#: d20d7b08d0f0473f9084baed7814bb0d d214b3128a7c42e390ddfec444f08f3f
-#: d234674ba5c84828928521229707d138 d3ae8b0c885f4b58809ebe04038e1b03
-#: d97e0384ad2e46e29f32cf32f9677386 da1488f8b3664066bcdaa35212d00a20
-#: dc644ba502194135a01f878490584e68 de4f80b294ba4422935061237abe9dec
-#: e120e913f4014f4db1ab1f3087f1f34f e135494d3a30499cbaa7f625e7061021
-#: e2e2c8a078b647fa9d07adc032d34c3f e7f2c841e1f642f49f7fce02d02ca956
-#: e8d5478351ce4820994efcf9de060ba0 e9cbe7508cfe4988aa33ea825d39ae96
+#: a9ce9ea808184e819a8a652947fc267e b2e726dcaa04455a9cc54489d4b35345
+#: b4c82a70c2254b6cbdf1f8316a39933d b9827ec3721c41f6bb78a3785a1f92c5
+#: ba73576e2bd84797b585420232100179 c1a1292a15b548f8bec1f9a24fafc224
+#: c2d7d61c2afb49ffbabd47f254351bf7 c397d09f8c09425ea17153aa941e9eab
+#: d20d7b08d0f0473f9084baed7814bb0d d3ae8b0c885f4b58809ebe04038e1b03
+#: de4f80b294ba4422935061237abe9dec e2e2c8a078b647fa9d07adc032d34c3f
+#: e7f2c841e1f642f49f7fce02d02ca956 e9cbe7508cfe4988aa33ea825d39ae96
 #: ebb8f5b4ddec4f5ca4ec6ab24d72d751 eed56cb314e24a2ba616c340608467f4
-#: f067cbab98a349e8b67bb54f006bb052 f54f6366e6ad4305a6ab593e79b48763
-#: f56bfd5ae1bb495f8be4926bd8706cdc f5c46ba5c11a428b9db28ee1ecd3155d
-#: f5dc1cd8891a4a3e9110791d32ac1d88 fa560e4a36ef430ab168d3752be9e2bc
-#: fad312e129034ddd9a17c86578d0228f fbc3199bdf6a42d7a5acf5321052b8b2
-#: fbfbbd4c6d4c4be2bd4dc40696fa1ade of
+#: f067cbab98a349e8b67bb54f006bb052 f56bfd5ae1bb495f8be4926bd8706cdc
+#: f5c46ba5c11a428b9db28ee1ecd3155d fbfbbd4c6d4c4be2bd4dc40696fa1ade of
 #: utils.training.base_trainer.BaseTrainer.add_callback
 #: utils.training.base_trainer.BaseTrainer.build_callbacks
 #: utils.training.base_trainer.BaseTrainer.build_components
@@ -311,23 +284,41 @@ msgstr ""
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.finish
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.flush
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.init_run
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_artifacts
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_batch
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_dataset_inputs
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_early_stopping
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_final
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_metrics
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_model_checkpoints
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_run_status
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_timing
 #: utils.training.metric_logger.LocalMetricLogger.finish
 #: utils.training.metric_logger.LocalMetricLogger.init_run
 #: utils.training.metric_logger.LocalMetricLogger.log_timing
 #: utils.training.metric_logger.MetricLogger.finish
+#: utils.training.metric_logger.MetricLogger.flush
+#: utils.training.metric_logger.MetricLogger.log_model_checkpoints
 #: utils.training.metric_logger.MetricLogger.log_timing
 #: utils.training.metric_logger.MetricLoggerComposite.finish
+#: utils.training.metric_logger.MetricLoggerComposite.flush
 #: utils.training.metric_logger.MetricLoggerComposite.init_run
+#: utils.training.metric_logger.MetricLoggerComposite.log_artifacts
 #: utils.training.metric_logger.MetricLoggerComposite.log_batch
+#: utils.training.metric_logger.MetricLoggerComposite.log_dataset_inputs
 #: utils.training.metric_logger.MetricLoggerComposite.log_early_stopping
 #: utils.training.metric_logger.MetricLoggerComposite.log_final
 #: utils.training.metric_logger.MetricLoggerComposite.log_metrics
+#: utils.training.metric_logger.MetricLoggerComposite.log_model_checkpoints
+#: utils.training.metric_logger.MetricLoggerComposite.log_run_status
 #: utils.training.metric_logger.MetricLoggerComposite.log_timing
+#: utils.training.metric_logger.MlflowMetricLogger.finish
+#: utils.training.metric_logger.MlflowMetricLogger.log_artifacts
+#: utils.training.metric_logger.MlflowMetricLogger.log_batch
+#: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs
+#: utils.training.metric_logger.MlflowMetricLogger.log_final
+#: utils.training.metric_logger.MlflowMetricLogger.log_model_checkpoints
+#: utils.training.metric_logger.MlflowMetricLogger.log_timing
 #: utils.training.metric_logger.SwanLabMetricLogger.finish
 #: utils.training.metric_logger.SwanLabMetricLogger.log_batch
 #: utils.training.metric_logger.SwanLabMetricLogger.log_timing
@@ -360,8 +351,8 @@ msgstr ""
 #: 69a05fb4fd1c4098abfa0d410625c722 6c9203a476b8442b9f6aac55837f8622
 #: 7325a3b4f1024f4998bf7ef3bddd594f 7f54588d9e024f0cab002fa5da1d1f87
 #: 8015c47fb30b454b896d83545be14558 a31f17d42f084dde9d1b4fc9208835f7
-#: b4194987279248c2ba2f24c7f234a411 c54c80a45b51437ba6d3e8abec2ffb98
-#: e9c084ee350843829b3a1169837423b0 ff8003e1c888440c88f4e058dd9023ad
+#: b4194987279248c2ba2f24c7f234a411 e9c084ee350843829b3a1169837423b0
+#: ff8003e1c888440c88f4e058dd9023ad
 msgid "返回"
 msgstr "Returns"
 
@@ -555,28 +546,31 @@ msgstr "Stage name (``None`` for single-stage training)."
 
 #: 00969820eca94b04980d7c267f468f20 0234f8f3a1cd44eeb26562d2606df60b
 #: 051f897f221e49649f7e6a6cf8adc941 065dd7d3d4e748b5a238281cb3365d6b
-#: 15a257293b1c4bc09e00f197097b230c 22a218485cbc445c99e086e9483e173c
-#: 22da495d801d4308b1cb8ef0481762f1 33f8d0b0175a47d592de0cd4bfbd5207
-#: 344d6d3112dd4cd383239b2e80bec183 434904ada75f487ca8f30a0b160472ef
-#: 4769585e29a54ea08daf103003aaf2d4 49ba78d39bd941b2b760d788a61b1afd
-#: 64936b4bce6f491ab52dab7ebdf1d26a 6bf64431d846458997583a357e63af1e
-#: 77aff288e92c43978ee52ff2db01f8c3 787cb049a8b9449bbc0db678ab2db11b
-#: 8352773a820c46d29a883eea588d81ee 9880c0072697424695111fd80bc28ca5
-#: 9e41e74887e94d608191c94dd56c8260 aea25eb3388447818963255a1cc7788f
-#: b64ab2ce653c4cdda9c5d372b463e5b8 be0e8a0dcef847f89de9192322c32c95
-#: c630c45c83fb4424a34bd700bface974 c86c26fdf68344459bc1be3f6199e5af
-#: cba0095f1a5e46f4bfebc25fda0da770 d6375af794354b7a9bcd418d865ca63c
-#: dcceb3af17db4614a5ef2b2c4fd44ef4 fd38806fe912476ca94486c62a2268e0
-#: fe20f850df55477a8111b4a0bd3d8a54 of utils.training.base_trainer.StageResult
-#: utils.training.metrics.base.Metric utils.training.metrics.base.MetricContext
+#: 15a257293b1c4bc09e00f197097b230c 1ceb5c9f0233465cbfd34487bcf4c4af
+#: 22a218485cbc445c99e086e9483e173c 22da495d801d4308b1cb8ef0481762f1
+#: 33f8d0b0175a47d592de0cd4bfbd5207 344d6d3112dd4cd383239b2e80bec183
+#: 434904ada75f487ca8f30a0b160472ef 4769585e29a54ea08daf103003aaf2d4
+#: 49ba78d39bd941b2b760d788a61b1afd 64936b4bce6f491ab52dab7ebdf1d26a
+#: 6bf64431d846458997583a357e63af1e 77aff288e92c43978ee52ff2db01f8c3
+#: 787cb049a8b9449bbc0db678ab2db11b 8352773a820c46d29a883eea588d81ee
+#: 9880c0072697424695111fd80bc28ca5 9e41e74887e94d608191c94dd56c8260
+#: aea25eb3388447818963255a1cc7788f b64ab2ce653c4cdda9c5d372b463e5b8
+#: be0e8a0dcef847f89de9192322c32c95 c630c45c83fb4424a34bd700bface974
+#: c86c26fdf68344459bc1be3f6199e5af cba0095f1a5e46f4bfebc25fda0da770
+#: d6375af794354b7a9bcd418d865ca63c dcceb3af17db4614a5ef2b2c4fd44ef4
+#: fd38806fe912476ca94486c62a2268e0 fe20f850df55477a8111b4a0bd3d8a54 of
+#: utils.training.base_trainer.StageResult
+#: utils.training.metric_logger.DatasetRef utils.training.metrics.base.Metric
+#: utils.training.metrics.base.MetricContext
 #: utils.training.multi_trainer.StageComponents
 #: utils.training.multi_trainer.StageConfig
 msgid "type"
 msgstr "type"
 
-#: 31d24ac9f520436ab07fc30e6f5a6346 8e360c285b794432b91db8b4417a224d
-#: abd39bbf5e394024bc000069dd9d4842 of
+#: 2e1aeee43c8e4cbc88f926db64858b2d 31d24ac9f520436ab07fc30e6f5a6346
+#: 8e360c285b794432b91db8b4417a224d abd39bbf5e394024bc000069dd9d4842 of
 #: utils.training.base_trainer.StageResult:7
+#: utils.training.metric_logger.DatasetRef:23
 #: utils.training.multi_trainer.StageComponents:75
 #: utils.training.multi_trainer.StageComponents:82
 msgid "str | None"
@@ -622,8 +616,10 @@ msgstr ""
 
 #: 13a42f7b8af24cb8aff3fb5b902ccf91 6dc075d209c34ab99eb444376de7d8b7
 #: 732b47e70ddc4544a1910cc03c87a38d 7d44d8125900405db3ddc68a68d46306
-#: 81c26ff7b07644f08e9c1fdb0d309004 of
+#: 81c26ff7b07644f08e9c1fdb0d309004 e6dc73b57bd944f7948ec51437d8f772 of
 #: utils.training.base_trainer.StageResult:32
+#: utils.training.metric_logger.DatasetRef:10
+#: utils.training.metric_logger.DatasetRef:16
 #: utils.training.metrics.base.Metric:18 utils.training.metrics.base.Metric:25
 #: utils.training.metrics.base.MetricContext:13
 #: utils.training.multi_trainer.StageConfig:13
@@ -1321,20 +1317,17 @@ msgstr ""
 msgid "Called when a batch begins."
 msgstr "Called when a batch begins."
 
-#: 0b06a5ea2689472d97d294c67344be7e 0b604ffe59a449479208a8fd9ddb1c64
-#: 0cf7407284bb480b8ce8acace700b460 1f2e4b15f696486d87dccce4ddf4590a
-#: 2aff5f4e123f4946a7188bb9c5de921c 2d5e1c814d6b468b8da9d0c9d513c0c2
-#: 40251ba07dfc483c8e096497d3affb2f 450fb1d3284e463f8fd9692053ad2a65
-#: 4e778d6f5a7d4f738c7a801a3ee03593 4ea8073e1a6e421b820bf8ed2b796495
-#: 555ba7bbc31c41a891ae45c2f3af0d43 5a672aae732f46248628d6d29f302edf
-#: 64b156fe37bd4d79aad13b3dc669fa36 6582383f3e9f443b8b1d5f4379bd13e4
-#: 7dc6df20eff54608a129d66d39f7f12e 80d40b122d7f4bdaa681e61fd35fae7f
-#: 906b0b688c3441a791c977d9eb17f632 981b27a000d448f8b0b7c43aa6aba5f1
-#: 9fa1c41af7fd42ee8be82143316e693a a4fecff0e54c492cbbe4fa5f62214c99
-#: b6a846afec744db1865c92463352cd01 c4c9c81a1a4044e6b49e2d21bc3070bf
+#: 0b604ffe59a449479208a8fd9ddb1c64 0cf7407284bb480b8ce8acace700b460
+#: 1f2e4b15f696486d87dccce4ddf4590a 2aff5f4e123f4946a7188bb9c5de921c
+#: 40251ba07dfc483c8e096497d3affb2f 4e778d6f5a7d4f738c7a801a3ee03593
+#: 4ea8073e1a6e421b820bf8ed2b796495 555ba7bbc31c41a891ae45c2f3af0d43
+#: 5a672aae732f46248628d6d29f302edf 64b156fe37bd4d79aad13b3dc669fa36
+#: 6582383f3e9f443b8b1d5f4379bd13e4 7dc6df20eff54608a129d66d39f7f12e
+#: 80d40b122d7f4bdaa681e61fd35fae7f 906b0b688c3441a791c977d9eb17f632
+#: 981b27a000d448f8b0b7c43aa6aba5f1 9fa1c41af7fd42ee8be82143316e693a
+#: a4fecff0e54c492cbbe4fa5f62214c99 c4c9c81a1a4044e6b49e2d21bc3070bf
 #: cec12f692565427a8d158790b3c6ad20 d7bccfb7512543d7bee2402adc3e4faf
-#: f4d6db35bd6b4091be616ad64a6c6861 fab2bc4f97cb4b8a8b5b3f1c29024878
-#: ffd0d9700c5549a6aa4ea3af64d9babe of
+#: f4d6db35bd6b4091be616ad64a6c6861 ffd0d9700c5549a6aa4ea3af64d9babe of
 #: utils.training.callbacks.Callback.on_batch_begin:3
 #: utils.training.callbacks.Callback.on_batch_end:3
 #: utils.training.callbacks.Callback.on_epoch_begin:3
@@ -1367,8 +1360,7 @@ msgstr "Current epoch number."
 
 #: 0ef00ec3bf6640aebfc24045ce4a969b 57e37e08a64145ecb79930fefb098daa
 #: 58a8f229532b4db7a55458b149578073 628191db3c4f4c0db86c76c3dddc2437
-#: 72f8a1ec1aa34b9bab93076a3a7dcc5e 7a3009cf569440be830566b2a4cc7aa0
-#: e4e5b8ecea7947d392203d5aea218392 of
+#: 7a3009cf569440be830566b2a4cc7aa0 e4e5b8ecea7947d392203d5aea218392 of
 #: utils.training.callbacks.Callback.on_batch_begin:4
 #: utils.training.callbacks.Callback.on_batch_end:4
 #: utils.training.callbacks.CallbackManager.on_batch_begin:4
@@ -1414,8 +1406,7 @@ msgid "Called when a batch ends."
 msgstr "Called when a batch ends."
 
 #: 1b001cd052b44475ab2983e1b5cbc2d1 377abbe6ea92498789a072f00d795699
-#: 5339f9f9f72d49c0ab580d5bcfdf111b 6921b17d740749e89b92079e8159c04a
-#: ebfe123e8660450a9c17e966b83b7538 of
+#: 5339f9f9f72d49c0ab580d5bcfdf111b ebfe123e8660450a9c17e966b83b7538 of
 #: utils.training.callbacks.Callback.on_batch_end:6
 #: utils.training.callbacks.CallbackManager.on_batch_end:6
 #: utils.training.callbacks.ProgressCallback.on_batch_end:6
@@ -1562,11 +1553,8 @@ msgstr "The first matching callback, or None if not found."
 msgid "Trigger ``on_batch_begin`` on all callbacks."
 msgstr "Trigger ``on_batch_begin`` on all callbacks."
 
-#: 019d0cd6a0714f85ae626ca422aa48e3 2540c89a5a7c43f18297489067e067ff
-#: 2836c3b1395447b2b4b19863b744e5ed 312fa4f4877c4ed593b5cb0177800bcf
-#: 46b4683357b44cf5bb36c77e6a7c6ddf 68be6c084c834c20afed7e36757c20d4
-#: 7f7cc44757874377a6a2beed8a82406c 94052a5d1be24131885b6218ba97bc30
-#: 9d795ff944814e84b094598884bd97d2 bc9a419450484d9b81d5a9759031b566
+#: 019d0cd6a0714f85ae626ca422aa48e3 312fa4f4877c4ed593b5cb0177800bcf
+#: 46b4683357b44cf5bb36c77e6a7c6ddf bc9a419450484d9b81d5a9759031b566
 #: cb5c66b4f0cc4ff6b14a30b8f4fd2324 e9016bd39d044bcc90b539472dd089f7 of
 #: utils.training.callbacks.CallbackManager.on_batch_begin:5
 #: utils.training.callbacks.CallbackManager.on_batch_end:5
@@ -1577,6 +1565,7 @@ msgstr "Trigger ``on_batch_begin`` on all callbacks."
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:3
 #: utils.training.metric_logger.MetricLogger.log_batch:3
 #: utils.training.metric_logger.MetricLogger.log_early_stopping:3
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:3
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:3
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:3
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:3
@@ -1958,8 +1947,8 @@ msgstr "Idempotent — safe to call from both ``_finish`` and ``atexit``."
 
 #: 58c21868ac514f9e8c0ee08ca7752f83 of
 #: utils.training.checkpoint.CheckpointManager.flush:1
-msgid "Wait for the latest save per path to finish."
-msgstr "Wait for the latest save per path to finish."
+msgid "Wait for the latest save per path and return the successful paths."
+msgstr "Wait for the latest save per path and return the successful paths."
 
 #: b08bee56084749c2830ce07a36420703 of
 #: utils.training.checkpoint.CheckpointManager.flush:3
@@ -2112,23 +2101,27 @@ msgstr ""
 msgid ""
 "Backends: - LocalMetricLogger: Local CSV logging, always enabled. - "
 "SwanLabMetricLogger: SwanLab remote logging. - WandbMetricLogger: Weights"
-" & Biases remote logging."
+" & Biases remote logging. - MlflowMetricLogger: MLflow tracking server "
+"logging, including DagsHub's hosted MLflow server."
 msgstr ""
 "Backends: - LocalMetricLogger: Local CSV logging, always enabled. - "
 "SwanLabMetricLogger: SwanLab remote logging. - WandbMetricLogger: Weights"
-" & Biases remote logging."
+" & Biases remote logging. - MlflowMetricLogger: MLflow tracking server "
+"logging, including DagsHub's hosted MLflow server."
 
-#: 39ef2b6d9287471193b80a8e15056989 of utils.training.metric_logger:12
+#: b6f6b1710867467d9ede279b88a8e4df of utils.training.metric_logger:13
 msgid ""
-"Cloud tracking (SwanLab or W&B) is enabled by "
-"``--general.cloud_tracking`` (default on); the two are mutually exclusive"
-" — ``KT_TRACKING_BACKEND`` selects which (``swanlab`` | ``wandb``, "
-"default ``swanlab``)."
+"Cloud tracking is enabled by ``--general.cloud_tracking`` (default on). "
+"``KT_TRACKING_BACKEND`` selects which cloud backends to write to — a "
+"comma-separated list of ``swanlab`` | ``wandb`` | ``mlflow`` (default "
+"``swanlab``). Multiple backends run side by side through "
+":class:`MetricLoggerComposite`."
 msgstr ""
-"Cloud tracking (SwanLab or W&B) is enabled by "
-"``--general.cloud_tracking`` (default on); the two are mutually exclusive"
-" — ``KT_TRACKING_BACKEND`` selects which (``swanlab`` | ``wandb``, "
-"default ``swanlab``)."
+"Cloud tracking is enabled by ``--general.cloud_tracking`` (default on). "
+"``KT_TRACKING_BACKEND`` selects which cloud backends to write to — a "
+"comma-separated list of ``swanlab`` | ``wandb`` | ``mlflow`` (default "
+"``swanlab``). Multiple backends run side by side through "
+":class:`MetricLoggerComposite`."
 
 #: 71110616829846269a2ed48c7f6df96f of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy:1
@@ -2196,28 +2189,29 @@ msgstr ""
 msgid "Wait for all pending log calls to finish, logging any exceptions."
 msgstr "Wait for all pending log calls to finish, logging any exceptions."
 
-#: baf0f7f68e044851a64ef1afa0103d4f of
+#: 2b60d57ea22147509b12ec07cc9e14fb of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.init_run:1
-msgid "Initialize the wrapped backend synchronously."
-msgstr "Initialize the wrapped backend synchronously."
-
-#: a2d5e850b49c4e6b8632e7a983b16b16 of
-#: utils.training.metric_logger.AsyncMetricLoggerProxy.init_run:3
 msgid ""
-"``swanlab.init`` is network I/O; a failure must surface immediately "
-"rather than after a silent run. The composite's ``_fanout`` turns a non-"
-"import failure here into a warning while other backends keep working; "
-"``ImportError`` propagates (see ``_fanout``)."
+"Initialize the backend synchronously so the composite handles startup "
+"errors."
 msgstr ""
-"``swanlab.init`` is network I/O; a failure must surface immediately "
-"rather than after a silent run. The composite's ``_fanout`` turns a non-"
-"import failure here into a warning while other backends keep working; "
-"``ImportError`` propagates (see ``_fanout``)."
+"Initialize the backend synchronously so the composite handles startup "
+"errors."
+
+#: b3e31a98185a454d8ce3ec3803676e19 of
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_artifacts:1
+msgid "Upload run-directory artifacts asynchronously."
+msgstr "Upload run-directory artifacts asynchronously."
 
 #: b3e31a98185a454d8ce3ec3803676e19 of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_batch:1
 msgid "Log per-batch metrics asynchronously."
 msgstr "Log per-batch metrics asynchronously."
+
+#: 832527a5877d4eb19b296a97c77a3063 of
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_dataset_inputs:1
+msgid "Record dataset lineage asynchronously."
+msgstr "Record dataset lineage asynchronously."
 
 #: d534e5873b8548daa8949bbbec437c02 of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_early_stopping:1
@@ -2235,9 +2229,52 @@ msgid "Log epoch metrics asynchronously."
 msgstr "Log epoch metrics asynchronously."
 
 #: 832527a5877d4eb19b296a97c77a3063 of
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_model_checkpoints:1
+msgid "Record saved checkpoints asynchronously."
+msgstr "Record saved checkpoints asynchronously."
+
+#: 291c769ab38b4d89a6578b2e7c133eeb of
+#: utils.training.metric_logger.AsyncMetricLoggerProxy.log_run_status:1
+msgid "Report the run status asynchronously."
+msgstr "Report the run status asynchronously."
+
+#: 832527a5877d4eb19b296a97c77a3063 of
 #: utils.training.metric_logger.AsyncMetricLoggerProxy.log_timing:1
 msgid "Log per-epoch timing asynchronously."
 msgstr "Log per-epoch timing asynchronously."
+
+#: 28aadf414d834d20bdb0b31515f2ac6f of
+#: utils.training.metric_logger.DatasetRef:1
+msgid "A dataset a run consumed, for tracking lineage."
+msgstr "A dataset a run consumed, for tracking lineage."
+
+#: 59566ded755a43908ffc28f7a70356e6 of
+#: utils.training.metric_logger.DatasetRef:3
+msgid ""
+"Built by the trainer (which knows the data source); backends with dataset"
+" support materialize it against their own API, the others ignore it."
+msgstr ""
+"Built by the trainer (which knows the data source); backends with dataset"
+" support materialize it against their own API, the others ignore it."
+
+#: 10e4f28880684b6b88f62e9e3cc7b5a8 of
+#: utils.training.metric_logger.DatasetRef:8
+msgid "Local path of the data file."
+msgstr "Local path of the data file."
+
+#: cc96f51c986644b0be4832ec3ae4ac08 of
+#: utils.training.metric_logger.DatasetRef:14
+msgid "Human-readable dataset name shown in the tracking UI."
+msgstr "Human-readable dataset name shown in the tracking UI."
+
+#: 3bd526181f1e48198c55d7a4968338af of
+#: utils.training.metric_logger.DatasetRef:20
+msgid ""
+"Pre-computed content fingerprint (e.g. the md5 the ETL wrote into "
+"``metadata.json``). ``None`` lets the backend hash the content."
+msgstr ""
+"Pre-computed content fingerprint (e.g. the md5 the ETL wrote into "
+"``metadata.json``). ``None`` lets the backend hash the content."
 
 #: ca05d273cd6e42179187edbb1d7a4f72 of
 #: utils.training.metric_logger.LocalMetricLogger:1
@@ -2295,37 +2332,29 @@ msgstr "Log per-batch loss to a CSV file."
 msgid "Only writes when ``log_batch_metrics`` was enabled at init."
 msgstr "Only writes when ``log_batch_metrics`` was enabled at init."
 
-#: 30347f27af5248b699b3e8cca91eeb33 6f5cd3665bd84e74b94a43d7580590bd
-#: 944c27f271594f149efcdd1355485657 9a89380671dd423eb11b903f7124f10e
-#: aba3352ca28c47bfb5301eea483dd352 ad9a8dd948c4439f915175c2859be90b
-#: ce7439b1ea1a4e4cadcf9790829cbca4 d26fc893bab7455f8ddaf0790be556fa
-#: f4bfe6cdcd3d4848b8007f153cca3938 of
+#: 944c27f271594f149efcdd1355485657 of
 #: utils.training.metric_logger.LocalMetricLogger.log_batch:6
 #: utils.training.metric_logger.LocalMetricLogger.log_final:4
 #: utils.training.metric_logger.MetricLogger.log_batch:4
-#: utils.training.metric_logger.MetricLogger.log_early_stopping:7
 #: utils.training.metric_logger.MetricLogger.log_final:4
 #: utils.training.metric_logger.MetricLogger.log_metrics:5
-#: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:7
 #: utils.training.metric_logger.SwanLabMetricLogger.log_final:4
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:5
 msgid "Global step number."
 msgstr "Global step number."
 
-#: 21490f07f5514f49a1b278a07dd74325 2f821c963ce44ad286ab86398b2af3f6
-#: 5c84d1294ac74ba6bd4242fa9b2d033f 9206b4c2016648e8a239001aff4f2976
-#: 99316e758476443f9d137fffa15c2006 a84c7a5f60ae4f999f5a86b545bbd30a
-#: a88f0c90a6154992a62cba98ea9062e9 bfb1246e03344204b22805ffd35d36ec
-#: de8ac229d3f64a98a086ad886dad9e51 of
+#: 9206b4c2016648e8a239001aff4f2976 of
 #: utils.training.metric_logger.LocalMetricLogger.log_batch:10
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:9
 #: utils.training.metric_logger.LocalMetricLogger.log_metrics:7
 #: utils.training.metric_logger.MetricLogger.log_batch:8
 #: utils.training.metric_logger.MetricLogger.log_early_stopping:9
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:9
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:10
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:9
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:7
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:9
-#: utils.training.metric_logger.WandbMetricLogger.log_metrics:11
+#: utils.training.metric_logger.WandbMetricLogger.log_metrics:10
 msgid "Stage name (optional)."
 msgstr "Stage name (optional)."
 
@@ -2334,7 +2363,6 @@ msgstr "Stage name (optional)."
 msgid "Log early stopping trajectory to a CSV file."
 msgstr "Log early stopping trajectory to a CSV file."
 
-#: 84f2fdd4338f467893104bed979025a6 8a39aa790d6c44539414f23e12c118c0
 #: 91df36d955114f0ba86aa0a779226b6d of
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:4
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:4
@@ -2342,35 +2370,33 @@ msgstr "Log early stopping trajectory to a CSV file."
 msgid "Best monitored score."
 msgstr "Best monitored score."
 
-#: 782e3ac8cb3e4aa99c0f105f15fc8480 9c35eea398494663a0f0e7998030dc24
-#: d65e6da9dd814d40827bf67cef067094 of
+#: 9c35eea398494663a0f0e7998030dc24 of
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:5
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:5
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:5
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:5
 msgid "Consecutive epochs without improvement."
 msgstr "Consecutive epochs without improvement."
 
-#: 3032c9c807ef4844a220adeaa18f76e4 52e5d69f3a9d478d8e9c2b1535939384
-#: 81542adb5d104c8db97d8e758e777f21 ac2cbbf3467849febc5ef3f533de1f1e of
+#: 81542adb5d104c8db97d8e758e777f21 of
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:6
 #: utils.training.metric_logger.MetricLogger.log_early_stopping:6
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:6
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:6
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:6
 msgid "Best metric values (optional)."
 msgstr "Best metric values (optional)."
 
-#: 6c2c7d30c0d643dfa33af1053be45a4a 85d0ea243b34498ea9527f50c0eac5bb of
+#: 6c2c7d30c0d643dfa33af1053be45a4a of
 #: utils.training.metric_logger.LocalMetricLogger.log_early_stopping:7
-#: utils.training.metric_logger.LocalMetricLogger.log_metrics:5
-msgid "Global step (unused in CSV logging)."
-msgstr "Global step (unused in CSV logging)."
+msgid "Epoch-based step (unused in CSV logging)."
+msgstr "Epoch-based step (unused in CSV logging)."
 
 #: 2748989937c44647a19a1228c7a226b7 of
 #: utils.training.metric_logger.LocalMetricLogger.log_final:1
 msgid "Log final summary metrics to a CSV file."
 msgstr "Log final summary metrics to a CSV file."
 
-#: 655c57571bb24809b7069c2e032e4824 75e490c812784bc4812f375c293a13c9
 #: 7957366fd6e14d9fafb045622bb965ac of
 #: utils.training.metric_logger.LocalMetricLogger.log_final:3
 #: utils.training.metric_logger.MetricLogger.log_final:3
@@ -2383,24 +2409,29 @@ msgstr "Final metric values."
 msgid "Log epoch-level metrics to a CSV file."
 msgstr "Log epoch-level metrics to a CSV file."
 
-#: 2a60659ec8ca4710a930bc3ea54b4dfa 504a8170e18c45b7b2714460a8c6662d
-#: eafede78cb7d4df2a2afe18762f0c2cf of
+#: 504a8170e18c45b7b2714460a8c6662d of
 #: utils.training.metric_logger.LocalMetricLogger.log_metrics:3
 #: utils.training.metric_logger.MetricLogger.log_metrics:3
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:6
 #: utils.training.metric_logger.WandbMetricLogger.log_metrics:6
 msgid "Phase name (e.g. ``\"train\"``, ``\"val\"``)."
 msgstr "Phase name (e.g. ``\"train\"``, ``\"val\"``)."
 
-#: 22e3848e2c8e41ae9f4d574ae94836d2 69ba74f7263b490ab7382a90ab7cc2ee
-#: 7306b4855e8a4d319e2b6698858f4702 de087bb0625244d6883317616faeb473 of
+#: 69ba74f7263b490ab7382a90ab7cc2ee of
 #: utils.training.metric_logger.LocalMetricLogger.log_metrics:4
 #: utils.training.metric_logger.MetricLogger.log_metrics:4
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:7
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:4
 #: utils.training.metric_logger.WandbMetricLogger.log_metrics:7
 msgid "Metric name to value mapping."
 msgstr "Metric name to value mapping."
 
-#: 1477219850a24ef2b5b0534d864de5cf c32d740a65134038ba88a9f98d093fab of
+#: 6c2c7d30c0d643dfa33af1053be45a4a of
+#: utils.training.metric_logger.LocalMetricLogger.log_metrics:5
+msgid "Global step (unused in CSV logging)."
+msgstr "Global step (unused in CSV logging)."
+
+#: c32d740a65134038ba88a9f98d093fab of
 #: utils.training.metric_logger.LocalMetricLogger.log_timing:1
 #: utils.training.metric_logger.MetricLogger.log_timing:1
 msgid "Log per-epoch timing breakdown (train/val/total) for a stage."
@@ -2427,6 +2458,20 @@ msgstr ""
 msgid "Clean up and tear down the logging backend."
 msgstr "Clean up and tear down the logging backend."
 
+#: 6f5531aff215478a822c757018573a76 of
+#: utils.training.metric_logger.MetricLogger.flush:1
+msgid "Drain queued log calls (no-op for synchronous backends)."
+msgstr "Drain queued log calls (no-op for synchronous backends)."
+
+#: 17a6be09b333407e8da1cbf108ec919f of
+#: utils.training.metric_logger.MetricLogger.flush:3
+msgid ""
+"Called before artifact collection so files on disk are complete; see "
+":class:`AsyncMetricLoggerProxy`."
+msgstr ""
+"Called before artifact collection so files on disk are complete; see "
+":class:`AsyncMetricLoggerProxy`."
+
 #: 6d35f68921a14a669da3a8051dbddf77 of
 #: utils.training.metric_logger.MetricLogger.init_run:1
 msgid "Initialize the logging backend for a new run."
@@ -2437,7 +2482,7 @@ msgstr "Initialize the logging backend for a new run."
 msgid "Directory for storing logs."
 msgstr "Directory for storing logs."
 
-#: 45e1aa8d12d84d4b960ea9026c259d0e ddb0a85ac68c4562810f46c18399f995 of
+#: ddb0a85ac68c4562810f46c18399f995 of
 #: utils.training.metric_logger.MetricLogger.init_run:4
 #: utils.training.metric_logger.SwanLabMetricLogger.init_run:4
 msgid "Name of this experiment."
@@ -2453,7 +2498,6 @@ msgstr "Experiment group for grouping runs."
 msgid "Tags for categorizing the run."
 msgstr "Tags for categorizing the run."
 
-#: 68bd3edf270c45859fe4dc1eadf8f1b1 a2095d19d5a64c2f82e23bf1d53f03b3
 #: bbb76a42ef73456c9ced547ba0037f66 of
 #: utils.training.metric_logger.MetricLogger.init_run:7
 #: utils.training.metric_logger.SwanLabMetricLogger.init_run:7
@@ -2461,10 +2505,48 @@ msgstr "Tags for categorizing the run."
 msgid "Experiment configuration dict."
 msgstr "Experiment configuration dict."
 
+#: 5e5a7183763d4177a996f9bc588517b6 of
+#: utils.training.metric_logger.MetricLogger.log_artifacts:1
+msgid "Upload run-directory files to the backend's artifact store."
+msgstr "Upload run-directory files to the backend's artifact store."
+
+#: e4785448d6de41a1b47eff2ad986cbf2 of
+#: utils.training.metric_logger.MetricLogger.log_artifacts:3
+msgid ""
+"Optional capability: backends with an artifact store override it, the "
+"others inherit the no-op."
+msgstr ""
+"Optional capability: backends with an artifact store override it, the "
+"others inherit the no-op."
+
+#: df0bdfd6bc68429e89c51b5c7c09973b of
+#: utils.training.metric_logger.MetricLogger.log_artifacts:6
+msgid "Absolute paths of the files to upload."
+msgstr "Absolute paths of the files to upload."
+
 #: 55bc7da214484075be9cd28d94f969d9 of
 #: utils.training.metric_logger.MetricLogger.log_batch:1
 msgid "Log per-batch loss."
 msgstr "Log per-batch loss."
+
+#: b31594b403ca497381ecbf9839679a73 of
+#: utils.training.metric_logger.MetricLogger.log_dataset_inputs:1
+msgid "Record the datasets this run consumed, for lineage."
+msgstr "Record the datasets this run consumed, for lineage."
+
+#: 6c77491efecd45bfac7117c5f12d1105 of
+#: utils.training.metric_logger.MetricLogger.log_dataset_inputs:3
+msgid ""
+"Optional capability, like :meth:`log_artifacts`: backends with a dataset-"
+"lineage API override it, the others inherit the no-op."
+msgstr ""
+"Optional capability, like :meth:`log_artifacts`: backends with a dataset-"
+"lineage API override it, the others inherit the no-op."
+
+#: a1996c9e148943fba5bbd1d3703e378b of
+#: utils.training.metric_logger.MetricLogger.log_dataset_inputs:6
+msgid "Datasets the run read."
+msgstr "Datasets the run read."
 
 #: d69ac4dfeb094fe4a62bcbf30accc8b9 of
 #: utils.training.metric_logger.MetricLogger.log_early_stopping:1
@@ -2473,6 +2555,7 @@ msgstr "Log early stopping trajectory."
 
 #: 8b9319c1469f49a28487bf58b641cbb7 of
 #: utils.training.metric_logger.MetricLogger.log_early_stopping:4
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:4
 msgid "Best monitored score so far."
 msgstr "Best monitored score so far."
 
@@ -2480,6 +2563,14 @@ msgstr "Best monitored score so far."
 #: utils.training.metric_logger.MetricLogger.log_early_stopping:5
 msgid "Number of epochs without improvement."
 msgstr "Number of epochs without improvement."
+
+#: 0ccf3db5f9d8406aaf3607f8cf4bbc19 62a3f8e6e0f24b1498ab97e296a3603f
+#: a1e4176f627247e099173064f2e8deee of
+#: utils.training.metric_logger.MetricLogger.log_early_stopping:7
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:7
+#: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:7
+msgid "Epoch-based step including the stage offset."
+msgstr "Epoch-based step including the stage offset."
 
 #: 3458dd5d9149454e8283d1181aef6c79 of
 #: utils.training.metric_logger.MetricLogger.log_final:1
@@ -2496,34 +2587,69 @@ msgstr "Log epoch-level aggregated metrics."
 msgid "Stage name for multi-stage training (optional)."
 msgstr "Stage name for multi-stage training (optional)."
 
+#: 2f18d70eab374755878c1fbc5b5e33ac of
+#: utils.training.metric_logger.MetricLogger.log_model_checkpoints:1
+msgid "Record saved best checkpoints from a completed training run."
+msgstr "Record saved best checkpoints from a completed training run."
+
+#: 7ec9f7bae8bd4c99ac6e9240b1cfe6f4 of
+#: utils.training.metric_logger.MetricLogger.log_run_status:1
+msgid "Report the run's terminal status (``FINISHED``/``FAILED``/``KILLED``)."
+msgstr "Report the run's terminal status (``FINISHED``/``FAILED``/``KILLED``)."
+
+#: 3c44e7be82d14a3abdefdf64e0ed5df1 of
+#: utils.training.metric_logger.MetricLogger.log_run_status:3
+msgid ""
+"Optional capability called just before :meth:`finish`: backends that "
+"persist a run status override it, the others inherit the no-op."
+msgstr ""
+"Optional capability called just before :meth:`finish`: backends that "
+"persist a run status override it, the others inherit the no-op."
+
+#: 4664c6feb1404c8d830e2bcff5ba06dc of
+#: utils.training.metric_logger.MetricLogger.log_run_status:6
+msgid "Terminal status of the run."
+msgstr "Terminal status of the run."
+
 #: 75887a369d2c497fa104f1cb2426fb4b of
 #: utils.training.metric_logger.MetricLoggerComposite:1
 msgid "Composite wrapper that fans out to multiple metric logger backends."
 msgstr "Composite wrapper that fans out to multiple metric logger backends."
 
-#: 9056c54c500a49e2a2d3135d99a83839 of
+#: cb2b5c1c0238472d91f864d57e960b97 of
 #: utils.training.metric_logger.MetricLoggerComposite:3
-msgid ""
-"Each method call is forwarded to every backend; exceptions from "
-"individual backends are caught and logged."
-msgstr ""
-"Each method call is forwarded to every backend; exceptions from "
-"individual backends are caught and logged."
+msgid "Backend failures are isolated unless they require aborting the run."
+msgstr "Backend failures are isolated unless they require aborting the run."
 
 #: a0f42bd6ffde409399d7fb6aad1065e4 of
 #: utils.training.metric_logger.MetricLoggerComposite.finish:1
 msgid "Finish logging on all backends."
 msgstr "Finish logging on all backends."
 
+#: 6efe29d960a543bc99b984ab51cac182 of
+#: utils.training.metric_logger.MetricLoggerComposite.flush:1
+msgid "Drain queued writes on all backends."
+msgstr "Drain queued writes on all backends."
+
 #: 12ed11e20ab04477842b28a044c5ffe3 of
 #: utils.training.metric_logger.MetricLoggerComposite.init_run:1
 msgid "Initialize all backends."
 msgstr "Initialize all backends."
 
+#: 6eb58ea6837b43fa94883399e3f226bc of
+#: utils.training.metric_logger.MetricLoggerComposite.log_artifacts:1
+msgid "Upload run-directory artifacts to all backends that store them."
+msgstr "Upload run-directory artifacts to all backends that store them."
+
 #: 61ea3caab3b94c5aa10fdee95302981a of
 #: utils.training.metric_logger.MetricLoggerComposite.log_batch:1
 msgid "Log batch metrics to all backends."
 msgstr "Log batch metrics to all backends."
+
+#: bfeb2ba065424d0a8188cc6e421c74f6 of
+#: utils.training.metric_logger.MetricLoggerComposite.log_dataset_inputs:1
+msgid "Record dataset lineage on all backends that support it."
+msgstr "Record dataset lineage on all backends that support it."
 
 #: 4d85fbdeed7040a7805af0a9f5400761 of
 #: utils.training.metric_logger.MetricLoggerComposite.log_early_stopping:1
@@ -2540,10 +2666,178 @@ msgstr "Log final metrics to all backends."
 msgid "Log metrics to all backends."
 msgstr "Log metrics to all backends."
 
+#: bfeb2ba065424d0a8188cc6e421c74f6 of
+#: utils.training.metric_logger.MetricLoggerComposite.log_model_checkpoints:1
+msgid "Record checkpoints on backends with model tracking."
+msgstr "Record checkpoints on backends with model tracking."
+
+#: 4d85fbdeed7040a7805af0a9f5400761 of
+#: utils.training.metric_logger.MetricLoggerComposite.log_run_status:1
+msgid "Report the run status to all backends."
+msgstr "Report the run status to all backends."
+
 #: 325b44c66e0f4709950b9020085e9251 of
 #: utils.training.metric_logger.MetricLoggerComposite.log_timing:1
 msgid "Log per-epoch timing breakdown to all backends."
 msgstr "Log per-epoch timing breakdown to all backends."
+
+#: f915a31de8ec42aa9cbbbbf6d1036631 of
+#: utils.training.metric_logger.MlflowMetricLogger:1
+msgid "MLflow tracking backend; also serves DagsHub's hosted MLflow server."
+msgstr "MLflow tracking backend; also serves DagsHub's hosted MLflow server."
+
+#: 495aef7a0728476ba5a4db84323ac715 of
+#: utils.training.metric_logger.MlflowMetricLogger:3
+msgid ""
+"Reads the standard MLflow environment variables, so the same class "
+"targets DagsHub and any self-hosted server. The ``dagshub`` SDK is not "
+"used because ``dagshub.init()`` also rewrites ``.dvc/config`` and the git"
+" remote."
+msgstr ""
+"Reads the standard MLflow environment variables, so the same class "
+"targets DagsHub and any self-hosted server. The ``dagshub`` SDK is not "
+"used because ``dagshub.init()`` also rewrites ``.dvc/config`` and the git"
+" remote."
+
+#: 01cb3fdf875648f3a6934c43b3660f20 of
+#: utils.training.metric_logger.MlflowMetricLogger:7
+msgid ""
+"Tracking calls pass explicit run IDs because ``log_*`` runs on the "
+"background worker. External model creation also receives the source run "
+"and experiment IDs explicitly."
+msgstr ""
+"Tracking calls pass explicit run IDs because ``log_*`` runs on the "
+"background worker. External model creation also receives the source run "
+"and experiment IDs explicitly."
+
+#: 99bba3a81d484801ba1bf3baaa185877 of
+#: utils.training.metric_logger.MlflowMetricLogger.finish:1
+msgid "Terminate the MLflow run with the status reported to log_run_status."
+msgstr "Terminate the MLflow run with the status reported to log_run_status."
+
+#: 5a3757d6ff474ec4bfd5b4ffc7a3b00e of
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:1
+msgid "Create the MLflow run and log its hyperparameters."
+msgstr "Create the MLflow run and log its hyperparameters."
+
+#: e4dc09c324f84c3cab986f937f334a16 of
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:3
+msgid "Run output directory (unused by MLflow)."
+msgstr "Run output directory (unused by MLflow)."
+
+#: 1ae8168010934e1da09cb338fcbe9941 of
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:4
+msgid "MLflow run name (the run-directory basename)."
+msgstr "MLflow run name (the run-directory basename)."
+
+#: 178a3e9bf5b947de98a8dba51f5806a5 of
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:5
+msgid "Model class name, used when the config carries no model name."
+msgstr "Model class name, used when the config carries no model name."
+
+#: 7a8a22e8f1c84ff28b900bb1f413df6d of
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:6
+msgid "Extra run tags (hardware, fold, ...)."
+msgstr "Extra run tags (hardware, fold, ...)."
+
+#: 0faf7fb01ff44e3faedc8a1ae78eb42e of
+#: utils.training.metric_logger.MlflowMetricLogger.init_run:7
+msgid "RunConfig dict, flattened into MLflow params."
+msgstr "RunConfig dict, flattened into MLflow params."
+
+#: 8d0d4cb832324c6aa89ae8faf9f14beb of
+#: utils.training.metric_logger.MlflowMetricLogger.log_artifacts:1
+msgid "Upload run-directory files to the MLflow artifact store."
+msgstr "Upload run-directory files to the MLflow artifact store."
+
+#: 2033426c5dfe4dfbb01cf337616fcf71 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_artifacts:3
+msgid ""
+"Failures are logged as warnings: a rejected artifact must not fail a "
+"finished training run — the local CSVs stay on disk either way."
+msgstr ""
+"Failures are logged as warnings: a rejected artifact must not fail a "
+"finished training run — the local CSVs stay on disk either way."
+
+#: b68dd22cce514d9aa3a0d4d1716a6491 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_batch:1
+msgid "No-op: per-batch logging would mean one HTTP request per batch."
+msgstr "No-op: per-batch logging would mean one HTTP request per batch."
+
+#: d5d79020eb9b4a44a5ab1182e0448fa6 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs:1
+msgid "Record consumed datasets on the run (MLflow dataset lineage)."
+msgstr "Record consumed datasets on the run (MLflow dataset lineage)."
+
+#: 11756ab3deaf4820b707d8b147ba5dfe of
+#: utils.training.metric_logger.MlflowMetricLogger.log_dataset_inputs:3
+msgid ""
+"The Parquet footer supplies the schema and row count. Reuse the ETL's "
+"digest when available, with a streaming file hash as a fallback."
+msgstr ""
+"The Parquet footer supplies the schema and row count. Reuse the ETL's "
+"digest when available, with a streaming file hash as a fallback."
+
+#: 0826d7c411654cbb99bf0aa40ffcdb8a of
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:1
+msgid "Log the early-stopping trajectory to MLflow."
+msgstr "Log the early-stopping trajectory to MLflow."
+
+#: e4dc09c324f84c3cab986f937f334a16 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_early_stopping:8
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:9
+msgid "Current epoch number (unused by MLflow)."
+msgstr "Current epoch number (unused by MLflow)."
+
+#: e48326ba52fa44d197859d45e6ccd62c of
+#: utils.training.metric_logger.MlflowMetricLogger.log_final:1
+msgid "Log final summary metrics to MLflow (keys carry a ``Final/`` prefix)."
+msgstr "Log final summary metrics to MLflow (keys carry a ``Final/`` prefix)."
+
+#: 3b54744a54ef4f26871b42d85e7dd16e of
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:1
+msgid "Log epoch-level metrics to MLflow."
+msgstr "Log epoch-level metrics to MLflow."
+
+#: 70b0e201d72c4f43a5bf659d3cd8ac9c of
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:3
+#, python-brace-format
+msgid ""
+"Metric names are ``{stage/}{phase}/{name}`` (e.g. ``val/auc``, "
+"``km/val/auc``) so the MLflow UI auto-groups panels by slash."
+msgstr ""
+"Metric names are ``{stage/}{phase}/{name}`` (e.g. ``val/auc``, "
+"``km/val/auc``) so the MLflow UI auto-groups panels by slash."
+
+#: 84740623bac74a95bdf56ee3c4ac2073 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_metrics:8
+msgid "Monotonic step for these keys (epoch-based)."
+msgstr "Monotonic step for these keys (epoch-based)."
+
+#: 2ac32eb97f8443fba6069d7d9e9a9b50 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_model_checkpoints:1
+msgid "Log external models for the run's best checkpoints."
+msgstr "Log external models for the run's best checkpoints."
+
+#: 4d85fbdeed7040a7805af0a9f5400761 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_run_status:1
+msgid "Record the run's terminal status."
+msgstr "Record the run's terminal status."
+
+#: f14f123a303445e590846f080721e389 of
+#: utils.training.metric_logger.MlflowMetricLogger.log_run_status:3
+msgid "``FINISHED``, ``FAILED`` or ``KILLED``."
+msgstr "``FINISHED``, ``FAILED`` or ``KILLED``."
+
+#: 25143515bd5448128b66c40aa23eebfa of
+#: utils.training.metric_logger.MlflowMetricLogger.log_timing:1
+msgid "Log per-epoch timing breakdown to MLflow for a stage."
+msgstr "Log per-epoch timing breakdown to MLflow for a stage."
+
+#: 435ca0d49c094695afc5ed2a34ae3feb of
+#: utils.training.metric_logger.ModelCheckpoint:1
+msgid "A best checkpoint and the validation metrics that selected it."
+msgstr "A best checkpoint and the validation metrics that selected it."
 
 #: 565cf3cd583248f980a4754393b733aa of
 #: utils.training.metric_logger.SwanLabMetricLogger:1
@@ -2579,7 +2873,7 @@ msgstr "Log directory (passed through to swanlab)."
 msgid "Experiment group."
 msgstr "Experiment group."
 
-#: 9ad86c198c824819b5ee340e6bc891bc a0a27c91554244a5b1603f92a580ad1a of
+#: 9ad86c198c824819b5ee340e6bc891bc of
 #: utils.training.metric_logger.SwanLabMetricLogger.init_run:6
 #: utils.training.metric_logger.WandbMetricLogger.init_run:10
 msgid "Tags for the run."
@@ -2595,7 +2889,7 @@ msgstr "No-op: SwanLab does not log per-batch metrics to avoid noise."
 msgid "Log early stopping trajectory to SwanLab."
 msgstr "Log early stopping trajectory to SwanLab."
 
-#: 323375b8522840d59af96099c41a6aac 69c1c7e2e59547138205b44fcac8b460 of
+#: 323375b8522840d59af96099c41a6aac of
 #: utils.training.metric_logger.SwanLabMetricLogger.log_early_stopping:8
 #: utils.training.metric_logger.SwanLabMetricLogger.log_metrics:6
 msgid "Current epoch number (unused in SwanLab)."
@@ -2630,28 +2924,14 @@ msgstr ""
 "``wandb`` is lazily imported inside each method to keep it an optional "
 "dependency at import time."
 
-#: ae970d7ca42a4075bdb2a84b4f31aeba of
+#: aa0fa4a4a0da40618294db7c3651a056 of
 #: utils.training.metric_logger.WandbMetricLogger:6
 msgid ""
-"Step handling: W&B rejects non-monotonic ``step`` values (it drops the "
-"offending log call), but our callers pass two incompatible scales — "
-"``log_metrics``/``log_timing``/test use an epoch-based step while "
-"``log_early_stopping`` (callbacks.py) uses the batch-level "
-"``_global_step``. Interleaving them makes the step jump backward every "
-"epoch, so W&B would silently drop almost every record. We therefore "
-"ignore the external ``step`` and advance our own counter on every commit."
-" (SwanLab tolerates non-monotonic steps, so SwanLabMetricLogger forwards "
-"the raw value unchanged.)"
+"Each epoch can emit several payloads. Each W&B commit gets its own "
+"sequential step."
 msgstr ""
-"Step handling: W&B rejects non-monotonic ``step`` values (it drops the "
-"offending log call), but our callers pass two incompatible scales — "
-"``log_metrics``/``log_timing``/test use an epoch-based step while "
-"``log_early_stopping`` (callbacks.py) uses the batch-level "
-"``_global_step``. Interleaving them makes the step jump backward every "
-"epoch, so W&B would silently drop almost every record. We therefore "
-"ignore the external ``step`` and advance our own counter on every commit."
-" (SwanLab tolerates non-monotonic steps, so SwanLabMetricLogger forwards "
-"the raw value unchanged.)"
+"Each epoch can emit several payloads. Each W&B commit gets its own "
+"sequential step."
 
 #: 80f01bad3ead4449a592e22b630c8efa of
 #: utils.training.metric_logger.WandbMetricLogger.finish:1
@@ -2699,15 +2979,16 @@ msgstr "No-op: W&B does not log per-batch metrics to avoid noise."
 msgid "Log early stopping trajectory to W&B."
 msgstr "Log early stopping trajectory to W&B."
 
-#: 58178b8d07ea481d921746fb9eeca356 a2ea9dc692ca4031961f3ada2290a189 of
+#: 58178b8d07ea481d921746fb9eeca356 of
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:7
 #: utils.training.metric_logger.WandbMetricLogger.log_final:5
+#: utils.training.metric_logger.WandbMetricLogger.log_metrics:8
 msgid "Ignored — see class docstring."
 msgstr "Ignored — see class docstring."
 
-#: e4dc09c324f84c3cab986f937f334a16 fbc5c8ed9b7c4aebaa7c6c847a424345 of
+#: e4dc09c324f84c3cab986f937f334a16 of
 #: utils.training.metric_logger.WandbMetricLogger.log_early_stopping:8
-#: utils.training.metric_logger.WandbMetricLogger.log_metrics:10
+#: utils.training.metric_logger.WandbMetricLogger.log_metrics:9
 msgid "Current epoch number (unused in W&B)."
 msgstr "Current epoch number (unused in W&B)."
 
@@ -2740,15 +3021,6 @@ msgstr ""
 "Metric names are grouped as ``{stage/}{phase}/{name}`` (e.g. "
 "``train/acc``, ``km/val/auc``) so wandb auto-groups panels by slash."
 
-#: b00dcc5c359d428eb46844b60b42cf2d of
-#: utils.training.metric_logger.WandbMetricLogger.log_metrics:8
-msgid ""
-"Ignored — see class docstring (callers pass a non-monotonic mix of epoch-"
-" and batch-based steps)."
-msgstr ""
-"Ignored — see class docstring (callers pass a non-monotonic mix of epoch-"
-" and batch-based steps)."
-
 #: 25143515bd5448128b66c40aa23eebfa of
 #: utils.training.metric_logger.WandbMetricLogger.log_timing:1
 msgid "Log per-epoch timing breakdown to W&B for a stage."
@@ -2763,40 +3035,40 @@ msgstr "Build the default metric logger composite."
 #: utils.training.metric_logger.build_default_metric_loggers:3
 msgid ""
 "Local CSV logging is always enabled. When ``cloud_tracking`` is ``True``,"
-" exactly one remote backend is added, selected by ``KT_TRACKING_BACKEND``"
-" (``swanlab`` | ``wandb``, default ``swanlab``) — the two are mutually "
-"exclusive, and an unimportable backend raises ``RuntimeError`` here "
-"rather than degrading to a warning once training has started. Each "
-"backend is wrapped in :class:`AsyncMetricLoggerProxy` when async I/O is "
-"enabled (default), so a slow remote upload cannot serialize the local CSV"
-" write."
+" one remote backend per ``KT_TRACKING_BACKEND`` entry is added "
+"(``swanlab`` | ``wandb`` | ``mlflow``, comma-separated for several at "
+"once; default ``swanlab``) — an unimportable backend raises "
+"``RuntimeError`` here rather than degrading to a warning once training "
+"has started. Each backend is wrapped in :class:`AsyncMetricLoggerProxy` "
+"when async I/O is enabled (default), so a slow remote upload cannot "
+"serialize the local CSV write."
 msgstr ""
 "Local CSV logging is always enabled. When ``cloud_tracking`` is ``True``,"
-" exactly one remote backend is added, selected by ``KT_TRACKING_BACKEND``"
-" (``swanlab`` | ``wandb``, default ``swanlab``) — the two are mutually "
-"exclusive, and an unimportable backend raises ``RuntimeError`` here "
-"rather than degrading to a warning once training has started. Each "
-"backend is wrapped in :class:`AsyncMetricLoggerProxy` when async I/O is "
-"enabled (default), so a slow remote upload cannot serialize the local CSV"
-" write."
+" one remote backend per ``KT_TRACKING_BACKEND`` entry is added "
+"(``swanlab`` | ``wandb`` | ``mlflow``, comma-separated for several at "
+"once; default ``swanlab``) — an unimportable backend raises "
+"``RuntimeError`` here rather than degrading to a warning once training "
+"has started. Each backend is wrapped in :class:`AsyncMetricLoggerProxy` "
+"when async I/O is enabled (default), so a slow remote upload cannot "
+"serialize the local CSV write."
 
 #: 683d0733941e46ad924bfe3a7a2ff2d9 of
-#: utils.training.metric_logger.build_default_metric_loggers:12
+#: utils.training.metric_logger.build_default_metric_loggers:11
 msgid "Directory for local CSV logs."
 msgstr "Directory for local CSV logs."
 
 #: 7e2b591e95bb4112aaf2e3c155d36e8e of
-#: utils.training.metric_logger.build_default_metric_loggers:13
+#: utils.training.metric_logger.build_default_metric_loggers:12
 msgid "Whether to log per-batch loss."
 msgstr "Whether to log per-batch loss."
 
 #: 369af1e8ae6448afae5460e30b6340e6 of
-#: utils.training.metric_logger.build_default_metric_loggers:14
-msgid "If False, skip the remote backend entirely."
-msgstr "If False, skip the remote backend entirely."
+#: utils.training.metric_logger.build_default_metric_loggers:13
+msgid "If False, skip the remote backends entirely."
+msgstr "If False, skip the remote backends entirely."
 
 #: 60cc91c675084b619f07688055583b48 of
-#: utils.training.metric_logger.build_default_metric_loggers:15
+#: utils.training.metric_logger.build_default_metric_loggers:14
 msgid ""
 "Override async I/O. ``None`` reads ``METRIC_LOGGING_ASYNC`` (default "
 "enabled)."
@@ -2805,7 +3077,7 @@ msgstr ""
 "enabled)."
 
 #: 0df9fd4a02e6430c9e17e2cee51a6047 of
-#: utils.training.metric_logger.build_default_metric_loggers:18
+#: utils.training.metric_logger.build_default_metric_loggers:17
 msgid "A MetricLoggerComposite instance."
 msgstr "A MetricLoggerComposite instance."
 
@@ -2851,4 +3123,137 @@ msgstr "An instance of the requested MetricLogger subclass."
 
 #~ msgid "基类：:py:class:`~utils.training.metric_logger.MetricLogger`"
 #~ msgstr "Bases: :py:class:`~utils.training.metric_logger.MetricLogger`"
+
+#~ msgid "hosted MLflow server)."
+#~ msgstr "hosted MLflow server)."
+
+#~ msgid ""
+#~ "``swanlab.init`` is network I/O; a "
+#~ "failure must surface immediately rather "
+#~ "than after a silent run. The "
+#~ "composite's ``_fanout`` turns a non-"
+#~ "import failure here into a warning "
+#~ "while other backends keep working; "
+#~ "``ImportError`` propagates (see ``_fanout``)."
+#~ msgstr ""
+#~ "``swanlab.init`` is network I/O; a "
+#~ "failure must surface immediately rather "
+#~ "than after a silent run. The "
+#~ "composite's ``_fanout`` turns a non-"
+#~ "import failure here into a warning "
+#~ "while other backends keep working; "
+#~ "``ImportError`` propagates (see ``_fanout``)."
+
+#~ msgid ""
+#~ "Each method call is forwarded to "
+#~ "every backend; exceptions from individual "
+#~ "backends are caught and logged."
+#~ msgstr ""
+#~ "Each method call is forwarded to "
+#~ "every backend; exceptions from individual "
+#~ "backends are caught and logged."
+
+#~ msgid ""
+#~ "Writes go through :class:`mlflow.MlflowClient`, "
+#~ "never the fluent API: the fluent "
+#~ "active run lives in a thread-local"
+#~ " stack, and ``log_*`` runs on "
+#~ ":class:`AsyncMetricLoggerProxy`'s worker thread. "
+#~ "``step`` is forwarded unchanged because "
+#~ "MLflow only requires it to be "
+#~ "non-decreasing per metric key, which "
+#~ "the framework's per-key counters already"
+#~ " satisfy."
+#~ msgstr ""
+#~ "Writes go through :class:`mlflow.MlflowClient`, "
+#~ "never the fluent API: the fluent "
+#~ "active run lives in a thread-local"
+#~ " stack, and ``log_*`` runs on "
+#~ ":class:`AsyncMetricLoggerProxy`'s worker thread. "
+#~ "``step`` is forwarded unchanged because "
+#~ "MLflow only requires it to be "
+#~ "non-decreasing per metric key, which "
+#~ "the framework's per-key counters already"
+#~ " satisfy."
+
+#~ msgid ""
+#~ "Run output dir; checked at ``finish``"
+#~ " for the checkpoint that turns the"
+#~ " run into a Logged Model record."
+#~ msgstr ""
+#~ "Run output dir; checked at ``finish``"
+#~ " for the checkpoint that turns the"
+#~ " run into a Logged Model record."
+
+#~ msgid "Batch-level global step."
+#~ msgstr "Batch-level global step."
+
+#~ msgid ""
+#~ "Step handling: W&B rejects non-monotonic"
+#~ " ``step`` values (it drops the "
+#~ "offending log call), but our callers "
+#~ "pass two incompatible scales — "
+#~ "``log_metrics``/``log_timing``/test use an epoch-"
+#~ "based step while ``log_early_stopping`` "
+#~ "(callbacks.py) uses the batch-level "
+#~ "``_global_step``. Interleaving them makes the"
+#~ " step jump backward every epoch, so"
+#~ " W&B would silently drop almost every"
+#~ " record. We therefore ignore the "
+#~ "external ``step`` and advance our own"
+#~ " counter on every commit. (SwanLab "
+#~ "tolerates non-monotonic steps, so "
+#~ "SwanLabMetricLogger forwards the raw value "
+#~ "unchanged.)"
+#~ msgstr ""
+#~ "Step handling: W&B rejects non-monotonic"
+#~ " ``step`` values (it drops the "
+#~ "offending log call), but our callers "
+#~ "pass two incompatible scales — "
+#~ "``log_metrics``/``log_timing``/test use an epoch-"
+#~ "based step while ``log_early_stopping`` "
+#~ "(callbacks.py) uses the batch-level "
+#~ "``_global_step``. Interleaving them makes the"
+#~ " step jump backward every epoch, so"
+#~ " W&B would silently drop almost every"
+#~ " record. We therefore ignore the "
+#~ "external ``step`` and advance our own"
+#~ " counter on every commit. (SwanLab "
+#~ "tolerates non-monotonic steps, so "
+#~ "SwanLabMetricLogger forwards the raw value "
+#~ "unchanged.)"
+
+#~ msgid ""
+#~ "Ignored — see class docstring (callers"
+#~ " pass a non-monotonic mix of "
+#~ "epoch- and batch-based steps)."
+#~ msgstr ""
+#~ "Ignored — see class docstring (callers"
+#~ " pass a non-monotonic mix of "
+#~ "epoch- and batch-based steps)."
+
+#~ msgid ""
+#~ "Only the parquet schema is read: "
+#~ "the training data is already resident,"
+#~ " so loading the table again "
+#~ "duplicates it for a schema string. "
+#~ "The digest is the md5 the ETL "
+#~ "wrote into ``metadata.json``, falling back "
+#~ "to a streaming file hash so MLflow"
+#~ " never fingerprints an empty frame. "
+#~ "Failures are warnings, including a "
+#~ "missing mlflow dependency: lineage must "
+#~ "never break a training run."
+#~ msgstr ""
+#~ "Only the parquet schema is read: "
+#~ "the training data is already resident,"
+#~ " so loading the table again "
+#~ "duplicates it for a schema string. "
+#~ "The digest is the md5 the ETL "
+#~ "wrote into ``metadata.json``, falling back "
+#~ "to a streaming file hash so MLflow"
+#~ " never fingerprints an empty frame. "
+#~ "Failures are warnings, including a "
+#~ "missing mlflow dependency: lineage must "
+#~ "never break a training run."
 

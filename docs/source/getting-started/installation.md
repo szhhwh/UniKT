@@ -155,7 +155,7 @@ cp .env.example .env
 LARK_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx
 LARK_SECRET=
 
-# 实验追踪后端类型: swanlab | wandb (默认: swanlab)
+# 实验追踪后端类型: swanlab | wandb | mlflow，可用逗号并列多个 (默认: swanlab)
 KT_TRACKING_BACKEND=swanlab
 
 # SwanLab 实验追踪配置
@@ -167,6 +167,11 @@ KT_SWANLAB_PROJECT=UniKT-Experiments
 # Weights & Biases (W&B) 配置 (当 KT_TRACKING_BACKEND=wandb 时生效)
 KT_WANDB_PROJECT=UniKT
 KT_WANDB_ENTITY=my-team
+
+# MLflow / DagsHub 配置 (当 KT_TRACKING_BACKEND=mlflow 时生效)
+MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow
+MLFLOW_TRACKING_USERNAME=<dagshub_username>
+MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>
 
 # 全局日志输出级别: DEBUG, INFO, WARNING, ERROR (默认: INFO)
 LOG_LEVEL=INFO

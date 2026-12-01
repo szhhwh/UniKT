@@ -8,24 +8,66 @@ Backends:
 - LocalMetricLogger: Local CSV logging, always enabled.
 - SwanLabMetricLogger: SwanLab remote logging.
 - WandbMetricLogger: Weights & Biases remote logging.
+- MlflowMetricLogger: MLflow tracking server logging, including DagsHub's hosted MLflow server.
 
-Cloud tracking (SwanLab or W&B) is enabled by ``--general.cloud_tracking``
-(default on); the two are mutually exclusive — ``KT_TRACKING_BACKEND``
-selects which (``swanlab`` | ``wandb``, default ``swanlab``).
+Cloud tracking is enabled by ``--general.cloud_tracking`` (default on).
+``KT_TRACKING_BACKEND`` selects which cloud backends to write to — a
+comma-separated list of ``swanlab`` | ``wandb`` | ``mlflow`` (default
+``swanlab``). Multiple backends run side by side through
+:class:`MetricLoggerComposite`.
 """
 
 import atexit
 import csv
+import hashlib
 import importlib
+import json
 import os
+import sys
+import time
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import IO, Any
 
 from ..core import METRIC_LOGGERS, get_logger, register_metric_logger
+from . import provenance
+from .redaction import redact_credentials, redact_uri
 
 logger = get_logger(__name__)
+
+
+@dataclass(frozen=True)
+class DatasetRef:
+    """A dataset a run consumed, for tracking lineage.
+
+    Built by the trainer (which knows the data source); backends with dataset
+    support materialize it against their own API, the others ignore it.
+
+    Attributes:
+        path: Local path of the data file.
+        name: Human-readable dataset name shown in the tracking UI.
+        digest: Pre-computed content fingerprint (e.g. the md5 the ETL wrote
+            into ``metadata.json``). ``None`` lets the backend hash the content.
+    """
+
+    path: str
+    name: str
+    digest: str | None = None
+
+
+@dataclass(frozen=True)
+class ModelCheckpoint:
+    """A best checkpoint and the validation metrics that selected it."""
+
+    path: str
+    stage: str | None
+    step: int
+    metrics: dict[str, float]
 
 
 class MetricLogger(ABC):
@@ -95,7 +137,7 @@ class MetricLogger(ABC):
             best_score: Best monitored score so far.
             num_bad_epochs: Number of epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Global step number.
+            step: Epoch-based step including the stage offset.
             epoch: Current epoch number.
             stage: Stage name (optional).
         """
@@ -141,6 +183,46 @@ class MetricLogger(ABC):
         stage: str | None = None,
     ) -> None:
         """Log per-epoch timing breakdown (train/val/total) for a stage."""
+
+    def log_dataset_inputs(self, *, datasets: Sequence[DatasetRef]) -> None:
+        """Record the datasets this run consumed, for lineage.
+
+        Optional capability, like :meth:`log_artifacts`: backends with a
+        dataset-lineage API override it, the others inherit the no-op.
+
+        Args:
+            datasets: Datasets the run read.
+        """
+
+    def log_artifacts(self, *, paths: list[str]) -> None:
+        """Upload run-directory files to the backend's artifact store.
+
+        Optional capability: backends with an artifact store override it, the
+        others inherit the no-op.
+
+        Args:
+            paths: Absolute paths of the files to upload.
+        """
+
+    def flush(self) -> None:
+        """Drain queued log calls (no-op for synchronous backends).
+
+        Called before artifact collection so files on disk are complete; see
+        :class:`AsyncMetricLoggerProxy`.
+        """
+
+    def log_run_status(self, *, status: str) -> None:
+        """Report the run's terminal status (``FINISHED``/``FAILED``/``KILLED``).
+
+        Optional capability called just before :meth:`finish`: backends that
+        persist a run status override it, the others inherit the no-op.
+
+        Args:
+            status: Terminal status of the run.
+        """
+
+    def log_model_checkpoints(self, *, checkpoints: Sequence[ModelCheckpoint]) -> None:
+        """Record saved best checkpoints from a completed training run."""
 
     @abstractmethod
     def finish(self) -> None:
@@ -278,7 +360,7 @@ class LocalMetricLogger(MetricLogger):
             best_score: Best monitored score.
             num_bad_epochs: Consecutive epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Global step (unused in CSV logging).
+            step: Epoch-based step (unused in CSV logging).
             epoch: Current epoch number.
             stage: Stage name (optional).
         """
@@ -476,7 +558,7 @@ class SwanLabMetricLogger(MetricLogger):
             best_score: Best monitored score.
             num_bad_epochs: Consecutive epochs without improvement.
             best_metrics: Best metric values (optional).
-            step: Global step number.
+            step: Epoch-based step including the stage offset.
             epoch: Current epoch number (unused in SwanLab).
             stage: Stage name (optional).
         """
@@ -550,15 +632,8 @@ class WandbMetricLogger(MetricLogger):
     ``wandb`` is lazily imported inside each method to keep it an
     optional dependency at import time.
 
-    Step handling: W&B rejects non-monotonic ``step`` values (it drops the
-    offending log call), but our callers pass two incompatible scales —
-    ``log_metrics``/``log_timing``/test use an epoch-based step while
-    ``log_early_stopping`` (callbacks.py) uses the batch-level
-    ``_global_step``. Interleaving them makes the step jump backward every
-    epoch, so W&B would silently drop almost every record. We therefore
-    ignore the external ``step`` and advance our own counter on every
-    commit. (SwanLab tolerates non-monotonic steps, so SwanLabMetricLogger
-    forwards the raw value unchanged.)
+    Each epoch can emit several payloads. Each W&B commit gets its own
+    sequential step.
     """
 
     def __init__(self) -> None:
@@ -631,8 +706,7 @@ class WandbMetricLogger(MetricLogger):
         Args:
             phase: Phase name (e.g. ``"train"``, ``"val"``).
             metrics: Metric name to value mapping.
-            step: Ignored — see class docstring (callers pass a non-monotonic
-                mix of epoch- and batch-based steps).
+            step: Ignored — see class docstring.
             epoch: Current epoch number (unused in W&B).
             stage: Stage name (optional).
         """
@@ -723,11 +797,456 @@ class WandbMetricLogger(MetricLogger):
         self._initialized = False
 
 
+def _file_md5(path: str) -> str:
+    """Streaming md5 of a file, for datasets whose ETL recorded no digest."""
+    digest = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _flatten_config(config: dict[str, Any], prefix: str = "") -> dict[str, str]:
+    """Flatten a RunConfig dict into dotted ``key -> str`` MLflow params.
+
+    MLflow params are flat strings, so nested nodes (``data.fold``,
+    ``model.learning_rate``) are joined with dots. ``None`` is skipped: it
+    carries no information and MLflow has no null param.
+
+    Args:
+        config: Nested config dict (from ``config_to_dict``).
+        prefix: Key prefix for the current recursion level.
+
+    Returns:
+        Flat mapping of dotted key to string value.
+    """
+    flat: dict[str, str] = {}
+    for key, value in config.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            flat.update(_flatten_config(value, f"{name}."))
+        elif value is not None:
+            flat[name] = str(value)
+    return flat
+
+
+class _MlflowRunInitError(RuntimeError):
+    """MLflow could not establish a tracking run."""
+
+
+@register_metric_logger("mlflow")
+class MlflowMetricLogger(MetricLogger):
+    """MLflow tracking backend; also serves DagsHub's hosted MLflow server.
+
+    Reads the standard MLflow environment variables, so the same class targets
+    DagsHub and any self-hosted server. The ``dagshub`` SDK is not used because
+    ``dagshub.init()`` also rewrites ``.dvc/config`` and the git remote.
+
+    Tracking calls pass explicit run IDs because ``log_*`` runs on the
+    background worker. External model creation also receives the source run
+    and experiment IDs explicitly.
+    """
+
+    def __init__(self) -> None:
+        """Initialize the MLflow logger with uninitialized state.
+
+        Validate ``MLFLOW_TRACKING_URI`` before setting up the backend.
+        """
+        self._tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
+        if not self._tracking_uri:
+            raise RuntimeError(
+                "MLFLOW_TRACKING_URI is not set. Point it at the MLflow server "
+                "(for DagsHub: https://dagshub.com/<owner>/<repo>.mlflow) and set "
+                "MLFLOW_TRACKING_USERNAME / MLFLOW_TRACKING_PASSWORD."
+            )
+        self._client: Any = None
+        self._run_id: str | None = None
+        self._initialized = False
+        self._run_name: str | None = None
+        self._experiment_id: str | None = None
+        self._provenance: dict[str, str] = {}
+        self._code_hash: str | None = None
+        self._status = "FINISHED"
+
+    def init_run(
+        self,
+        *,
+        log_dir: str,
+        experiment_name: str,
+        group: str,
+        tags: list[str],
+        config: dict[str, Any],
+    ) -> None:
+        """Create the MLflow run and log its hyperparameters.
+
+        Args:
+            log_dir: Run output directory (unused by MLflow).
+            experiment_name: MLflow run name (the run-directory basename).
+            group: Model class name, used when the config carries no model name.
+            tags: Extra run tags (hardware, fold, ...).
+            config: RunConfig dict, flattened into MLflow params.
+        """
+        import mlflow
+        from mlflow.entities import Param
+
+        tracking_uri = self._tracking_uri
+        assert tracking_uri is not None, "validated in __init__"
+        experiment = self._experiment_name(config, group)
+
+        # Code provenance: MLflow only auto-tags git state on the fluent
+        # start_run() path; the client API used here (thread-safe, required by
+        # the async proxy) leaves those system tags empty, so write them here.
+        root = provenance.repo_root()
+        model_name = (config.get("experiment") or {}).get("model_name") or group
+        self._provenance = provenance.git_provenance(root)
+        self._code_hash = provenance.model_code_hash(str(model_name), root)
+
+        run_tags = self._run_tags(config, tags)
+        run_tags.update(self._provenance)
+        run_tags["mlflow.source.type"] = "LOCAL"
+        entrypoint = os.path.basename(sys.argv[0]) if sys.argv else ""
+        if entrypoint.endswith(".py"):
+            run_tags["mlflow.source.name"] = entrypoint
+        if self._code_hash:
+            run_tags["unikt.code_hash"] = self._code_hash
+
+        try:
+            client: Any = mlflow.MlflowClient(tracking_uri=tracking_uri)
+            experiment_id = self._ensure_experiment(client, experiment)
+            run = client.create_run(
+                experiment_id,
+                run_name=experiment_name,
+                tags=run_tags,
+            )
+        except Exception as error:
+            # An SDK traceback can include credentials from the request.
+            raise _MlflowRunInitError(
+                f"Failed to create an MLflow run ({type(error).__name__}). "
+                "Check MLFLOW_TRACKING_URI, credentials and write permissions."
+            ) from None
+
+        # Mark the run as live before writing params: a rejected params request
+        # must not leave a created-but-untracked run stuck in RUNNING while every
+        # later metric, artifact and finish() call is skipped.
+        self._client = client
+        self._run_id = run.info.run_id
+        self._initialized = True
+        self._run_name = experiment_name
+        self._experiment_id = experiment_id
+
+        params = [Param(k, v) for k, v in _flatten_config(config).items()]
+        if params:
+            try:
+                client.log_batch(run_id=self._run_id, params=params, synchronous=True)
+            except Exception as e:
+                logger.warning(
+                    "MLflow param logging failed (run kept): "
+                    f"{redact_credentials(str(e))}"
+                )
+
+        logger.info(
+            f"MLflow tracking run: {redact_uri(tracking_uri)}/#/experiments/"
+            f"{experiment_id}/runs/{self._run_id}"
+        )
+
+    def log_dataset_inputs(self, *, datasets: Sequence[DatasetRef]) -> None:
+        """Record consumed datasets on the run (MLflow dataset lineage).
+
+        The Parquet footer supplies the schema and row count. Reuse the ETL's
+        digest when available, with a streaming file hash as a fallback.
+        """
+        if not datasets or not self._initialized:
+            return
+        import polars as pl
+        from mlflow.data import from_polars, sources  # type: ignore[attr-defined]
+        from mlflow.data.meta_dataset import MetaDataset
+        from mlflow.entities import Dataset, DatasetInput
+        from pyarrow.parquet import read_metadata
+
+        inputs: list[DatasetInput] = []
+        for ref in datasets:
+            try:
+                metadata = read_metadata(ref.path)
+                frame = pl.DataFrame(
+                    schema=pl.Schema(metadata.schema.to_arrow_schema())
+                )
+                source = sources.LocalArtifactDatasetSource(ref.path)  # type: ignore[attr-defined]
+                digest = ref.digest or _file_md5(ref.path)
+                schema = from_polars(frame, source=source, digest=digest).schema
+                # MLflow documents direct MetaDataset construction without a profile.
+                dataset = MetaDataset(  # type: ignore[abstract]
+                    source=source, name=ref.name, digest=digest, schema=schema
+                )
+                num_rows = metadata.num_rows
+                profile = {"num_rows": num_rows, "num_elements": num_rows * frame.width}
+                entity = Dataset(**dataset.to_dict(), profile=json.dumps(profile))
+                inputs.append(DatasetInput(entity))
+            except Exception as e:
+                logger.warning(
+                    f"MLflow dataset lineage skipped for {ref.path}: "
+                    f"{redact_credentials(str(e))}"
+                )
+        if not inputs:
+            return
+        try:
+            self._client.log_inputs(self._run_id, inputs)
+        except Exception as e:
+            logger.warning(f"MLflow log_inputs failed: {redact_credentials(str(e))}")
+
+    def log_model_checkpoints(self, *, checkpoints: Sequence[ModelCheckpoint]) -> None:
+        """Log external models for the run's best checkpoints."""
+        if not self._initialized:
+            return
+        from mlflow.entities import LoggedModelOutput
+        from mlflow.models.model import MLMODEL_FILE_NAME
+        from mlflow.models.utils import get_external_mlflow_model_spec
+        from mlflow.utils.mlflow_tags import MLFLOW_MODEL_IS_EXTERNAL
+
+        outputs = []
+        for checkpoint in checkpoints:
+            name = self._run_name
+            checkpoint_name = os.path.basename(checkpoint.path)
+            tags = {
+                **self._provenance,
+                MLFLOW_MODEL_IS_EXTERNAL: "true",
+                "unikt.checkpoint": checkpoint_name,
+                "unikt.checkpoint_path": checkpoint_name,
+                "unikt.load": "state_dict + run_config.yaml",
+            }
+            if checkpoint.stage:
+                name = f"{name}_{checkpoint.stage}"
+                tags["unikt.stage"] = checkpoint.stage
+            if self._code_hash:
+                tags["unikt.code_hash"] = self._code_hash
+            try:
+                model = self._client.create_logged_model(
+                    experiment_id=self._experiment_id,
+                    name=name,
+                    source_run_id=self._run_id,
+                    model_type="pytorch",
+                    tags=tags,
+                )
+                with TemporaryDirectory() as directory:
+                    spec = get_external_mlflow_model_spec(model)
+                    spec.save(str(Path(directory) / MLMODEL_FILE_NAME))
+                    self._client.log_model_artifacts(model.model_id, directory)
+                self._client.finalize_logged_model(model.model_id, status="READY")
+                outputs.append(LoggedModelOutput(model.model_id, checkpoint.step))
+                prefix = self._prefix("val", checkpoint.stage)
+                self._log_metrics(
+                    {
+                        f"checkpoint/{prefix}{key}": value
+                        for key, value in checkpoint.metrics.items()
+                    },
+                    checkpoint.step,
+                    model_id=model.model_id,
+                )
+            except Exception as e:
+                logger.warning(
+                    f"MLflow model logging failed for {checkpoint.path}: "
+                    f"{redact_credentials(str(e))}"
+                )
+        if outputs:
+            self._client.log_outputs(self._run_id, outputs)
+
+    @staticmethod
+    def _ensure_experiment(client: Any, name: str) -> str:
+        """Return the experiment id, creating the experiment if absent.
+
+        Parallel runs (``run_kfold.sh`` launches every fold at once, Optuna uses
+        threads) all see "absent" and race on ``create_experiment``; the loser
+        gets ``RESOURCE_ALREADY_EXISTS``. Re-query by name so the race resolves
+        to the winner's experiment instead of dropping that run's tracking.
+        """
+        existing = client.get_experiment_by_name(name)
+        if existing is not None:
+            return str(existing.experiment_id)
+        try:
+            return str(client.create_experiment(name))
+        except Exception:
+            existing = client.get_experiment_by_name(name)
+            if existing is None:
+                raise
+            logger.debug(f"Experiment {name!r} created concurrently; reusing it")
+            return str(existing.experiment_id)
+
+    @staticmethod
+    def _experiment_name(config: dict[str, Any], group: str) -> str:
+        """Group runs as ``<dataset>/<model>`` (MLflow UI nests on ``/``)."""
+        data = config.get("data") or {}
+        experiment = config.get("experiment") or {}
+        model = experiment.get("model_name") or group
+        dataset = data.get("dataset")
+        return f"{dataset}/{model}" if dataset else str(model)
+
+    @staticmethod
+    def _run_tags(config: dict[str, Any], tags: list[str]) -> dict[str, str]:
+        """Build run tags: model/dataset/fold plus caller tags."""
+        data = config.get("data") or {}
+        experiment = config.get("experiment") or {}
+        run_tags: dict[str, str] = {"unikt.tags": ",".join(tags)}
+        for key, value in (
+            ("unikt.model", experiment.get("model_name")),
+            ("unikt.dataset", data.get("dataset")),
+            ("unikt.fold", data.get("fold")),
+        ):
+            if value is not None:
+                run_tags[key] = str(value)
+        return run_tags
+
+    @staticmethod
+    def _prefix(phase: str, stage: str | None) -> str:
+        """Build an MLflow metric prefix from phase and optional stage."""
+        return f"{stage}/{phase}/" if stage else f"{phase}/"
+
+    def _log_metrics(
+        self, payload: dict[str, float], step: int, *, model_id: str | None = None
+    ) -> None:
+        """Log a ``{key: value}`` payload at ``step`` in one batched request."""
+        if not self._initialized or not payload:
+            return
+        from mlflow.entities import Metric
+
+        timestamp = int(time.time() * 1000)
+        metrics = [
+            Metric(name, float(value), timestamp, max(int(step), 0), model_id=model_id)
+            for name, value in payload.items()
+            if value is not None
+        ]
+        if metrics:
+            # synchronous: the async proxy already owns the background thread;
+            # letting the SDK queue too would let finish() outrun the last batch.
+            self._client.log_batch(
+                run_id=self._run_id, metrics=metrics, synchronous=True
+            )
+
+    def log_metrics(
+        self,
+        *,
+        phase: str,
+        metrics: dict[str, float],
+        step: int,
+        epoch: int,
+        stage: str | None = None,
+    ) -> None:
+        """Log epoch-level metrics to MLflow.
+
+        Metric names are ``{stage/}{phase}/{name}`` (e.g. ``val/auc``,
+        ``km/val/auc``) so the MLflow UI auto-groups panels by slash.
+
+        Args:
+            phase: Phase name (e.g. ``"train"``, ``"val"``).
+            metrics: Metric name to value mapping.
+            step: Monotonic step for these keys (epoch-based).
+            epoch: Current epoch number (unused by MLflow).
+            stage: Stage name (optional).
+        """
+        prefix = self._prefix(phase, stage)
+        self._log_metrics({f"{prefix}{name}": v for name, v in metrics.items()}, step)
+
+    def log_early_stopping(
+        self,
+        *,
+        phase: str,
+        best_score: float | None,
+        num_bad_epochs: int,
+        best_metrics: dict[str, float] | None,
+        step: int,
+        epoch: int,
+        stage: str | None = None,
+    ) -> None:
+        """Log the early-stopping trajectory to MLflow.
+
+        Args:
+            phase: Phase name.
+            best_score: Best monitored score so far.
+            num_bad_epochs: Consecutive epochs without improvement.
+            best_metrics: Best metric values (optional).
+            step: Epoch-based step including the stage offset.
+            epoch: Current epoch number (unused by MLflow).
+            stage: Stage name (optional).
+        """
+        sp = f"{stage}/" if stage else ""
+        payload: dict[str, float | None] = {
+            f"{sp}early_stopping/best_score": best_score,
+            f"{sp}early_stopping/num_bad_epochs": float(num_bad_epochs),
+        }
+        if best_metrics:
+            payload.update(
+                {f"{sp}early_stopping/best_{k}": v for k, v in best_metrics.items()}
+            )
+        self._log_metrics({k: v for k, v in payload.items() if v is not None}, step)
+
+    def log_batch(self, **kwargs: Any) -> None:
+        """No-op: per-batch logging would mean one HTTP request per batch."""
+
+    def log_final(self, *, metrics: dict[str, float], step: int) -> None:
+        """Log final summary metrics to MLflow (keys carry a ``Final/`` prefix)."""
+        self._log_metrics(dict(metrics), step)
+
+    def log_timing(
+        self,
+        *,
+        step: int,
+        epoch: int,
+        timings: dict[str, float],
+        stage: str | None = None,
+    ) -> None:
+        """Log per-epoch timing breakdown to MLflow for a stage."""
+        sp = f"{stage}/" if stage else ""
+        self._log_metrics(
+            {
+                f"{sp}time/{k.replace('_time', '')}": v
+                for k, v in timings.items()
+                if v is not None
+            },
+            step,
+        )
+
+    def log_artifacts(self, *, paths: list[str]) -> None:
+        """Upload run-directory files to the MLflow artifact store.
+
+        Failures are logged as warnings: a rejected artifact must not fail a
+        finished training run — the local CSVs stay on disk either way.
+        """
+        if not self._initialized:
+            return
+        for path in paths:
+            try:
+                self._client.log_artifact(self._run_id, path)
+            except Exception as e:
+                logger.warning(
+                    f"MLflow artifact upload failed for {path}: "
+                    f"{redact_credentials(str(e))}"
+                )
+
+    def log_run_status(self, *, status: str) -> None:
+        """Record the run's terminal status.
+
+        Args:
+            status: ``FINISHED``, ``FAILED`` or ``KILLED``.
+        """
+        self._status = status
+
+    def finish(self) -> None:
+        """Terminate the MLflow run with the status reported to log_run_status."""
+        if not self._initialized:
+            return
+        try:
+            self._client.set_terminated(self._run_id, status=self._status)
+        except Exception as e:
+            logger.warning(
+                f"MLflow set_terminated failed: {redact_credentials(str(e))}"
+            )
+        self._initialized = False
+        self._client = None
+        self._run_id = None
+
+
 class MetricLoggerComposite(MetricLogger):
     """Composite wrapper that fans out to multiple metric logger backends.
 
-    Each method call is forwarded to every backend; exceptions from
-    individual backends are caught and logged.
+    Backend failures are isolated unless they require aborting the run.
     """
 
     def __init__(self, loggers: list[MetricLogger]):
@@ -739,19 +1258,16 @@ class MetricLoggerComposite(MetricLogger):
         self._loggers = loggers
 
     def _fanout(self, method: str, **kwargs: Any) -> None:
-        """Call a method on all wrapped loggers, isolating exceptions.
-
-        ``ImportError`` propagates instead: a missing dependency fails every
-        call for the rest of the run, so isolating it would silently drop
-        that backend's records behind a single warning.
-        """
+        """Forward calls and propagate missing dependencies or MLflow setup errors."""
         for lg in self._loggers:
             try:
                 getattr(lg, method)(**kwargs)
-            except ImportError:
+            except (ImportError, _MlflowRunInitError):
                 raise
             except Exception as e:
-                logger.warning(f"{type(lg).__name__}.{method} failed: {e}")
+                logger.warning(
+                    f"{type(lg).__name__}.{method} failed: {redact_credentials(str(e))}"
+                )
 
     def init_run(self, **kwargs: Any) -> None:
         """Initialize all backends."""
@@ -776,6 +1292,26 @@ class MetricLoggerComposite(MetricLogger):
     def log_timing(self, **kwargs: Any) -> None:
         """Log per-epoch timing breakdown to all backends."""
         self._fanout("log_timing", **kwargs)
+
+    def log_dataset_inputs(self, **kwargs: Any) -> None:
+        """Record dataset lineage on all backends that support it."""
+        self._fanout("log_dataset_inputs", **kwargs)
+
+    def log_artifacts(self, **kwargs: Any) -> None:
+        """Upload run-directory artifacts to all backends that store them."""
+        self._fanout("log_artifacts", **kwargs)
+
+    def flush(self) -> None:
+        """Drain queued writes on all backends."""
+        self._fanout("flush")
+
+    def log_run_status(self, **kwargs: Any) -> None:
+        """Report the run status to all backends."""
+        self._fanout("log_run_status", **kwargs)
+
+    def log_model_checkpoints(self, **kwargs: Any) -> None:
+        """Record checkpoints on backends with model tracking."""
+        self._fanout("log_model_checkpoints", **kwargs)
 
     def finish(self) -> None:
         """Finish logging on all backends."""
@@ -813,13 +1349,7 @@ class AsyncMetricLoggerProxy(MetricLogger):
         atexit.register(self.close)
 
     def init_run(self, **kwargs: Any) -> None:
-        """Initialize the wrapped backend synchronously.
-
-        ``swanlab.init`` is network I/O; a failure must surface immediately
-        rather than after a silent run. The composite's ``_fanout`` turns a
-        non-import failure here into a warning while other backends keep
-        working; ``ImportError`` propagates (see ``_fanout``).
-        """
+        """Initialize the backend synchronously so the composite handles startup errors."""
         self._inner.init_run(**kwargs)
 
     def _check_completed(self) -> None:
@@ -837,7 +1367,9 @@ class AsyncMetricLoggerProxy(MetricLogger):
                 try:
                     fut.result()
                 except Exception as e:
-                    logger.warning(f"Async metric logging failed: {e}")
+                    logger.warning(
+                        f"Async metric logging failed: {redact_credentials(str(e))}"
+                    )
             else:
                 pending.append(fut)
         self._futures = pending
@@ -872,14 +1404,33 @@ class AsyncMetricLoggerProxy(MetricLogger):
         """Log per-epoch timing asynchronously."""
         self._submit("log_timing", **kwargs)
 
+    def log_dataset_inputs(self, **kwargs: Any) -> None:
+        """Record dataset lineage asynchronously."""
+        self._submit("log_dataset_inputs", **kwargs)
+
+    def log_artifacts(self, **kwargs: Any) -> None:
+        """Upload run-directory artifacts asynchronously."""
+        self._submit("log_artifacts", **kwargs)
+
+    def log_run_status(self, **kwargs: Any) -> None:
+        """Report the run status asynchronously."""
+        self._submit("log_run_status", **kwargs)
+
+    def log_model_checkpoints(self, **kwargs: Any) -> None:
+        """Record saved checkpoints asynchronously."""
+        self._submit("log_model_checkpoints", **kwargs)
+
     def flush(self) -> None:
         """Wait for all pending log calls to finish, logging any exceptions."""
-        futures, self._futures = self._futures, []
-        for fut in futures:
+        # Keep the pending writes available to finish() if this wait is interrupted.
+        for fut in self._futures:
             try:
                 fut.result()
             except Exception as e:
-                logger.warning(f"Async metric logging failed: {e}")
+                logger.warning(
+                    f"Async metric logging failed: {redact_credentials(str(e))}"
+                )
+        self._futures.clear()
 
     def finish(self) -> None:
         """Drain pending logs, then finish the backend on the main thread.
@@ -933,21 +1484,38 @@ def _async_enabled() -> bool:
     return val not in ("0", "false", "no", "")
 
 
-def _select_tracking_backend() -> str:
+def _select_tracking_backends() -> list[str]:
     """Read the ``KT_TRACKING_BACKEND`` env var (default ``swanlab``).
 
-    Returns ``"swanlab"`` or ``"wandb"``. An unrecognized value raises
-    ``ValueError`` rather than silently rerouting to the wrong backend — a
-    typo would otherwise push every run to SwanLab while the user watches
-    the W&B dashboard. Treated as infrastructure (like ``LOG_LEVEL``), not
-    an experiment parameter, so no CLI plumbing.
+    Accepts a comma-separated list of registered cloud backends (e.g.
+    ``swanlab,mlflow``) so runs can be recorded in several places at once.
+    An unrecognized name raises ``ValueError`` instead of rerouting to a
+    different backend. Duplicates are dropped, order is preserved. Treated as
+    infrastructure (like ``LOG_LEVEL``), so no CLI plumbing.
+
+    Returns:
+        Ordered list of backend names to write to.
     """
-    backend = os.getenv("KT_TRACKING_BACKEND", "swanlab").strip().lower() or "swanlab"
-    if backend not in ("swanlab", "wandb"):
+    raw = os.getenv("KT_TRACKING_BACKEND", "swanlab").strip().lower() or "swanlab"
+    # Derived from the registry, so a new backend only needs its decorator.
+    valid = tuple(name for name in METRIC_LOGGERS if name != "local")
+    backends: list[str] = []
+    for name in (part.strip() for part in raw.split(",")):
+        if not name:
+            continue
+        if name not in valid:
+            raise ValueError(
+                f"Unknown backend {name!r} in KT_TRACKING_BACKEND={raw!r}. "
+                f"Valid: {', '.join(valid)} (comma-separated for multiple)."
+            )
+        if name not in backends:
+            backends.append(name)
+    if not backends:
         raise ValueError(
-            f"Unknown KT_TRACKING_BACKEND={backend!r}. Valid: swanlab | wandb."
+            f"KT_TRACKING_BACKEND={raw!r} selects no backend. "
+            f"Valid: {', '.join(valid)} (comma-separated for multiple)."
         )
-    return backend
+    return backends
 
 
 def build_default_metric_loggers(
@@ -960,18 +1528,17 @@ def build_default_metric_loggers(
     """Build the default metric logger composite.
 
     Local CSV logging is always enabled. When ``cloud_tracking`` is ``True``,
-    exactly one remote backend is added, selected by ``KT_TRACKING_BACKEND``
-    (``swanlab`` | ``wandb``, default ``swanlab``) — the two are mutually
-    exclusive, and an unimportable backend raises ``RuntimeError`` here
-    rather than degrading to a warning once training has started. Each
-    backend is wrapped in :class:`AsyncMetricLoggerProxy`
-    when async I/O is enabled (default), so a slow remote upload cannot
-    serialize the local CSV write.
+    one remote backend per ``KT_TRACKING_BACKEND`` entry is added (``swanlab``
+    | ``wandb`` | ``mlflow``, comma-separated for several at once; default
+    ``swanlab``) — an unimportable backend raises ``RuntimeError`` here rather
+    than degrading to a warning once training has started. Each backend is
+    wrapped in :class:`AsyncMetricLoggerProxy` when async I/O is enabled
+    (default), so a slow remote upload cannot serialize the local CSV write.
 
     Args:
         log_dir: Directory for local CSV logs.
         log_batch_metrics: Whether to log per-batch loss.
-        cloud_tracking: If False, skip the remote backend entirely.
+        cloud_tracking: If False, skip the remote backends entirely.
         async_io: Override async I/O. ``None`` reads ``METRIC_LOGGING_ASYNC``
             (default enabled).
 
@@ -985,16 +1552,18 @@ def build_default_metric_loggers(
         get_metric_logger("local", log_dir=log_dir, log_batch_metrics=log_batch_metrics)
     ]
     if cloud_tracking:
-        backend = _select_tracking_backend()
-        try:
-            importlib.import_module(backend)
-        except ImportError as e:
-            raise RuntimeError(
-                f"Cloud tracking backend '{backend}' is not importable: {e}. "
-                f"Install it in this environment, or disable cloud tracking "
-                f"with --general.cloud_tracking false."
-            ) from e
-        loggers.append(get_metric_logger(backend))
+        backends = _select_tracking_backends()
+        for backend in backends:
+            try:
+                importlib.import_module(backend)
+            except ImportError as e:
+                raise RuntimeError(
+                    f"Cloud tracking backend '{backend}' is not importable: {e}. "
+                    f"Install it in this environment, or disable cloud tracking "
+                    f"with --general.cloud_tracking false."
+                ) from e
+        for backend in backends:
+            loggers.append(get_metric_logger(backend))
 
     if async_io:
         logger.debug(
@@ -1006,9 +1575,12 @@ def build_default_metric_loggers(
 
 __all__ = [
     "AsyncMetricLoggerProxy",
+    "DatasetRef",
     "LocalMetricLogger",
     "MetricLogger",
     "MetricLoggerComposite",
+    "MlflowMetricLogger",
+    "ModelCheckpoint",
     "SwanLabMetricLogger",
     "WandbMetricLogger",
     "build_default_metric_loggers",

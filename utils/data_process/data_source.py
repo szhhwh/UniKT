@@ -96,6 +96,9 @@ class DataSource(ABC):
         self.data_url = data_url
         self.metadata: dict[str, Any] = {}
         self.seed = seed
+        # Split table loaded by this process ("split_question_sequence" /
+        # "split_skill_sequence"), recorded on first load.
+        self._split_sequence_kind: str | None = None
 
         # ID mapping storage
         self._id_mappings: dict = {}
@@ -761,6 +764,8 @@ class DataSource(ABC):
         if cache_key in self._data_cache:
             return self._data_cache[cache_key]
 
+        if data_type in _SPLIT_STRUCTURAL_COLUMNS:
+            self._split_sequence_kind = data_type
         config = self._data_config[data_type]
         data_path = self._validate_saved_data(data_type)
 
@@ -778,6 +783,33 @@ class DataSource(ABC):
         self._data_cache[cache_key] = data
 
         return data
+
+    @property
+    def split_sequence_kind(self) -> str | None:
+        """Split table this process loaded, or ``None`` if none was read."""
+        return self._split_sequence_kind
+
+    def get_consumed_split_dataset(self) -> dict[str, str] | None:
+        """Describe the split table this process read, for experiment tracking.
+
+        Returns ``None`` until a split table has been loaded, and also when the
+        file is missing from disk. The digest is the md5 recorded in
+        ``metadata.json`` during preprocessing, so nothing is hashed here.
+
+        Returns:
+            Mapping with ``path``, ``name`` and, when known, ``digest``.
+        """
+        kind = self._split_sequence_kind
+        if kind is None:
+            return None
+        path = os.path.join(self.data_folder, f"{self.dataset}_{kind}.parquet")
+        if not os.path.isfile(path):
+            return None
+        described = {"path": path, "name": f"{self.dataset}/{kind}"}
+        digest = self.metadata.get(f"{kind}_data_md5")
+        if digest:
+            described["digest"] = str(digest)
+        return described
 
     def get_sequence_data(self) -> pl.DataFrame:
         """Get user sequence data."""

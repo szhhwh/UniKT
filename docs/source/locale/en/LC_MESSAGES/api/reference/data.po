@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UniKT \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 17:09+0800\n"
+"POT-Creation-Date: 2026-11-29 21:25+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -67,18 +67,15 @@ msgid "Abstract base class for model data preparation."
 msgstr "Abstract base class for model data preparation."
 
 #: ../../source/api/reference/data.md 16de9fca994a472392989efdf66a5c4e
-#: 2fceeb9e31d542b38436eea613d7a3d3 4648eb87355f4981aa4b5718a7f38cf2
-#: 4b7f05719a9c477381e7789debbff71c 4cf26bee71814106a2e04fec4c648ae8
-#: 4e27d14db17b4376adbda1807ecd9f17 51d9eaa732fc462a9aa7cecd0f08cddf
+#: 2fceeb9e31d542b38436eea613d7a3d3 4e27d14db17b4376adbda1807ecd9f17
 #: 5d2fbb8603194cb3abbdaa015a7d47b4 5f428ea9fd30400e835e69198f45945d
 #: 6f07c888d3ac410ba2eb4e9d89c3ee24 721baac6587c4f8690397800ace5a4be
 #: 741c8616daa04deaa07a9eefeeae4f12 758ad9359fad4e1a997f3ea8976490b7
 #: 77790b1991b3478d98b6f4159e9a149b 7ecd6bd7e8d94dd896f2e1a144eca7b5
 #: 866c0b8185da496787007dc014688ce3 9aa536a295f04c9cac3bd2c5117f9226
 #: 9d37d26ec3f346219058efee976a5961 a0b8b45ea65449f38723af6e1a5f5f52
-#: a2a3984d865d4d12acf3c8f0d4694007 a9f8ad93cb5b4a39981ad2ca13aaf32f
-#: b43847da8de8447282c636a789ef02ff b6e248e3a6f841c2a8e073218c2af0d5
-#: ce09329cd7b8484c988c567943f92242 e97f9af522a4435589d9aebc8cdf0cf6
+#: a2a3984d865d4d12acf3c8f0d4694007 b43847da8de8447282c636a789ef02ff
+#: b6e248e3a6f841c2a8e073218c2af0d5 ce09329cd7b8484c988c567943f92242
 #: faaf9ad04ff245568d7fdcc0c4783cbb fc6413e98b8944888bf189f3af605e61 of
 #: utils.data_process.data_source.DataSource.compute_md5
 #: utils.data_process.data_source.DataSource.get_metadata
@@ -137,9 +134,8 @@ msgstr ""
 "'count' indicates relationship frequency."
 
 #: ../../source/api/reference/data.md 000a205c520746108c247c18757a8e9d
-#: 2ebb01a34c124fce87970c322c9b45ab 334f5b36a73848a389c9b65af8f538c9
-#: 3b2f3beb659f42e0ab7126f978aaddd9 3d8af6d35e71478d827a82706d894194
-#: 794679fd4a9c47d5b466fbf8bb92e956 c4e2886780334d71856ff976fd9a3715
+#: 2ebb01a34c124fce87970c322c9b45ab 3b2f3beb659f42e0ab7126f978aaddd9
+#: 3d8af6d35e71478d827a82706d894194 794679fd4a9c47d5b466fbf8bb92e956
 #: d7e11eed6e6945a0b21d29d93deacc4d d9849576d96c4983a46d4f4fa6eccdc4 of
 #: utils.model_data.base_model_data.BaseModelData.build_relationship_matrix
 #: utils.model_data.loading.create_optimized_dataloader
@@ -153,25 +149,18 @@ msgid "numpy array of shape (num_src_nodes, num_dst_nodes)."
 msgstr "numpy array of shape (num_src_nodes, num_dst_nodes)."
 
 #: ../../source/api/reference/data.md 013ce8568eca42fd94218a63c7583351
-#: 116cd7f3032b42c382134ed832302e28 167266e7ba664701b1e6286c5e151ebd
-#: 19d9c81e0bde4a6ca585042610c060a1 1ae9e57a92cf4a158461354e28859e3e
-#: 1eaed727e1254db4812979de13ce5e80 20d3e3b9c42d49f6bbbd083dffd2565b
+#: 167266e7ba664701b1e6286c5e151ebd 19d9c81e0bde4a6ca585042610c060a1
+#: 1ae9e57a92cf4a158461354e28859e3e 20d3e3b9c42d49f6bbbd083dffd2565b
 #: 23a0d9d4fa7244619478cabddccd958d 2881aca103224ed0a2cbd86fd1603a21
-#: 327b76349ac743f0867d9d11f0ad2fc6 34949e9112be45c9a59aee0226137062
-#: 3831699fa809444bbb48435468b16bf0 409f4996bc3b44edb03f646677b323b3
-#: 44c307d6d9ba476eaeb20d18eee1f9a9 63842ab45a7e49e2abb73de120830e76
-#: 654cbf38f8d24bd1b0201acb81c6f83e 675565c585dc47c28558c409d92a746f
-#: 6ca9d2a9ed744f7d96968c9b142c4dae 6fe8628f359e41ca80c9b8f5026b15bb
-#: 75213287c7654de28635794f536aaa55 7938935ad576462d9cd1a965ef8d98ff
-#: 7999cfc6872c41bc931dfd1d1af53a1a 805fff0b89fa48acb84d1661fc2ded7b
-#: 8143bb53d4a34e06ba0a079ef8c0b4df 8b27b193a5d9454a988d7d4aacb8b8db
-#: 9115860ba8234948a594cf7a4c04a3d4 99975c5f7d87402db7431ccd5b023420
-#: a4b2fa81d643418592e0cf178e138e5a a8e0414bf4a049e289ef3889c8571f82
-#: aefe6e09e1b04bf09502b1b8f0beeb42 b44ee1f385f3426798aa13cda0ca76c6
-#: b586caf105094869a71d176c5ef5d2aa cb9a67df0743408db4474e417fadbd79
-#: d60f06d1f6ea404c8baf736b1e735bba dac0a2d1c39842d1a391be46f5605301
-#: db9087f253e54e73bc98ad756df6e293 ebeb57b984714961bef087e0cb3dbdc8
-#: f95a43c5ee4a4bcb8dd473993150ca0b of
+#: 34949e9112be45c9a59aee0226137062 409f4996bc3b44edb03f646677b323b3
+#: 44c307d6d9ba476eaeb20d18eee1f9a9 654cbf38f8d24bd1b0201acb81c6f83e
+#: 6ca9d2a9ed744f7d96968c9b142c4dae 75213287c7654de28635794f536aaa55
+#: 7938935ad576462d9cd1a965ef8d98ff 805fff0b89fa48acb84d1661fc2ded7b
+#: 8143bb53d4a34e06ba0a079ef8c0b4df 9115860ba8234948a594cf7a4c04a3d4
+#: a8e0414bf4a049e289ef3889c8571f82 aefe6e09e1b04bf09502b1b8f0beeb42
+#: b44ee1f385f3426798aa13cda0ca76c6 b586caf105094869a71d176c5ef5d2aa
+#: cb9a67df0743408db4474e417fadbd79 d60f06d1f6ea404c8baf736b1e735bba
+#: db9087f253e54e73bc98ad756df6e293 ebeb57b984714961bef087e0cb3dbdc8 of
 #: utils.data_process.data_source.DataSource.build_split_question_sequence_data
 #: utils.data_process.data_source.DataSource.build_split_skill_sequence_data
 #: utils.data_process.data_source.DataSource.build_windowlate_data
@@ -621,7 +610,7 @@ msgid "-1 for test set, 0 to n_splits-1 for train/val)."
 msgstr "-1 for test set, 0 to n_splits-1 for train/val)."
 
 #: ../../source/api/reference/data.md 29d3b38c769741e4926c472d1f05f2de
-#: 3c0785016f24417aade4a17c31bd0a4c 88bc00dfbdd64da2973f34a88505be92
+#: 3c0785016f24417aade4a17c31bd0a4c
 msgid "抛出"
 msgstr "Raises"
 
@@ -715,6 +704,27 @@ msgstr "Number of threads for multi-threaded download."
 msgid "Return names of available relation tables."
 msgstr "Return names of available relation tables."
 
+#: 9e8bd3dcf6114facaed6d0a19a612d54 of
+#: utils.data_process.data_source.DataSource.get_consumed_split_dataset:1
+msgid "Describe the split table this process read, for experiment tracking."
+msgstr "Describe the split table this process read, for experiment tracking."
+
+#: 4255d300e70f4f1bb2b2de8582c93829 of
+#: utils.data_process.data_source.DataSource.get_consumed_split_dataset:3
+msgid ""
+"Returns ``None`` until a split table has been loaded, and also when the "
+"file is missing from disk. The digest is the md5 recorded in "
+"``metadata.json`` during preprocessing, so nothing is hashed here."
+msgstr ""
+"Returns ``None`` until a split table has been loaded, and also when the "
+"file is missing from disk. The digest is the md5 recorded in "
+"``metadata.json`` during preprocessing, so nothing is hashed here."
+
+#: f3c6ff27312e407583e08b6e6874b592 of
+#: utils.data_process.data_source.DataSource.get_consumed_split_dataset:7
+msgid "Mapping with ``path``, ``name`` and, when known, ``digest``."
+msgstr "Mapping with ``path``, ``name`` and, when known, ``digest``."
+
 #: 7ae875d55d2a48dbafe00371f5a7bbf1 of
 #: utils.data_process.data_source.DataSource.get_metadata:1
 msgid "Get metadata entry or entire metadata dict."
@@ -740,7 +750,7 @@ msgstr "Get user sequence data."
 msgid "Get split user sequence data, projected to the requested columns."
 msgstr "Get split user sequence data, projected to the requested columns."
 
-#: a97ce8d0b22a40649d26e1dbe50914db f672ef9df2ae480296da2dc98879daef of
+#: f672ef9df2ae480296da2dc98879daef of
 #: utils.data_process.data_source.DataSource.get_split_question_sequence_data:3
 #: utils.data_process.data_source.DataSource.get_split_skill_sequence_data:3
 msgid ""
@@ -879,6 +889,11 @@ msgstr "Save metadata to JSON file."
 #: utils.data_process.data_source.DataSource.set_sequence_data:1
 msgid "Finalize canonical events and derive their structural skill relation."
 msgstr "Finalize canonical events and derive their structural skill relation."
+
+#: 16df21f3072a46e1861594a587544a00 of
+#: utils.data_process.data_source.DataSource.split_sequence_kind:1
+msgid "Split table this process loaded, or ``None`` if none was read."
+msgstr "Split table this process loaded, or ``None`` if none was read."
 
 #: 06e07a158c3e44898a48643a11a0d26a of
 #: utils.data_process.data_source.DataSource.transform_data:1
