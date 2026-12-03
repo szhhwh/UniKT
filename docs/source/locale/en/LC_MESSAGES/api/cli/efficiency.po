@@ -162,10 +162,10 @@ msgid "`\"\"`"
 msgstr "`\"\"`"
 
 #: ../../source/api/cli/efficiency.md c05bf3ec884b489892bc62b2f9744d80
-msgid "指定运行的评测阶段（逗号分隔）。留空表示运行所有已注册阶段：`inference,training,profile,trace,windowlate`"
+msgid "指定运行的评测阶段（逗号分隔）。留空表示运行所有已注册阶段：`inference,train,profile,trace,windowlate`"
 msgstr ""
 "Specify benchmark stages to run (comma-separated). Leave empty to run all"
-" registered stages: `inference,training,profile,trace,windowlate`"
+" registered stages: `inference,train,profile,trace,windowlate`"
 
 #: ../../source/api/cli/efficiency.md d31a85265df44cbd942d962bb68fdfd2
 msgid "`--efficiency.general.batch_sizes`"

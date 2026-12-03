@@ -16,7 +16,7 @@
 python train.py -m GIKT -d assistments09 --data.fold 0
 ```
 
-上述命令将以 `assistments09` 数据集的第 0 折作为测试集、第 4 折作为验证集启动 GIKT 模型的训练。UniKT 采用分层反射式 CLI 体系，所有参数结构与代码中的配置类树严格对齐。
+上述命令将以 `assistments09` 数据集的第 0 折作验证集、其余 4 折作训练集，并以 `fold = -1` 作固定测试集启动 GIKT 模型的训练。UniKT 采用分层反射式 CLI 体系，所有参数结构与代码中的配置类树严格对齐。
 
 ### 核心参数配置
 
