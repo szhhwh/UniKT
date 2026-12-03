@@ -33,7 +33,7 @@
 
 | 参数 | 类型 | 默认值 | 描述与取值 |
 | :--- | :--- | :--- | :--- |
-| `--efficiency.general.modes` | `str` | `""` | 指定运行的评测阶段（逗号分隔）。留空表示运行所有已注册阶段：`inference,training,profile,trace,windowlate` |
+| `--efficiency.general.modes` | `str` | `""` | 指定运行的评测阶段（逗号分隔）。留空表示运行所有已注册阶段：`inference,train,profile,trace,windowlate` |
 | `--efficiency.general.batch_sizes` | `str` | `""` | 批量扫描的 Batch Size 列表（如 `32,64,128`）。每个批大小将重置 CUDA 分配器独立评测 |
 | `--efficiency.general.compile_modes`| `str` | `""` | 批量扫描的 PyTorch 编译模式列表（如 `off,default,reduce-overhead`）。可与 `batch_sizes` 形成笛卡尔积扫描 |
 | `--efficiency.general.warmup_iters` | `int` | `50` | 预热迭代轮数（用于消除 cuDNN autotune 与 GPU 升频延迟波动） |

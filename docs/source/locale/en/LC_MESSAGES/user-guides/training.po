@@ -59,12 +59,13 @@ msgstr "python train.py -m GIKT -d assistments09 --data.fold 0\n"
 
 #: ../../source/user-guides/training.md:19 6fa64a8836df41bea773ab47b6ccaec6
 msgid ""
-"上述命令将以 `assistments09` 数据集的第 0 折作为测试集、第 4 折作为验证集启动 GIKT 模型的训练。UniKT "
+"上述命令将以 `assistments09` 数据集的第 0 折作验证集、其余 4 折作训练集，并以 `fold = -1` 作固定测试集启动 GIKT 模型的训练。UniKT "
 "采用分层反射式 CLI 体系，所有参数结构与代码中的配置类树严格对齐。"
 msgstr ""
 "The command above starts GIKT model training using fold 0 of "
-"`assistments09` as test set and fold 4 as validation set. UniKT employs a"
-" hierarchical reflective CLI system strictly aligned with configuration "
+"`assistments09` as the validation set, the remaining 4 folds as the "
+"training set, and `fold = -1` as the fixed test set. UniKT employs a "
+"hierarchical reflective CLI system strictly aligned with configuration "
 "dataclass trees in code."
 
 #: ../../source/user-guides/training.md:21 dce8b5ab7ff14c209d9a70bef20051ac
