@@ -48,6 +48,7 @@ torch = "==2.10.0+cu128"
 pyg_lib = "==0.6.0"
 torch-scatter = "==2.1.2"
 torch-geometric = "==2.7.0"
+aiohttp = ">=3.14.5,<4"
 polars = { version = ">=1.39.3,<2", extras = ["rt64"] }
 [feature.gpu.pypi-options]
 extra-index-urls = ["https://download.pytorch.org/whl/cu128"]
@@ -79,6 +80,7 @@ torch = "==2.10.0+cpu"
 pyg_lib = "==0.6.0"
 torch-scatter = "==2.1.2"
 torch-geometric = "==2.7.0"
+aiohttp = ">=3.14.5,<4"
 polars = { version = ">=1.39.3,<2", extras = ["rt64"] }
 [feature.cpu.pypi-options]
 extra-index-urls = ["https://download.pytorch.org/whl/cpu"]
