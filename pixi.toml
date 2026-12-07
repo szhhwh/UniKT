@@ -43,6 +43,7 @@ platforms = ["gpu"]
 cuda-version = "==12.8"
 [feature.gpu.pypi-dependencies]
 torch = "==2.10.0+cu128"
+setuptools = { version = "==78.1.1", index = "https://pypi.org/simple" }
 pyg_lib = "==0.6.0"
 torch-scatter = "==2.1.2"
 torch-geometric = "==2.7.0"
@@ -74,6 +75,7 @@ scripts = ["scripts/activation_xlstm.sh"]
 platforms = ["linux-64"]
 [feature.cpu.pypi-dependencies]
 torch = "==2.10.0+cpu"
+setuptools = { version = "==78.1.1", index = "https://pypi.org/simple" }
 pyg_lib = "==0.6.0"
 torch-scatter = "==2.1.2"
 torch-geometric = "==2.7.0"
