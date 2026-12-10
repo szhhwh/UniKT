@@ -108,19 +108,19 @@ MLflow tracking run: https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/r
 | :--- | :--- |
 | Experiment | `<dataset>/<model>`，例如 `assistments09/GIKT` |
 | Run 名称 | run 目录名，例如 `GIKT_assistments09_20261109-120000_fold0_bs128` |
-| Params | `run_config.yaml` 打平成点路径，例如 `data.fold`、`model.learning_rate` |
+| Params | 当前解析后的运行配置（内存 `RunConfig` 字典）打平成点路径并忽略 `None` 值，例如 `data.fold`、`model.learning_rate` |
 | Tags | `unikt.model` / `unikt.dataset` / `unikt.fold` / `unikt.tags`；代码版本 `mlflow.source.git.commit` / `.branch` / `.repoURL` / `.dirty`、`mlflow.source.name`、`unikt.code_hash` |
 | 代码指纹 | `unikt.code_hash` 取 `model/<模型目录>/**/*.py` 与 `model/layers/**/*.py` 的 sha256 前 12 位 |
 | Artifacts | `run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log` |
 | Datasets | 本次 run 实际读取的 split 表（`split_question_sequence` 或 `split_skill_sequence`），含 digest 与 schema |
-| Logged Models | 训练成功后，每个已写入的最佳 checkpoint 对应一条 `READY` 的外部模型记录，关联来源 run 和该 checkpoint 的验证指标 |
+| Logged Models | 训练成功后，对每个已写入磁盘的最佳 checkpoint 尝试登记一条 `READY` 状态的外部模型记录并关联来源 run 与该 checkpoint 的验证指标；若远端登记或指标写入失败，仅记录 warning，可能缺失 `READY` 记录或完整指标 |
 
-数据集血缘的 digest 取自预处理阶段写入 `data/<dataset>/metadata.json` 的 md5。
+数据集血缘的 digest 优先复用预处理阶段写入 `data/<dataset>/metadata.json` 的 md5（`<kind>_data_md5`）；若该字段缺失，则回退为对实际读取的 `.parquet` 文件流式计算 MD5。
 
 外部模型记录对应的最佳 checkpoint 文件名：单阶段训练为 `best_model.pth`，ABKT 分别为 `best_km_model.pth` 与 `best_am_model.pth`。
 
 ```{note}
-模型权重（`best_model.pth` / `last_checkpoint.pth`）及超过 20 MB 的 CSV 文件不会上传到 MLflow artifact 库。
+模型权重（`*.pth`，如 `best_model.pth`、`best_<stage>_model.pth`、`last_checkpoint.pth`）不会被匹配上传；所有待上传的归档文件（包括 YAML、CSV 与 `run.log`）中，单个大小超过 20 MiB（`20 * 1024 * 1024` 字节）的文件也会被跳过，不上传到 MLflow artifact 库。
 ```
 
 ```{note}
@@ -140,7 +140,7 @@ UniKT 默认只依赖 `mlflow-skinny`（tracking client）；如需在本机运�
 KT_TRACKING_BACKEND=swanlab,mlflow
 ```
 
-单个后端上报失败只输出 warning，不影响其他后端与训练主流程；缺少对应依赖时会在启动阶段抛 `RuntimeError`。
+运行中的常规指标与产物上报失败时，单个后端只输出 warning，不影响其他后端与训练主流程；但在启动阶段，缺少对应依赖、未设置 `MLFLOW_TRACKING_URI`，或 MLflow 创建 experiment / run 失败都会抛出 `RuntimeError`（MLflow 建 run 失败时内部为 `_MlflowRunInitError`，在同步 `init_run` 期间穿透多后端与异步包装）并直接中止训练启动。
 
 ## 追踪指标命名规范
 
@@ -148,14 +148,15 @@ UniKT 自动记录各阶段指标，并在看板中采用层级分明的前缀�
 
 | 命名空间 | 指标名称示例 | 说明 |
 | :--- | :--- | :--- |
-| **训练阶段** | `Train/loss`<br/>`Train/lr` | 每个 Epoch 结束时的平均训练损失与当前优化器学习率 |
-| **验证阶段** | `Val/auc`<br/>`Val/acc`<br/>`Val/rmse`<br/>`Val/loss` | 用于早停决策与超参数评估的验证集指标 |
-| **多阶段提升模型** | `STAGE1/Val/auc`<br/>`STAGE2/Val/auc` | 针对 ABKT 等多阶段训练模型的专属分阶段指标 |
-| **测试阶段** | `Test/auc`<br/>`Test/acc`<br/>`Test/rmse` | 最终使用最佳模型权重在独立测试集上评测的指标 |
-| **早停决策轨迹** | `EarlyStopping/best_score`<br/>`EarlyStopping/wait_epochs` | 当前累计的最优指标值与已连续未提升的 Epoch 计数器 |
+| **训练阶段** | `Train/LOSS-epoch`<br/>`Train/AUC-epoch`<br/>`Train/ACC-epoch` | 每个 Epoch 结束时的样本加权平均训练损失与训练集评估指标（当前不记录动态学习率，仅在静态配置参数中保存初始学习率） |
+| **验证阶段** | `Val/AUC-epoch`<br/>`Val/ACC-epoch`<br/>`Val/RMSE-epoch`<br/>`Val/LOSS-epoch` | 用于早停决策与超参数评估的验证集指标 |
+| **多阶段提升模型** | `KM/Val/AUC-epoch`<br/>`AM/Val/AUC-epoch`<br/>`Final/km_best`<br/>`Final/am_best` | 针对 ABKT 等多阶段训练模型的分阶段指标（阶段前缀取自各阶段名称大写，如 `km` / `am`）及各阶段最终最佳指标 |
+| **测试阶段** | `Test/AUC-epoch`<br/>`Test/ACC-epoch`<br/>`Test/RMSE-epoch` | 最终使用最佳模型权重在独立测试集上评测的指标 |
+| **早停决策轨迹** | `ES/Best`<br/>`ES/Num_Bad_Epochs`<br/>`ES/Best_AUC` | 当前累计的最优监控指标值、连续未提升的 Epoch 计数，以及最优轮次对应的各验证指标（多阶段训练带 `{STAGE}/` 前缀，如 `KM/ES/Best`） |
+| **耗时统计** | `Time/Train`<br/>`Time/Val`<br/>`Time/Epoch` | 每个 Epoch 的训练、验证与总耗时（秒；多阶段训练带 `{STAGE}/` 前缀，如 `KM/Time/Epoch`） |
 
 ```{note}
-上表为 SwanLab 看板的命名规范；W&B 与 MLflow 后端使用小写加斜杠的层级命名，例如 `train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`time/epoch`。
+上表为 SwanLab 看板的命名规范（格式为 `{STAGE/}{Phase}/{METRIC}-epoch`、`{STAGE/}ES/...` 与 `{STAGE/}Time/...`）；W&B 与 MLflow 后端对训练/验证/测试指标、早停轨迹与耗时使用小写加斜杠的层级命名，例如 `train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`early_stopping/num_bad_epochs`、`time/epoch`；多阶段最终汇总键 `Final/<stage>_best` 在各后端保持原样。
 ```
 
 ```{note}

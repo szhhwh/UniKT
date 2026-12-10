@@ -164,11 +164,11 @@ SWANLAB_MODE=cloud
 KT_SWANLAB_WORKSPACE=my-workspace
 KT_SWANLAB_PROJECT=UniKT-Experiments
 
-# Weights & Biases (W&B) 配置 (当 KT_TRACKING_BACKEND=wandb 时生效)
+# Weights & Biases (W&B) 配置 (开启云端追踪且 KT_TRACKING_BACKEND 包含 wandb 时生效)
 KT_WANDB_PROJECT=UniKT
 KT_WANDB_ENTITY=my-team
 
-# MLflow / DagsHub 配置 (当 KT_TRACKING_BACKEND=mlflow 时生效)
+# MLflow / DagsHub 配置 (开启云端追踪且 KT_TRACKING_BACKEND 包含 mlflow 时生效)
 MLFLOW_TRACKING_URI=https://dagshub.com/<owner>/<repo>.mlflow
 MLFLOW_TRACKING_USERNAME=<dagshub_username>
 MLFLOW_TRACKING_PASSWORD=<dagshub_access_token>

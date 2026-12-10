@@ -342,9 +342,12 @@ msgstr "Params"
 
 #: ../../source/user-guides/experiment-tracking.md
 #: 1d9f86e280e04810a73363a98a7df019
-msgid "`run_config.yaml` 打平成点路径，例如 `data.fold`、`model.learning_rate`"
+msgid ""
+"当前解析后的运行配置（内存 `RunConfig` 字典）打平成点路径并忽略 `None` 值，例如 "
+"`data.fold`、`model.learning_rate`"
 msgstr ""
-"`run_config.yaml` flattened to dotted paths, for example `data.fold` or "
+"Current resolved run config (in-memory `RunConfig` dict) flattened to "
+"dotted paths with `None` values omitted, for example `data.fold` or "
 "`model.learning_rate`"
 
 #: ../../source/user-guides/experiment-tracking.md
@@ -409,18 +412,25 @@ msgstr "Logged Models"
 #: ../../source/user-guides/experiment-tracking.md
 #: 6f61ffc7ec8b4515b4054fec20ff5e29
 msgid ""
-"训练成功后，每个已写入的最佳 checkpoint 对应一条 `READY` 的外部模型记录，关联来源 run 和该 checkpoint "
-"的验证指标"
+"训练成功后，对每个已写入磁盘的最佳 checkpoint 尝试登记一条 `READY` 状态的外部模型记录并关联来源 run 与该 "
+"checkpoint 的验证指标；若远端登记或指标写入失败，仅记录 warning，可能缺失 `READY` 记录或完整指标"
 msgstr ""
-"After successful training, each saved best checkpoint has a `READY` "
-"external model record linked to its source run and validation metrics."
+"After successful training, attempts to register a `READY` external model "
+"record for each saved best checkpoint, linking the source run and that "
+"checkpoint's validation metrics; remote registration or metric logging "
+"failures only log a warning and may leave the `READY` record or full "
+"metrics missing."
 
 #: ../../source/user-guides/experiment-tracking.md:118
 #: cda9ece1bc904db381e81f28870ce6b8
-msgid "数据集血缘的 digest 取自预处理阶段写入 `data/<dataset>/metadata.json` 的 md5。"
+msgid ""
+"数据集血缘的 digest 优先复用预处理阶段写入 `data/<dataset>/metadata.json` 的 "
+"md5（`<kind>_data_md5`）；若该字段缺失，则回退为对实际读取的 `.parquet` 文件流式计算 MD5。"
 msgstr ""
-"The dataset lineage digest reuses the md5 written to "
-"`data/<dataset>/metadata.json` during preprocessing."
+"The dataset lineage digest prioritizes reusing the md5 written to "
+"`data/<dataset>/metadata.json` during preprocessing (`<kind>_data_md5`); "
+"if that field is missing, it falls back to streaming the MD5 of the "
+"consumed `.parquet` file."
 
 #: ../../source/user-guides/experiment-tracking.md:120
 #: 3a5881d0c3e84352a047bd69c02a72b5
@@ -435,11 +445,16 @@ msgstr ""
 #: ../../source/user-guides/experiment-tracking.md:123
 #: a021ea7223524b7999bee152bb530bf7
 msgid ""
-"模型权重（`best_model.pth` / `last_checkpoint.pth`）及超过 20 MB 的 CSV 文件不会上传到 "
-"MLflow artifact 库。"
+"模型权重（`*.pth`，如 "
+"`best_model.pth`、`best_<stage>_model.pth`、`last_checkpoint.pth`）不会被匹配上传；所有待上传的归档文件（包括"
+" YAML、CSV 与 `run.log`）中，单个大小超过 20 MiB（`20 * 1024 * 1024` 字节）的文件也会被跳过，不上传到"
+" MLflow artifact 库。"
 msgstr ""
-"Model weights (`best_model.pth` / `last_checkpoint.pth`) and CSV files "
-"larger than 20 MB are not uploaded to the MLflow artifact store."
+"Model weights (`*.pth`, such as `best_model.pth`, "
+"`best_<stage>_model.pth`, and `last_checkpoint.pth`) are not matched for "
+"upload; among all matched archive files (including YAML, CSV, and "
+"`run.log`), any individual file larger than 20 MiB (`20 * 1024 * 1024` "
+"bytes) is also skipped and not uploaded to the MLflow artifact store."
 
 #: ../../source/user-guides/experiment-tracking.md:127
 #: bb4b429e39d14582adaa6d899a4dd7e4
@@ -482,10 +497,20 @@ msgstr ""
 
 #: ../../source/user-guides/experiment-tracking.md:143
 #: 29b2ad122673442c89a6112b2e39892c
-msgid "单个后端上报失败只输出 warning，不影响其他后端与训练主流程；缺少对应依赖时会在启动阶段抛 `RuntimeError`。"
+msgid ""
+"运行中的常规指标与产物上报失败时，单个后端只输出 warning，不影响其他后端与训练主流程；但在启动阶段，缺少对应依赖、未设置 "
+"`MLFLOW_TRACKING_URI`，或 MLflow 创建 experiment / run 失败都会抛出 "
+"`RuntimeError`（MLflow 建 run 失败时内部为 `_MlflowRunInitError`，在同步 `init_run` "
+"期间穿透多后端与异步包装）并直接中止训练启动。"
 msgstr ""
-"A failing backend only logs a warning and does not affect other backends "
-"or training; missing dependencies raise `RuntimeError` at startup."
+"When routine metric or artifact reporting fails during a run, a failing "
+"backend only logs a warning without affecting other backends or training; "
+"at startup, however, missing dependencies, an unset "
+"`MLFLOW_TRACKING_URI`, or an MLflow failure to create the experiment or "
+"run raises `RuntimeError` (internally `_MlflowRunInitError` for run "
+"creation failures, which propagates through both the multi-backend "
+"composite and async wrapper during synchronous `init_run`) and aborts "
+"training startup."
 
 #: ../../source/user-guides/experiment-tracking.md:145
 #: b221db7ef15041249db00ed9bbc71ff1
@@ -521,13 +546,16 @@ msgstr "**Training Phase**"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 18a48bda58c645baaaf6bf4130819ab4
-msgid "`Train/loss`<br/>`Train/lr`"
-msgstr "`Train/loss`<br/>`Train/lr`"
+msgid "`Train/LOSS-epoch`<br/>`Train/AUC-epoch`<br/>`Train/ACC-epoch`"
+msgstr "`Train/LOSS-epoch`<br/>`Train/AUC-epoch`<br/>`Train/ACC-epoch`"
 
 #: ../../source/user-guides/experiment-tracking.md:130
-#: ae408eef275c4913a15e434e611af907
-msgid "每个 Epoch 结束时的平均训练损失与当前优化器学习率"
-msgstr "Average training loss and current optimizer learning rate at epoch end"
+#: 89d06c4f5255424c9597fec87b432711
+msgid "每个 Epoch 结束时的样本加权平均训练损失与训练集评估指标（当前不记录动态学习率，仅在静态配置参数中保存初始学习率）"
+msgstr ""
+"Sample-weighted average training loss and training evaluation metrics at "
+"epoch end (dynamic learning rate is not logged; only the initial learning"
+" rate is stored in static config params)"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: f21bdc1c9ffc42fda1ee49960cfba9b8
@@ -536,8 +564,12 @@ msgstr "**Validation Phase**"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 58c80fd500944d98aa3e50da7e608e6d
-msgid "`Val/auc`<br/>`Val/acc`<br/>`Val/rmse`<br/>`Val/loss`"
-msgstr "`Val/auc`<br/>`Val/acc`<br/>`Val/rmse`<br/>`Val/loss`"
+msgid ""
+"`Val/AUC-epoch`<br/>`Val/ACC-epoch`<br/>`Val/RMSE-epoch`<br/>`Val/LOSS-"
+"epoch`"
+msgstr ""
+"`Val/AUC-epoch`<br/>`Val/ACC-epoch`<br/>`Val/RMSE-epoch`<br/>`Val/LOSS-"
+"epoch`"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 5a93b983d45a4176ba6a8c2001f356f8
@@ -551,13 +583,20 @@ msgstr "**Multi-Stage Boosted Models**"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 01af0834871b4891b9a6754a2ae78b4d
-msgid "`STAGE1/Val/auc`<br/>`STAGE2/Val/auc`"
-msgstr "`STAGE1/Val/auc`<br/>`STAGE2/Val/auc`"
+msgid ""
+"`KM/Val/AUC-epoch`<br/>`AM/Val/AUC-"
+"epoch`<br/>`Final/km_best`<br/>`Final/am_best`"
+msgstr ""
+"`KM/Val/AUC-epoch`<br/>`AM/Val/AUC-"
+"epoch`<br/>`Final/km_best`<br/>`Final/am_best`"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: c431dae709974fcdb3103810855c4554
-msgid "针对 ABKT 等多阶段训练模型的专属分阶段指标"
-msgstr "Stage-specific metrics for multi-stage models like ABKT"
+msgid "针对 ABKT 等多阶段训练模型的分阶段指标（阶段前缀取自各阶段名称大写，如 `km` / `am`）及各阶段最终最佳指标"
+msgstr ""
+"Stage-specific metrics for multi-stage models like ABKT (stage prefix is "
+"the uppercased stage name, e.g., `km` / `am`) and final best metrics per "
+"stage"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 824d313120ce4652bf9d009e021b3dc7
@@ -566,8 +605,8 @@ msgstr "**Test Phase**"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 6e667ffcad5c4f66ae0f20e0c68642c0
-msgid "`Test/auc`<br/>`Test/acc`<br/>`Test/rmse`"
-msgstr "`Test/auc`<br/>`Test/acc`<br/>`Test/rmse`"
+msgid "`Test/AUC-epoch`<br/>`Test/ACC-epoch`<br/>`Test/RMSE-epoch`"
+msgstr "`Test/AUC-epoch`<br/>`Test/ACC-epoch`<br/>`Test/RMSE-epoch`"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: f7cb9633905e4eb0a4be26012c093751
@@ -581,24 +620,55 @@ msgstr "**Early Stopping Trajectory**"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 9b6bea700a954e9a9e7bfe9972fef9b6
-msgid "`EarlyStopping/best_score`<br/>`EarlyStopping/wait_epochs`"
-msgstr "`EarlyStopping/best_score`<br/>`EarlyStopping/wait_epochs`"
+msgid "`ES/Best`<br/>`ES/Num_Bad_Epochs`<br/>`ES/Best_AUC`"
+msgstr "`ES/Best`<br/>`ES/Num_Bad_Epochs`<br/>`ES/Best_AUC`"
 
 #: ../../source/user-guides/experiment-tracking.md:130
 #: 76079bbc383e4e24af9c087eb156861c
-msgid "当前累计的最优指标值与已连续未提升的 Epoch 计数器"
-msgstr "Cumulative best metric value and consecutive un-improved epoch counter"
-
-#: ../../source/user-guides/experiment-tracking.md:158
-#: 860e12b344c6425991f5e0ba488e712d
+#, python-brace-format
 msgid ""
-"上表为 SwanLab 看板的命名规范；W&B 与 MLflow 后端使用小写加斜杠的层级命名，例如 "
-"`train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`time/epoch`。"
+"当前累计的最优监控指标值、连续未提升的 Epoch 计数，以及最优轮次对应的各验证指标（多阶段训练带 `{STAGE}/` 前缀，如 "
+"`KM/ES/Best`）"
 msgstr ""
-"The table above shows the SwanLab naming convention; the W&B and MLflow "
-"backends use lowercase, slash-separated hierarchical names such as "
-"`train/acc`, `val/auc`, `km/val/auc`, `early_stopping/best_score`, and "
-"`time/epoch`."
+"Cumulative best monitored score, consecutive un-improved epoch count, "
+"and validation metrics at the best epoch (prefixed with `{STAGE}/` in "
+"multi-stage training, e.g., `KM/ES/Best`)"
+
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 79ee758a9d644b08a8491bbce9c30c2d
+msgid "**耗时统计**"
+msgstr "**Timing**"
+
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 6ce53bc60e464ff3a3d963a572e5ddfd
+msgid "`Time/Train`<br/>`Time/Val`<br/>`Time/Epoch`"
+msgstr "`Time/Train`<br/>`Time/Val`<br/>`Time/Epoch`"
+
+#: ../../source/user-guides/experiment-tracking.md:130
+#: 9d6d4ed78877463485d269e4ba8ca117
+#, python-brace-format
+msgid "每个 Epoch 的训练、验证与总耗时（秒；多阶段训练带 `{STAGE}/` 前缀，如 `KM/Time/Epoch`）"
+msgstr ""
+"Per-epoch training, validation, and total duration in seconds (prefixed "
+"with `{STAGE}/` in multi-stage training, e.g., `KM/Time/Epoch`)"
+
+#: ../../source/user-guides/experiment-tracking.md:159
+#: 860e12b344c6425991f5e0ba488e712d
+#, python-brace-format
+msgid ""
+"上表为 SwanLab 看板的命名规范（格式为 `{STAGE/}{Phase}/{METRIC}-epoch`、`{STAGE/}ES/...`"
+" 与 `{STAGE/}Time/...`）；W&B 与 MLflow 后端对训练/验证/测试指标、早停轨迹与耗时使用小写加斜杠的层级命名，例如 "
+"`train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`early_stopping/num_bad_epochs`、`time/epoch`；多阶段最终汇总键"
+" `Final/<stage>_best` 在各后端保持原样。"
+msgstr ""
+"The table above shows the SwanLab naming convention (formatted as "
+"`{STAGE/}{Phase}/{METRIC}-epoch`, `{STAGE/}ES/...`, and "
+"`{STAGE/}Time/...`); the W&B and MLflow backends use lowercase, "
+"slash-separated hierarchical names for train/val/test metrics, early "
+"stopping, and timing, such as `train/acc`, `val/auc`, `km/val/auc`, "
+"`early_stopping/best_score`, `early_stopping/num_bad_epochs`, and "
+"`time/epoch`, while multi-stage final summary keys "
+"`Final/<stage>_best` remain unchanged across all backends."
 
 #: ../../source/user-guides/experiment-tracking.md:162
 #: ebefc295516641148d0816c505b8f5a8

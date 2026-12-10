@@ -278,10 +278,11 @@ msgstr "`false`"
 
 #: ../../source/user-guides/hyperparameter-search.md:38
 #: 95e5c0cf2bf846a280d495fa769870ed
-msgid "是否保留每轮 Trial 的 SwanLab 上报、检查点与测试集评估（默认关闭以节省算力与存储）"
+msgid "是否保留每轮 Trial 的实验追踪上报（已配置的追踪后端）、检查点与测试集评估（默认关闭以节省算力与存储）"
 msgstr ""
-"Whether to retain SwanLab logging, checkpoints, and test evaluations per "
-"trial (disabled by default to save storage and compute)"
+"Whether to retain experiment tracking logging (for the configured "
+"tracking backend(s)), checkpoints, and test evaluations per trial "
+"(disabled by default to save compute and storage)"
 
 #: ../../source/user-guides/hyperparameter-search.md:38
 #: c6b06aac6ece4c278bc8b0b5c7298d41

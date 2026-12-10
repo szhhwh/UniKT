@@ -48,7 +48,7 @@ python optuna_search.py -m GIKT -d assistments09 --optuna_search.metric auc,rmse
 | `--optuna_search.optuna_config` | `str` | `./configs/optuna/optuna_config.yaml` | Optuna 全局配置文件路径 |
 | `--optuna_search.metric` | `str` | `auc` | 目标指标。支持 `auc`, `acc`, `rmse`, `loss`, `auprc`。多个指标用逗号分隔 |
 | `--optuna_search.resume` | `str` | `null` | 从已有的运行目录恢复搜索（复用其中的 `study.db`） |
-| `--optuna_search.keep_trial_artifacts` | `bool` | `false` | 是否保留每轮 Trial 的 SwanLab 上报、检查点与测试集评估（默认关闭以节省算力与存储） |
+| `--optuna_search.keep_trial_artifacts` | `bool` | `false` | 是否保留每轮 Trial 的实验追踪上报（已配置的追踪后端）、检查点与测试集评估（默认关闭以节省算力与存储） |
 | `--optuna_search.output_dir` | `str` | `null` | 指定固定输出目录（供 Web 后端或自动化脚本确定性定位 `study.db`） |
 
 除上述选项外，所有通用的 `--data.*` 和 `--general.*` 参数均可直接透传（例如 `--data.fold 0` 或 `--general.device cuda:0`）。
