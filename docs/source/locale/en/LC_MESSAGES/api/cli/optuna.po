@@ -139,11 +139,12 @@ msgid "`False`"
 msgstr "`False`"
 
 #: ../../source/api/cli/optuna.md 9e59f2cc21804247b5d43f6cd5471db5
-msgid "是否保留每个 trial 的 SwanLab 追踪、权重检查点与测试集推断（默认关闭以节省大量显存与磁盘 I/O）"
+msgid "是否保留每个 trial 的实验追踪上报（已配置的追踪后端）、权重检查点与测试集推断（默认关闭以节省大量显存与磁盘 I/O）"
 msgstr ""
-"Whether to retain SwanLab tracking, weight checkpoints, and test set "
-"inference for each trial (disabled by default to save significant GPU "
-"memory and disk I/O)"
+"Whether to retain experiment tracking logging (for the configured "
+"tracking backend(s)), weight checkpoints, and test set inference for "
+"each trial (disabled by default to save significant GPU memory and disk "
+"I/O)"
 
 #: ../../source/api/cli/optuna.md 21450957e4824dbd8f7535e5d9243733
 msgid "`--optuna_search.output_dir`"
@@ -341,13 +342,15 @@ msgstr "One-Click Reproduction of Best Hyperparameter Model"
 
 #: ../../source/api/cli/optuna.md:103 db82d15b85a242a48e40d90dbd0f25bf
 msgid ""
-"搜索程序会自动去除搜索时的性能压制项（自动恢复 SwanLab 跟踪、检查点保存与测试集评估），生成标准干净的 "
-"`best_run_config.yaml`。只需一行命令即可使用最佳超参训练正式模型："
+"搜索程序会基于原始配置重建 "
+"`best_run_config.yaml`，保留原始的实验追踪开关（`general.cloud_tracking`，对应已配置的追踪后端）、检查点保存与测试集评估设置，避免将搜索期间的抑制项带入正式复现。只需一行命令即可使用最佳超参训练正式模型："
 msgstr ""
-"The search process automatically strips search-time performance "
-"suppressions (restoring SwanLab tracking, checkpoint saving, and test set"
-" evaluation) to produce a clean, standard `best_run_config.yaml`. Train "
-"the production model with best hyperparameters in a single command:"
+"The search script rebuilds `best_run_config.yaml` from the original "
+"configuration, preserving the original experiment tracking toggle "
+"(`general.cloud_tracking`, for the configured tracking backend(s)), "
+"checkpoint saving, and test evaluation settings so search-time "
+"suppressions do not carry over into reproduction. Train the formal model"
+" with the best hyperparameters in a single command:"
 
 #: ../../source/api/cli/optuna.md:105 ba8f16cc8ded4b05a7fef74e7d60e3e8
 msgid ""

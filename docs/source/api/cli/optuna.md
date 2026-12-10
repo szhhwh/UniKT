@@ -19,7 +19,7 @@ python optuna_search.py -m <ModelName> -d <DatasetName> [OPTIONS]
 | `--optuna_search.optuna_config` | `str` | `./configs/optuna/optuna_config.yaml` | Optuna 框架配置文件路径（指定试验总数 `n_trials`、采样器 `sampler`、剪枝器 `pruner` 等） |
 | `--optuna_search.metric` | `str` | `auc` | 优化目标指标。可选值包括 `auc`, `acc`, `rmse`, `loss`, `auprc`。支持逗号分隔以启用**多目标联合寻优**（如 `auc,rmse`） |
 | `--optuna_search.resume` | `str \| null` | `None` | 断点续寻目录。指定先前运行的目录（例如 `runs/hyperparam_search/...`），将复用其中的 `study.db` 继续采样 |
-| `--optuna_search.keep_trial_artifacts` | `bool` | `False` | 是否保留每个 trial 的 SwanLab 追踪、权重检查点与测试集推断（默认关闭以节省大量显存与磁盘 I/O） |
+| `--optuna_search.keep_trial_artifacts` | `bool` | `False` | 是否保留每个 trial 的实验追踪上报（已配置的追踪后端）、权重检查点与测试集推断（默认关闭以节省大量显存与磁盘 I/O） |
 | `--optuna_search.output_dir` | `str \| null` | `None` | 固定产物输出路径（用于 Web 平台或外部调度系统确定性定位 `study.db`） |
 
 ---
@@ -100,7 +100,7 @@ runs/hyperparam_search/GIKT_assistments09_20261109-120000_n_trials100/
 
 ### 一键复现最佳超参数模型
 
-搜索程序会自动去除搜索时的性能压制项（自动恢复 SwanLab 跟踪、检查点保存与测试集评估），生成标准干净的 `best_run_config.yaml`。只需一行命令即可使用最佳超参训练正式模型：
+搜索程序会基于原始配置重建 `best_run_config.yaml`，保留原始的实验追踪开关（`general.cloud_tracking`，对应已配置的追踪后端）、检查点保存与测试集评估设置，避免将搜索期间的抑制项带入正式复现。只需一行命令即可使用最佳超参训练正式模型：
 
 ```bash
 python train.py --config runs/hyperparam_search/GIKT_assistments09_20261109-120000_n_trials100/best_run_config.yaml
