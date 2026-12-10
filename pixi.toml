@@ -19,6 +19,14 @@ mlflow-skinny = ">=3.7,<4"
 opentelemetry-api = "==1.45.2"
 opentelemetry-exporter-otlp-proto-http = "==1.45.2"
 
+[feature.torch-http.pypi-dependencies]
+# Pin the PyPI wheels because the PyTorch indexes serve older versions of these packages.
+certifi = { url = "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl#sha256=7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f" }
+idna = { url = "https://files.pythonhosted.org/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl#sha256=387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7" }
+# Requests 2.34 introduced inline types that require changes to the dataset downloader.
+requests = { url = "https://files.pythonhosted.org/packages/d7/8e/7540e8a2036f79a125c1d2ebadf69ed7901608859186c856fa0388ef4197/requests-2.33.1-py3-none-any.whl#sha256=4e6d1ef462f3626a1f0a0a9c42dd93c63bad33f9f1c1937509b8c5c8718ab56a" }
+urllib3 = { url = "https://files.pythonhosted.org/packages/33/cf/8435d5a7159e2a9c83a95896ed596f68cf798005fe107cc655b5c5c14704/urllib3-1.26.20-py2.py3-none-any.whl#sha256=0ed14ccfbf1c30a9072c7ca157e4319b70d65f623e91e7b32fadb2853431016e" }
+
 [feature.base]
 platforms = ["linux-64"]
 [feature.base.dependencies]
@@ -102,6 +110,7 @@ web-serve = { cmd = "npm run build && (cd ../backend && python -m uvicorn main:a
 
 [feature.docs.dependencies]
 python = "3.12.*"
+certifi = ">=2026.10.18"
 pandoc = ">=3.8,<4"
 sphinx = "==9.1.1"
 furo = "==2025.12.19"
@@ -128,12 +137,12 @@ docs-fmt-check = { cmd = "python scripts/fmt-code-blocks.py source --check", cwd
 docs-linkcheck = { cmd = "sphinx-build -b linkcheck source _linkcheck", cwd = "docs", description = "Check external links" }
 
 [environments]
-cpu = { features = ["common", "base", "cpu"] }
-mamba = { features = ["common", "base", "gpu", "mamba"] }
-xlstm = { features = ["common", "base", "gpu", "xlstm"] }
+cpu = { features = ["common", "base", "cpu", "torch-http"] }
+mamba = { features = ["common", "base", "gpu", "mamba", "torch-http"] }
+xlstm = { features = ["common", "base", "gpu", "xlstm", "torch-http"] }
 web = { features = ["common", "base", "web"] }
 docs = { features = ["docs"] }
-default = { features = ["common", "base", "gpu"] }
+default = { features = ["common", "base", "gpu", "torch-http"] }
 
 [tasks]
 lint = "ruff check ."
