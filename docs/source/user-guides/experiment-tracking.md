@@ -108,12 +108,12 @@ MLflow tracking run: https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/r
 | :--- | :--- |
 | Experiment | `<dataset>/<model>`，例如 `assistments09/GIKT` |
 | Run 名称 | run 目录名，例如 `GIKT_assistments09_20261109-120000_fold0_bs128` |
-| Params | 当前解析后的运行配置打平成点路径并忽略空值，例如 `data.fold`、`model.learning_rate` |
+| Params | 本次生效的运行配置（如 `data.fold`、`model.learning_rate`，忽略未设置的空值） |
 | Tags | `unikt.model` / `unikt.dataset` / `unikt.fold` / `unikt.tags`；代码版本 `mlflow.source.git.commit` / `.branch` / `.repoURL` / `.dirty`、`mlflow.source.name`、`unikt.code_hash` |
 | 代码指纹 | `unikt.code_hash` 取 `model/<模型目录>/**/*.py` 与 `model/layers/**/*.py` 的 sha256 前 12 位 |
 | Artifacts | `run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log` |
-| Datasets | 本次 run 实际读取的切分数据集（`split_question_sequence` 或 `split_skill_sequence`），含数据指纹与字段信息 |
-| Logged Models | 训练成功后，为最佳模型权重登记外部模型记录并关联来源 run 与对应验证指标（若远端登记失败仅记录 warning） |
+| Datasets | 本次 run 实际使用的切分数据集（`split_question_sequence` 或 `split_skill_sequence`），含数据指纹与字段信息 |
+| Logged Models | 训练成功后，为最佳模型权重登记模型记录，并关联来源 run 与对应的验证指标 |
 
 外部模型记录对应的最佳 checkpoint 文件名：单阶段训练为 `best_model.pth`，ABKT 分别为 `best_km_model.pth` 与 `best_am_model.pth`。
 
@@ -138,7 +138,7 @@ UniKT 默认只依赖 `mlflow-skinny`（tracking client）；如需在本机运�
 KT_TRACKING_BACKEND=swanlab,mlflow
 ```
 
-运行中的常规指标与产物上报失败时，单个后端只输出 warning，不影响其他后端与训练主流程；但在启动阶段，缺少对应依赖、未设置 `MLFLOW_TRACKING_URI`，或 MLflow 创建实验与运行记录失败时，会直接报错（`RuntimeError`）并中止训练启动。
+训练过程中单个后端上报失败仅输出 warning，不影响其他后端与训练主流程；但在启动阶段若缺少依赖或追踪服务配置、初始化失败，则会直接报错并中止训练。
 
 ## 追踪指标命名规范
 
@@ -146,15 +146,15 @@ UniKT 自动记录各阶段指标，并在看板中采用层级分明的前缀�
 
 | 命名空间 | 指标名称示例 | 说明 |
 | :--- | :--- | :--- |
-| **训练阶段** | `Train/LOSS-epoch`<br/>`Train/AUC-epoch`<br/>`Train/ACC-epoch` | 每个 Epoch 结束时的样本加权平均训练损失与训练集评估指标（当前不记录动态学习率，仅在静态配置参数中保存初始学习率） |
+| **训练阶段** | `Train/LOSS-epoch`<br/>`Train/AUC-epoch`<br/>`Train/ACC-epoch` | 每个 Epoch 结束时的训练损失与训练集评估指标 |
 | **验证阶段** | `Val/AUC-epoch`<br/>`Val/ACC-epoch`<br/>`Val/RMSE-epoch`<br/>`Val/LOSS-epoch` | 用于早停决策与超参数评估的验证集指标 |
-| **多阶段提升模型** | `KM/Val/AUC-epoch`<br/>`AM/Val/AUC-epoch`<br/>`Final/km_best`<br/>`Final/am_best` | 针对 ABKT 等多阶段训练模型的分阶段指标（阶段前缀取自各阶段名称大写，如 `km` / `am`）及各阶段最终最佳指标 |
+| **多阶段提升模型** | `KM/Val/AUC-epoch`<br/>`AM/Val/AUC-epoch`<br/>`Final/km_best`<br/>`Final/am_best` | 针对 ABKT 等多阶段训练模型的分阶段指标及各阶段最终最佳指标 |
 | **测试阶段** | `Test/AUC-epoch`<br/>`Test/ACC-epoch`<br/>`Test/RMSE-epoch` | 最终使用最佳模型权重在独立测试集上评测的指标 |
-| **早停决策轨迹** | `ES/Best`<br/>`ES/Num_Bad_Epochs`<br/>`ES/Best_AUC` | 当前累计的最优监控指标值、连续未提升的 Epoch 计数，以及最优轮次对应的各验证指标（多阶段训练带 `{STAGE}/` 前缀，如 `KM/ES/Best`） |
-| **耗时统计** | `Time/Train`<br/>`Time/Val`<br/>`Time/Epoch` | 每个 Epoch 的训练、验证与总耗时（秒；多阶段训练带 `{STAGE}/` 前缀，如 `KM/Time/Epoch`） |
+| **早停决策轨迹** | `ES/Best`<br/>`ES/Num_Bad_Epochs`<br/>`ES/Best_AUC` | 当前最优监控指标值、连续未提升的 Epoch 计数及最优轮次对应的验证指标 |
+| **耗时统计** | `Time/Train`<br/>`Time/Val`<br/>`Time/Epoch` | 每个 Epoch 的训练、验证与总耗时（秒） |
 
 ```{note}
-上表为 SwanLab 看板的命名规范（格式为 `{STAGE/}{Phase}/{METRIC}-epoch`、`{STAGE/}ES/...` 与 `{STAGE/}Time/...`）；W&B 与 MLflow 后端对训练/验证/测试指标、早停轨迹与耗时使用小写加斜杠的层级命名，例如 `train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`early_stopping/num_bad_epochs`、`time/epoch`；多阶段最终汇总键 `Final/<stage>_best` 在各后端保持原样。
+上表为 SwanLab 看板的命名规范（多阶段模型会在指标前自动加上阶段名，如 `KM/ES/Best`）；W&B 与 MLflow 后端使用小写加斜杠的层级命名，例如 `train/acc`、`val/auc`、`km/val/auc`、`early_stopping/best_score`、`time/epoch`。
 ```
 
 ```{note}
