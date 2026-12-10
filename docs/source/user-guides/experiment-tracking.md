@@ -108,19 +108,17 @@ MLflow tracking run: https://dagshub.com/<owner>/<repo>.mlflow/#/experiments/1/r
 | :--- | :--- |
 | Experiment | `<dataset>/<model>`，例如 `assistments09/GIKT` |
 | Run 名称 | run 目录名，例如 `GIKT_assistments09_20261109-120000_fold0_bs128` |
-| Params | 当前解析后的运行配置（内存 `RunConfig` 字典）打平成点路径并忽略 `None` 值，例如 `data.fold`、`model.learning_rate` |
+| Params | 当前解析后的运行配置打平成点路径并忽略空值，例如 `data.fold`、`model.learning_rate` |
 | Tags | `unikt.model` / `unikt.dataset` / `unikt.fold` / `unikt.tags`；代码版本 `mlflow.source.git.commit` / `.branch` / `.repoURL` / `.dirty`、`mlflow.source.name`、`unikt.code_hash` |
 | 代码指纹 | `unikt.code_hash` 取 `model/<模型目录>/**/*.py` 与 `model/layers/**/*.py` 的 sha256 前 12 位 |
 | Artifacts | `run_config.yaml`、`run_metadata.yaml`、`metrics_*.csv`、`batch_metrics_*.csv`、`early_stopping*.csv`、`timing*.csv`、`run.log` |
-| Datasets | 本次 run 实际读取的 split 表（`split_question_sequence` 或 `split_skill_sequence`），含 digest 与 schema |
-| Logged Models | 训练成功后，对每个已写入磁盘的最佳 checkpoint 尝试登记一条 `READY` 状态的外部模型记录并关联来源 run 与该 checkpoint 的验证指标；若远端登记或指标写入失败，仅记录 warning，可能缺失 `READY` 记录或完整指标 |
-
-数据集血缘的 digest 优先复用预处理阶段写入 `data/<dataset>/metadata.json` 的 md5（`<kind>_data_md5`）；若该字段缺失，则回退为对实际读取的 `.parquet` 文件流式计算 MD5。
+| Datasets | 本次 run 实际读取的切分数据集（`split_question_sequence` 或 `split_skill_sequence`），含数据指纹与字段信息 |
+| Logged Models | 训练成功后，为最佳模型权重登记外部模型记录并关联来源 run 与对应验证指标（若远端登记失败仅记录 warning） |
 
 外部模型记录对应的最佳 checkpoint 文件名：单阶段训练为 `best_model.pth`，ABKT 分别为 `best_km_model.pth` 与 `best_am_model.pth`。
 
 ```{note}
-模型权重（`*.pth`，如 `best_model.pth`、`best_<stage>_model.pth`、`last_checkpoint.pth`）不会被匹配上传；所有待上传的归档文件（包括 YAML、CSV 与 `run.log`）中，单个大小超过 20 MiB（`20 * 1024 * 1024` 字节）的文件也会被跳过，不上传到 MLflow artifact 库。
+模型权重（`*.pth`）及超过 20 MiB 的归档文件不会上传到 MLflow artifact 库。
 ```
 
 ```{note}
@@ -140,7 +138,7 @@ UniKT 默认只依赖 `mlflow-skinny`（tracking client）；如需在本机运�
 KT_TRACKING_BACKEND=swanlab,mlflow
 ```
 
-运行中的常规指标与产物上报失败时，单个后端只输出 warning，不影响其他后端与训练主流程；但在启动阶段，缺少对应依赖、未设置 `MLFLOW_TRACKING_URI`，或 MLflow 创建 experiment / run 失败都会抛出 `RuntimeError`（MLflow 建 run 失败时内部为 `_MlflowRunInitError`，在同步 `init_run` 期间穿透多后端与异步包装）并直接中止训练启动。
+运行中的常规指标与产物上报失败时，单个后端只输出 warning，不影响其他后端与训练主流程；但在启动阶段，缺少对应依赖、未设置 `MLFLOW_TRACKING_URI`，或 MLflow 创建实验与运行记录失败时，会直接报错（`RuntimeError`）并中止训练启动。
 
 ## 追踪指标命名规范
 

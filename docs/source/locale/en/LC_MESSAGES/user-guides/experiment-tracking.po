@@ -343,12 +343,10 @@ msgstr "Params"
 #: ../../source/user-guides/experiment-tracking.md
 #: 1d9f86e280e04810a73363a98a7df019
 msgid ""
-"当前解析后的运行配置（内存 `RunConfig` 字典）打平成点路径并忽略 `None` 值，例如 "
-"`data.fold`、`model.learning_rate`"
+"当前解析后的运行配置打平成点路径并忽略空值，例如 `data.fold`、`model.learning_rate`"
 msgstr ""
-"Current resolved run config (in-memory `RunConfig` dict) flattened to "
-"dotted paths with `None` values omitted, for example `data.fold` or "
-"`model.learning_rate`"
+"Current resolved run config flattened to dotted paths with empty values "
+"omitted, for example `data.fold` or `model.learning_rate`"
 
 #: ../../source/user-guides/experiment-tracking.md
 #: 5330d531a1d246979efadb2172dcb023
@@ -398,11 +396,11 @@ msgstr "Datasets"
 #: ../../source/user-guides/experiment-tracking.md
 #: ee39e31807fd436daab31605661e6aa9
 msgid ""
-"本次 run 实际读取的 split 表（`split_question_sequence` 或 "
-"`split_skill_sequence`），含 digest 与 schema"
+"本次 run 实际读取的切分数据集（`split_question_sequence` 或 "
+"`split_skill_sequence`），含数据指纹与字段信息"
 msgstr ""
-"The split table this run actually read (`split_question_sequence` or "
-"`split_skill_sequence`), with its digest and schema"
+"The split dataset this run actually read (`split_question_sequence` or "
+"`split_skill_sequence`), along with its data fingerprint and column info"
 
 #: ../../source/user-guides/experiment-tracking.md
 #: 7922702e64c040d7a4f6717bf64cf7c2
@@ -412,25 +410,11 @@ msgstr "Logged Models"
 #: ../../source/user-guides/experiment-tracking.md
 #: 6f61ffc7ec8b4515b4054fec20ff5e29
 msgid ""
-"训练成功后，对每个已写入磁盘的最佳 checkpoint 尝试登记一条 `READY` 状态的外部模型记录并关联来源 run 与该 "
-"checkpoint 的验证指标；若远端登记或指标写入失败，仅记录 warning，可能缺失 `READY` 记录或完整指标"
+"训练成功后，为最佳模型权重登记外部模型记录并关联来源 run 与对应验证指标（若远端登记失败仅记录 warning）"
 msgstr ""
-"After successful training, attempts to register a `READY` external model "
-"record for each saved best checkpoint, linking the source run and that "
-"checkpoint's validation metrics; remote registration or metric logging "
-"failures only log a warning and may leave the `READY` record or full "
-"metrics missing."
-
-#: ../../source/user-guides/experiment-tracking.md:118
-#: cda9ece1bc904db381e81f28870ce6b8
-msgid ""
-"数据集血缘的 digest 优先复用预处理阶段写入 `data/<dataset>/metadata.json` 的 "
-"md5（`<kind>_data_md5`）；若该字段缺失，则回退为对实际读取的 `.parquet` 文件流式计算 MD5。"
-msgstr ""
-"The dataset lineage digest prioritizes reusing the md5 written to "
-"`data/<dataset>/metadata.json` during preprocessing (`<kind>_data_md5`); "
-"if that field is missing, it falls back to streaming the MD5 of the "
-"consumed `.parquet` file."
+"After successful training, registers an external model record for each "
+"best checkpoint, linking the source run and its validation metrics (remote "
+"registration failures only log a warning)."
 
 #: ../../source/user-guides/experiment-tracking.md:120
 #: 3a5881d0c3e84352a047bd69c02a72b5
@@ -442,19 +426,12 @@ msgstr ""
 "`best_model.pth` for single-stage training, and `best_km_model.pth` and "
 "`best_am_model.pth` for ABKT."
 
-#: ../../source/user-guides/experiment-tracking.md:123
+#: ../../source/user-guides/experiment-tracking.md:121
 #: a021ea7223524b7999bee152bb530bf7
-msgid ""
-"模型权重（`*.pth`，如 "
-"`best_model.pth`、`best_<stage>_model.pth`、`last_checkpoint.pth`）不会被匹配上传；所有待上传的归档文件（包括"
-" YAML、CSV 与 `run.log`）中，单个大小超过 20 MiB（`20 * 1024 * 1024` 字节）的文件也会被跳过，不上传到"
-" MLflow artifact 库。"
+msgid "模型权重（`*.pth`）及超过 20 MiB 的归档文件不会上传到 MLflow artifact 库。"
 msgstr ""
-"Model weights (`*.pth`, such as `best_model.pth`, "
-"`best_<stage>_model.pth`, and `last_checkpoint.pth`) are not matched for "
-"upload; among all matched archive files (including YAML, CSV, and "
-"`run.log`), any individual file larger than 20 MiB (`20 * 1024 * 1024` "
-"bytes) is also skipped and not uploaded to the MLflow artifact store."
+"Model weights (`*.pth`) and archive files larger than 20 MiB are not "
+"uploaded to the MLflow artifact store."
 
 #: ../../source/user-guides/experiment-tracking.md:127
 #: bb4b429e39d14582adaa6d899a4dd7e4
@@ -499,18 +476,13 @@ msgstr ""
 #: 29b2ad122673442c89a6112b2e39892c
 msgid ""
 "运行中的常规指标与产物上报失败时，单个后端只输出 warning，不影响其他后端与训练主流程；但在启动阶段，缺少对应依赖、未设置 "
-"`MLFLOW_TRACKING_URI`，或 MLflow 创建 experiment / run 失败都会抛出 "
-"`RuntimeError`（MLflow 建 run 失败时内部为 `_MlflowRunInitError`，在同步 `init_run` "
-"期间穿透多后端与异步包装）并直接中止训练启动。"
+"`MLFLOW_TRACKING_URI`，或 MLflow 创建实验与运行记录失败时，会直接报错（`RuntimeError`）并中止训练启动。"
 msgstr ""
 "When routine metric or artifact reporting fails during a run, a failing "
 "backend only logs a warning without affecting other backends or training; "
 "at startup, however, missing dependencies, an unset "
 "`MLFLOW_TRACKING_URI`, or an MLflow failure to create the experiment or "
-"run raises `RuntimeError` (internally `_MlflowRunInitError` for run "
-"creation failures, which propagates through both the multi-backend "
-"composite and async wrapper during synchronous `init_run`) and aborts "
-"training startup."
+"run raises an error (`RuntimeError`) and aborts training startup."
 
 #: ../../source/user-guides/experiment-tracking.md:145
 #: b221db7ef15041249db00ed9bbc71ff1
