@@ -670,6 +670,16 @@
     "notes": "随机采样2500个学生"
   },
   {
+    "model": "ReKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.85081,
+    "auc_std": 0.001041,
+    "acc": 0.8285,
+    "acc_std": 0.000515,
+    "notes": null
+  },
+  {
     "model": "extraKT",
     "dataset": "MOOC-Radar",
     "protocol": "unified",
@@ -677,6 +687,16 @@
     "auc_std": 0.001025,
     "acc": 0.7975,
     "acc_std": 0.003367,
+    "notes": null
+  },
+  {
+    "model": "MIKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.84715,
+    "auc_std": 0.00039,
+    "acc": 0.82722,
+    "acc_std": 0.000529,
     "notes": null
   },
   {
@@ -700,13 +720,13 @@
     "notes": null
   },
   {
-    "model": "ReKT",
+    "model": "HawkesKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.84286,
-    "auc_std": 0.000777,
-    "acc": 0.81896,
-    "acc_std": 0.000764,
+    "auc": 0.8438,
+    "auc_std": 0.000459,
+    "acc": 0.82329,
+    "acc_std": 0.000659,
     "notes": null
   },
   {
@@ -717,6 +737,16 @@
     "auc_std": 0.003271,
     "acc": 0.7997,
     "acc_std": 0.00259,
+    "notes": null
+  },
+  {
+    "model": "DyGKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.83986,
+    "auc_std": 0.001028,
+    "acc": 0.82396,
+    "acc_std": 0.000859,
     "notes": null
   },
   {
@@ -740,16 +770,6 @@
     "notes": "随机采样2500个学生"
   },
   {
-    "model": "MIKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.83818,
-    "auc_std": 0.002284,
-    "acc": 0.81758,
-    "acc_std": 0.001496,
-    "notes": null
-  },
-  {
     "model": "DKT+",
     "dataset": "XES3G5M",
     "protocol": "unified",
@@ -760,6 +780,16 @@
     "notes": "随机采样2500个学生"
   },
   {
+    "model": "GIKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.83642,
+    "auc_std": 0.001201,
+    "acc": 0.81896,
+    "acc_std": 0.00043,
+    "notes": null
+  },
+  {
     "model": "SAKT",
     "dataset": "MOOC-Radar",
     "protocol": "unified",
@@ -767,6 +797,26 @@
     "auc_std": 0.001553,
     "acc": 0.82926,
     "acc_std": 0.001354,
+    "notes": null
+  },
+  {
+    "model": "MTKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.8353,
+    "auc_std": 0.001719,
+    "acc": 0.80749,
+    "acc_std": 0.001635,
+    "notes": null
+  },
+  {
+    "model": "MTKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.83527,
+    "auc_std": 0.000499,
+    "acc": 0.82801,
+    "acc_std": 0.001483,
     "notes": null
   },
   {
@@ -780,23 +830,33 @@
     "notes": "随机采样2500个学生"
   },
   {
-    "model": "ReKT",
-    "dataset": "Algebra2006",
+    "model": "KeenKT",
+    "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.8325,
-    "auc_std": 0.000524,
-    "acc": 0.83056,
-    "acc_std": 0.000422,
+    "auc": 0.83369,
+    "auc_std": 0.001353,
+    "acc": 0.8142,
+    "acc_std": 0.001898,
     "notes": null
   },
   {
-    "model": "GIKT",
+    "model": "DisKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.83088,
-    "auc_std": 0.00142,
-    "acc": 0.81198,
-    "acc_std": 0.001799,
+    "auc": 0.83163,
+    "auc_std": 0.001468,
+    "acc": 0.81169,
+    "acc_std": 0.00388,
+    "notes": null
+  },
+  {
+    "model": "ReKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.83104,
+    "auc_std": 0.000432,
+    "acc": 0.82806,
+    "acc_std": 0.000319,
     "notes": null
   },
   {
@@ -810,113 +870,213 @@
     "notes": "随机采样2500个学生"
   },
   {
-    "model": "MTKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.82912,
-    "auc_std": 0.001105,
-    "acc": 0.82668,
-    "acc_std": 0.001101,
-    "notes": null
-  },
-  {
-    "model": "FoLibiKT",
+    "model": "csKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.82778,
-    "auc_std": 0.001771,
-    "acc": 0.80422,
-    "acc_std": 0.000856,
+    "auc": 0.83069,
+    "auc_std": 0.000618,
+    "acc": 0.80726,
+    "acc_std": 0.000971,
     "notes": null
   },
   {
-    "model": "MTKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.82716,
-    "auc_std": 0.00023,
-    "acc": 0.85024,
-    "acc_std": 0.001205,
-    "notes": null
-  },
-  {
-    "model": "BDGKT",
+    "model": "IEKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.8259872,
-    "auc_std": 0.001773,
-    "acc": 0.8104778,
-    "acc_std": 0.000446,
-    "notes": null
-  },
-  {
-    "model": "MIKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.82538,
-    "auc_std": 0.000973,
-    "acc": 0.82886,
-    "acc_std": 0.000518,
+    "auc": 0.82959,
+    "auc_std": 0.001316,
+    "acc": 0.81683,
+    "acc_std": 0.00116,
     "notes": null
   },
   {
     "model": "UKT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.82426,
-    "auc_std": 0.000888,
-    "acc": 0.82496,
-    "acc_std": 0.001984,
+    "auc": 0.8294,
+    "auc_std": 0.000485,
+    "acc": 0.82698,
+    "acc_std": 0.000984,
+    "notes": null
+  },
+  {
+    "model": "FA-KT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82939,
+    "auc_std": 0.001221,
+    "acc": 0.80662,
+    "acc_std": 0.001303,
+    "notes": null
+  },
+  {
+    "model": "RobustKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.82888,
+    "auc_std": 0.000623,
+    "acc": 0.82662,
+    "acc_std": 0.000404,
+    "notes": null
+  },
+  {
+    "model": "stableKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82798,
+    "auc_std": 0.000834,
+    "acc": 0.80351,
+    "acc_std": 0.000619,
+    "notes": null
+  },
+  {
+    "model": "RobustKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82725,
+    "auc_std": 0.001708,
+    "acc": 0.80877,
+    "acc_std": 0.002515,
+    "notes": null
+  },
+  {
+    "model": "CIKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.8267,
+    "auc_std": 0.000857,
+    "acc": 0.81516,
+    "acc_std": 0.001422,
+    "notes": null
+  },
+  {
+    "model": "TFKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.82558,
+    "auc_std": 0.000335,
+    "acc": 0.8256,
+    "acc_std": 0.000262,
     "notes": null
   },
   {
     "model": "MTKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.82524,
+    "auc_std": 0.000512,
+    "acc": 0.85336,
+    "acc_std": 0.001001,
+    "notes": null
+  },
+  {
+    "model": "CDFKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.8242,
-    "auc_std": 0.004964,
-    "acc": 0.79458,
-    "acc_std": 0.005749,
+    "auc": 0.82519,
+    "auc_std": 0.001747,
+    "acc": 0.81422,
+    "acc_std": 0.00479,
     "notes": null
   },
   {
     "model": "stableKT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.82342,
-    "auc_std": 0.000396,
-    "acc": 0.82646,
-    "acc_std": 0.00027,
+    "auc": 0.82488,
+    "auc_std": 0.000684,
+    "acc": 0.82463,
+    "acc_std": 0.001053,
     "notes": null
   },
   {
-    "model": "DisKT",
-    "dataset": "Algebra2005",
+    "model": "HawkesKT",
+    "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.8232,
-    "auc_std": 0.00138,
-    "acc": 0.8018,
-    "acc_std": 0.007919,
+    "auc": 0.82473,
+    "auc_std": 0.000936,
+    "acc": 0.82246,
+    "acc_std": 0.000561,
     "notes": null
   },
   {
-    "model": "GRKT",
-    "dataset": "Algebra2005",
+    "model": "csKT",
+    "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.8231,
-    "auc_std": 0.000957,
-    "acc": 0.8096,
-    "acc_std": 0.000689,
+    "auc": 0.82444,
+    "auc_std": 0.000462,
+    "acc": 0.82462,
+    "acc_std": 0.001048,
     "notes": null
   },
   {
-    "model": "DenoiseKT",
+    "model": "MCSKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.82222,
-    "auc_std": 0.00137,
-    "acc": 0.8064,
-    "acc_std": 0.000982,
+    "auc": 0.82369,
+    "auc_std": 0.002074,
+    "acc": 0.7998,
+    "acc_std": 0.002525,
+    "notes": null
+  },
+  {
+    "model": "MIKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.82363,
+    "auc_std": 0.000231,
+    "acc": 0.82629,
+    "acc_std": 0.000135,
+    "notes": null
+  },
+  {
+    "model": "AKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82345,
+    "auc_std": 0.001664,
+    "acc": 0.80655,
+    "acc_std": 0.001788,
+    "notes": null
+  },
+  {
+    "model": "ATDKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82295,
+    "auc_std": 0.000931,
+    "acc": 0.81141,
+    "acc_std": 0.001398,
+    "notes": null
+  },
+  {
+    "model": "FlucKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.82288,
+    "auc_std": 0.000863,
+    "acc": 0.82211,
+    "acc_std": 0.004283,
+    "notes": null
+  },
+  {
+    "model": "simpleKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82279,
+    "auc_std": 0.001446,
+    "acc": 0.80532,
+    "acc_std": 0.001236,
+    "notes": null
+  },
+  {
+    "model": "FlucKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82174,
+    "auc_std": 0.003793,
+    "acc": 0.80084,
+    "acc_std": 0.002891,
     "notes": null
   },
   {
@@ -930,523 +1090,423 @@
     "notes": "随机采样2500个学生"
   },
   {
-    "model": "csKT",
+    "model": "FoLibiKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82109,
+    "auc_std": 0.001602,
+    "acc": 0.80387,
+    "acc_std": 0.003598,
+    "notes": null
+  },
+  {
+    "model": "ATDKT",
     "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.82138,
-    "auc_std": 0.002008,
-    "acc": 0.82564,
-    "acc_std": 0.000378,
-    "notes": null
-  },
-  {
-    "model": "IEKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.8211,
-    "auc_std": 0.001206,
-    "acc": 0.80936,
-    "acc_std": 0.001354,
-    "notes": null
-  },
-  {
-    "model": "ReKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.82074,
-    "auc_std": 0.000483,
-    "acc": 0.85168,
-    "acc_std": 0.000449,
-    "notes": null
-  },
-  {
-    "model": "RobustKT",
-    "dataset": "Algebra2005",
     "protocol": "unified",
     "auc": 0.82072,
-    "auc_std": 0.003725,
-    "acc": 0.79488,
-    "acc_std": 0.002496,
-    "notes": null
-  },
-  {
-    "model": "FA-KT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.82064,
-    "auc_std": 0.001665,
-    "acc": 0.82364,
-    "acc_std": 0.001161,
-    "notes": null
-  },
-  {
-    "model": "RobustKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.82046,
-    "auc_std": 0.002235,
-    "acc": 0.82388,
-    "acc_std": 0.000719,
-    "notes": null
-  },
-  {
-    "model": "MCSKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.82046,
-    "auc_std": 0.001167,
-    "acc": 0.82308,
-    "acc_std": 0.000804,
-    "notes": null
-  },
-  {
-    "model": "stableKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.81986,
-    "auc_std": 0.001346,
-    "acc": 0.79818,
-    "acc_std": 0.00113,
+    "auc_std": 0.00028,
+    "acc": 0.82327,
+    "acc_std": 0.00089,
     "notes": null
   },
   {
     "model": "HiTSKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.81962,
-    "auc_std": 0.000976,
-    "acc": 0.80988,
-    "acc_std": 0.000669,
+    "auc": 0.81915,
+    "auc_std": 0.000789,
+    "acc": 0.80971,
+    "acc_std": 0.001034,
     "notes": null
   },
   {
-    "model": "csKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.81942,
-    "auc_std": 0.003237,
-    "acc": 0.79748,
-    "acc_std": 0.002153,
-    "notes": null
-  },
-  {
-    "model": "GIKT",
+    "model": "CL4KT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.8194,
-    "auc_std": 0.000917,
-    "acc": 0.82414,
-    "acc_std": 0.000559,
+    "auc": 0.81865,
+    "auc_std": 0.000372,
+    "acc": 0.82315,
+    "acc_std": 0.000272,
     "notes": null
   },
   {
-    "model": "csKT",
+    "model": "extraKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81815,
+    "auc_std": 0.001595,
+    "acc": 0.82273,
+    "acc_std": 0.000569,
+    "notes": null
+  },
+  {
+    "model": "ReKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.81918,
-    "auc_std": 0.000993,
-    "acc": 0.85084,
-    "acc_std": 0.000313,
+    "auc": 0.81815,
+    "auc_std": 0.00053,
+    "acc": 0.85503,
+    "acc_std": 0.000329,
     "notes": null
   },
   {
     "model": "RobustKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.819,
-    "auc_std": 0.002694,
-    "acc": 0.8495,
-    "acc_std": 0.001366,
+    "auc": 0.8181,
+    "auc_std": 0.0004,
+    "acc": 0.8535,
+    "acc_std": 0.001381,
+    "notes": null
+  },
+  {
+    "model": "AKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.8176,
+    "auc_std": 0.001828,
+    "acc": 0.82152,
+    "acc_std": 0.001145,
+    "notes": null
+  },
+  {
+    "model": "DTransformer",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81749,
+    "auc_std": 0.001796,
+    "acc": 0.80008,
+    "acc_std": 0.001324,
+    "notes": null
+  },
+  {
+    "model": "GIKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81746,
+    "auc_std": 0.001422,
+    "acc": 0.8216,
+    "acc_std": 0.000975,
+    "notes": null
+  },
+  {
+    "model": "simpleKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81694,
+    "auc_std": 0.000626,
+    "acc": 0.8213,
+    "acc_std": 0.000868,
     "notes": null
   },
   {
     "model": "stableKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.81896,
-    "auc_std": 0.000814,
-    "acc": 0.85084,
-    "acc_std": 0.000527,
+    "auc": 0.81682,
+    "auc_std": 0.000431,
+    "acc": 0.85354,
+    "acc_std": 0.000422,
     "notes": null
   },
   {
-    "model": "ATDKT",
-    "dataset": "Algebra2005",
+    "model": "KeenKT",
+    "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.81844,
-    "auc_std": 0.00077,
-    "acc": 0.80906,
-    "acc_std": 0.001477,
+    "auc": 0.81658,
+    "auc_std": 0.001143,
+    "acc": 0.82117,
+    "acc_std": 0.000831,
     "notes": null
   },
   {
-    "model": "QIKT",
-    "dataset": "Algebra2005",
+    "model": "extraKT",
+    "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.81798,
-    "auc_std": 0.00089,
-    "acc": 0.8123,
-    "acc_std": 0.000941,
+    "auc": 0.81655,
+    "auc_std": 0.001022,
+    "acc": 0.8532,
+    "acc_std": 0.00052,
+    "notes": null
+  },
+  {
+    "model": "FoLibiKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81633,
+    "auc_std": 0.001986,
+    "acc": 0.82084,
+    "acc_std": 0.001164,
     "notes": null
   },
   {
     "model": "UKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.81794,
-    "auc_std": 0.00117,
-    "acc": 0.84678,
-    "acc_std": 0.00082,
+    "auc": 0.8162,
+    "auc_std": 0.000749,
+    "acc": 0.85106,
+    "acc_std": 0.001737,
+    "notes": null
+  },
+  {
+    "model": "csKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.81608,
+    "auc_std": 0.000386,
+    "acc": 0.85339,
+    "acc_std": 0.000457,
+    "notes": null
+  },
+  {
+    "model": "DyGKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81592,
+    "auc_std": 0.001926,
+    "acc": 0.82018,
+    "acc_std": 0.001379,
+    "notes": null
+  },
+  {
+    "model": "AKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.81566,
+    "auc_std": 0.001231,
+    "acc": 0.85285,
+    "acc_std": 0.00075,
+    "notes": null
+  },
+  {
+    "model": "DKT+",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81564,
+    "auc_std": 0.000694,
+    "acc": 0.80529,
+    "acc_std": 0.001392,
+    "notes": null
+  },
+  {
+    "model": "DTransformer",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81548,
+    "auc_std": 0.002391,
+    "acc": 0.82023,
+    "acc_std": 0.000694,
+    "notes": null
+  },
+  {
+    "model": "TFKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.81525,
+    "auc_std": 0.00031,
+    "acc": 0.85304,
+    "acc_std": 0.000395,
     "notes": null
   },
   {
     "model": "MIKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.81764,
-    "auc_std": 0.000456,
-    "acc": 0.8514,
-    "acc_std": 0.000265,
-    "notes": null
-  },
-  {
-    "model": "extraKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.81696,
-    "auc_std": 0.000888,
-    "acc": 0.84916,
-    "acc_std": 0.000847,
-    "notes": null
-  },
-  {
-    "model": "UKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.81642,
-    "auc_std": 0.001001,
-    "acc": 0.7893,
-    "acc_std": 0.002861,
-    "notes": null
-  },
-  {
-    "model": "AKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.81626,
-    "auc_std": 0.002315,
-    "acc": 0.84838,
-    "acc_std": 0.002066,
-    "notes": null
-  },
-  {
-    "model": "simpleKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.8158,
-    "auc_std": 0.001575,
-    "acc": 0.8216,
-    "acc_std": 0.000943,
-    "notes": null
-  },
-  {
-    "model": "ClusterKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.81568,
-    "auc_std": 0.003189,
-    "acc": 0.80132,
-    "acc_std": 0.002653,
-    "notes": null
-  },
-  {
-    "model": "FlucKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81556,
-    "auc_std": 0.002307,
-    "acc": 0.81804,
-    "acc_std": 0.003297,
+    "auc": 0.81481,
+    "auc_std": 0.000521,
+    "acc": 0.85415,
+    "acc_std": 0.00036,
     "notes": null
   },
   {
     "model": "simpleKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.81492,
-    "auc_std": 0.000968,
-    "acc": 0.84902,
-    "acc_std": 0.000497,
-    "notes": null
-  },
-  {
-    "model": "FoLibiKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.8147,
-    "auc_std": 0.000778,
-    "acc": 0.82014,
-    "acc_std": 0.000885,
-    "notes": null
-  },
-  {
-    "model": "FlucKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.8146,
-    "auc_std": 0.006963,
-    "acc": 0.79844,
-    "acc_std": 0.005299,
-    "notes": null
-  },
-  {
-    "model": "FA-KT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.8146,
-    "auc_std": 0.003373,
-    "acc": 0.7914,
-    "acc_std": 0.002695,
-    "notes": null
-  },
-  {
-    "model": "FA-KT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.81448,
-    "auc_std": 0.000823,
-    "acc": 0.84726,
-    "acc_std": 0.001133,
-    "notes": null
-  },
-  {
-    "model": "extraKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81408,
-    "auc_std": 0.002089,
-    "acc": 0.82138,
-    "acc_std": 0.002963,
-    "notes": null
-  },
-  {
-    "model": "CIKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.8140028,
-    "auc_std": 0.001129,
-    "acc": 0.805334,
-    "acc_std": 0.000921,
-    "notes": null
-  },
-  {
-    "model": "AKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81356,
-    "auc_std": 0.004826,
-    "acc": 0.82182,
-    "acc_std": 0.00203,
-    "notes": null
-  },
-  {
-    "model": "MCSKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.8134,
-    "auc_std": 0.000837,
-    "acc": 0.84736,
-    "acc_std": 0.000643,
-    "notes": null
-  },
-  {
-    "model": "ATDKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81252,
-    "auc_std": 0.001003,
-    "acc": 0.81862,
-    "acc_std": 0.001215,
-    "notes": null
-  },
-  {
-    "model": "GIKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.81244,
-    "auc_std": 0.000971,
-    "acc": 0.8475,
-    "acc_std": 0.000762,
-    "notes": null
-  },
-  {
-    "model": "MCSKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.81234,
-    "auc_std": 0.000904,
-    "acc": 0.78778,
-    "acc_std": 0.002822,
-    "notes": null
-  },
-  {
-    "model": "DTransformer",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.81212,
-    "auc_std": 0.00219,
-    "acc": 0.84658,
-    "acc_std": 0.003364,
-    "notes": null
-  },
-  {
-    "model": "sparseKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81158,
-    "auc_std": 0.000576,
-    "acc": 0.82112,
-    "acc_std": 0.000295,
-    "notes": null
-  },
-  {
-    "model": "FlucKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.81154,
-    "auc_std": 0.001701,
-    "acc": 0.85214,
-    "acc_std": 0.000796,
-    "notes": null
-  },
-  {
-    "model": "DenoiseKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81116,
-    "auc_std": 0.000513,
-    "acc": 0.81964,
-    "acc_std": 0.001218,
-    "notes": null
-  },
-  {
-    "model": "DisKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.81078,
-    "auc_std": 0.000455,
-    "acc": 0.82126,
-    "acc_std": 0.001254,
-    "notes": null
-  },
-  {
-    "model": "extraKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.8106,
-    "auc_std": 0.004469,
-    "acc": 0.78862,
-    "acc_std": 0.001778,
-    "notes": null
-  },
-  {
-    "model": "DKT2",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.81024,
-    "auc_std": 0.001367,
-    "acc": 0.80224,
-    "acc_std": 0.000365,
-    "notes": null
-  },
-  {
-    "model": "BDGKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.8093574,
-    "auc_std": 0.001268,
-    "acc": 0.8204622,
-    "acc_std": 0.00061,
-    "notes": null
-  },
-  {
-    "model": "DTransformer",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.80932,
-    "auc_std": 0.001668,
-    "acc": 0.82032,
-    "acc_std": 0.001268,
-    "notes": null
-  },
-  {
-    "model": "ATDKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.8092,
-    "auc_std": 0.000339,
-    "acc": 0.8522,
-    "acc_std": 0.000339,
-    "notes": null
-  },
-  {
-    "model": "IEKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.80886,
-    "auc_std": 0.00076,
-    "acc": 0.82146,
-    "acc_std": 0.001226,
+    "auc": 0.81393,
+    "auc_std": 0.000452,
+    "acc": 0.85256,
+    "acc_std": 0.000438,
     "notes": null
   },
   {
     "model": "FoLibiKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.80852,
-    "auc_std": 0.000983,
-    "acc": 0.8497,
-    "acc_std": 0.00086,
+    "auc": 0.81355,
+    "auc_std": 0.002886,
+    "acc": 0.85139,
+    "acc_std": 0.001606,
     "notes": null
   },
   {
-    "model": "sparseKT",
+    "model": "FlucKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.8085,
-    "auc_std": 0.000962,
-    "acc": 0.847,
-    "acc_std": 0.000453,
+    "auc": 0.81258,
+    "auc_std": 0.002156,
+    "acc": 0.85101,
+    "acc_std": 0.00142,
+    "notes": null
+  },
+  {
+    "model": "DKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81249,
+    "auc_std": 0.00028,
+    "acc": 0.82,
+    "acc_std": 0.000208,
     "notes": null
   },
   {
     "model": "SKVMN",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.80848,
-    "auc_std": 0.002239,
-    "acc": 0.79942,
-    "acc_std": 0.002568,
+    "auc": 0.81228,
+    "auc_std": 0.00132,
+    "acc": 0.80215,
+    "acc_std": 0.002034,
     "notes": null
   },
   {
-    "model": "AKT",
+    "model": "DKVMN",
     "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81214,
+    "auc_std": 0.00101,
+    "acc": 0.80635,
+    "acc_std": 0.000585,
+    "notes": null
+  },
+  {
+    "model": "DGMKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81153,
+    "auc_std": 0.003014,
+    "acc": 0.80106,
+    "acc_std": 0.00293,
+    "notes": null
+  },
+  {
+    "model": "Deep-IRT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81092,
+    "auc_std": 0.001413,
+    "acc": 0.80616,
+    "acc_std": 0.001137,
+    "notes": null
+  },
+  {
+    "model": "DKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81066,
+    "auc_std": 0.000562,
+    "acc": 0.80605,
+    "acc_std": 0.000954,
+    "notes": null
+  },
+  {
+    "model": "DKVMN",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.81061,
+    "auc_std": 0.000633,
+    "acc": 0.81961,
+    "acc_std": 0.00043,
+    "notes": null
+  },
+  {
+    "model": "GIKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80977,
+    "auc_std": 0.000659,
+    "acc": 0.85133,
+    "acc_std": 0.000241,
+    "notes": null
+  },
+  {
+    "model": "Deep-IRT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.80966,
+    "auc_std": 0.000228,
+    "acc": 0.81898,
+    "acc_std": 0.000336,
+    "notes": null
+  },
+  {
+    "model": "KQN",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.80924,
+    "auc_std": 0.000857,
+    "acc": 0.80193,
+    "acc_std": 0.00097,
+    "notes": null
+  },
+  {
+    "model": "ATDKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80914,
+    "auc_std": 0.000642,
+    "acc": 0.85237,
+    "acc_std": 0.000698,
+    "notes": null
+  },
+  {
+    "model": "sparseKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.80861,
+    "auc_std": 0.000371,
+    "acc": 0.81861,
+    "acc_std": 0.000384,
+    "notes": null
+  },
+  {
+    "model": "DTransformer",
+    "dataset": "Bridge2006",
     "protocol": "unified",
     "auc": 0.80846,
-    "auc_std": 0.005527,
-    "acc": 0.79092,
-    "acc_std": 0.003366,
+    "auc_std": 0.000472,
+    "acc": 0.85182,
+    "acc_std": 0.000593,
     "notes": null
   },
   {
-    "model": "simpleKT",
+    "model": "IEKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.80832,
+    "auc_std": 0.002193,
+    "acc": 0.81821,
+    "acc_std": 0.001002,
+    "notes": null
+  },
+  {
+    "model": "SKVMN",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.8083,
+    "auc_std": 0.000461,
+    "acc": 0.81778,
+    "acc_std": 0.000225,
+    "notes": null
+  },
+  {
+    "model": "sparseKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.80842,
-    "auc_std": 0.001395,
-    "acc": 0.78936,
-    "acc_std": 0.002314,
+    "auc": 0.80821,
+    "auc_std": 0.003823,
+    "acc": 0.79993,
+    "acc_std": 0.002125,
     "notes": null
   },
   {
@@ -1460,43 +1520,63 @@
     "notes": "随机采样2500个学生"
   },
   {
+    "model": "GRKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.80794,
+    "auc_std": 0.001208,
+    "acc": 0.81843,
+    "acc_std": 0.000304,
+    "notes": null
+  },
+  {
+    "model": "DisKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.80721,
+    "auc_std": 0.001975,
+    "acc": 0.81166,
+    "acc_std": 0.010123,
+    "notes": null
+  },
+  {
     "model": "DisKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.808,
-    "auc_std": 0.00049,
-    "acc": 0.84586,
-    "acc_std": 0.001238,
+    "auc": 0.80705,
+    "auc_std": 0.000521,
+    "acc": 0.84942,
+    "acc_std": 0.001147,
     "notes": null
   },
   {
-    "model": "DGMKT",
+    "model": "DenoiseKT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.80686,
-    "auc_std": 0.000876,
-    "acc": 0.81778,
-    "acc_std": 0.000965,
+    "auc": 0.80655,
+    "auc_std": 0.000882,
+    "acc": 0.81279,
+    "acc_std": 0.005554,
     "notes": null
   },
   {
-    "model": "DKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.80562,
-    "auc_std": 0.000614,
-    "acc": 0.81712,
-    "acc_std": 0.000268,
-    "notes": null
-  },
-  {
-    "model": "DGMKT",
+    "model": "sparseKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.80544,
-    "auc_std": 0.000876,
-    "acc": 0.84732,
-    "acc_std": 0.000268,
+    "auc": 0.80622,
+    "auc_std": 0.000225,
+    "acc": 0.85103,
+    "acc_std": 0.000447,
+    "notes": null
+  },
+  {
+    "model": "DKT+",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.80535,
+    "auc_std": 0.000398,
+    "acc": 0.81495,
+    "acc_std": 0.000508,
     "notes": null
   },
   {
@@ -1510,33 +1590,83 @@
     "notes": "随机采样2500个学生"
   },
   {
+    "model": "QIKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80427,
+    "auc_std": 0.000434,
+    "acc": 0.84993,
+    "acc_std": 0.000267,
+    "notes": null
+  },
+  {
+    "model": "DyGKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80375,
+    "auc_std": 0.000601,
+    "acc": 0.85104,
+    "acc_std": 0.000247,
+    "notes": null
+  },
+  {
+    "model": "CL4KT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80368,
+    "auc_std": 0.000505,
+    "acc": 0.85245,
+    "acc_std": 0.000462,
+    "notes": null
+  },
+  {
+    "model": "HawkesKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80367,
+    "auc_std": 0.002611,
+    "acc": 0.85171,
+    "acc_std": 0.000255,
+    "notes": null
+  },
+  {
+    "model": "GKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80365,
+    "auc_std": 0.001002,
+    "acc": 0.85213,
+    "acc_std": 0.00028,
+    "notes": null
+  },
+  {
+    "model": "KeenKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80357,
+    "auc_std": 0.000805,
+    "acc": 0.84917,
+    "acc_std": 0.001356,
+    "notes": null
+  },
+  {
     "model": "DenoiseKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.80328,
-    "auc_std": 0.000789,
-    "acc": 0.84408,
-    "acc_std": 0.000709,
+    "auc": 0.80338,
+    "auc_std": 0.000723,
+    "acc": 0.84844,
+    "acc_std": 0.001092,
     "notes": null
   },
   {
-    "model": "ClusterKT",
-    "dataset": "Algebra2006",
+    "model": "ATKT",
+    "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.80324,
-    "auc_std": 0.002911,
-    "acc": 0.81558,
-    "acc_std": 0.001276,
-    "notes": null
-  },
-  {
-    "model": "DKVMN",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.80318,
-    "auc_std": 0.000955,
-    "acc": 0.81692,
-    "acc_std": 0.001117,
+    "auc": 0.80336,
+    "auc_std": 0.002398,
+    "acc": 0.79911,
+    "acc_std": 0.001869,
     "notes": null
   },
   {
@@ -1550,113 +1680,73 @@
     "notes": null
   },
   {
+    "model": "GRKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.80219,
+    "auc_std": 0.000872,
+    "acc": 0.84969,
+    "acc_std": 0.000412,
+    "notes": null
+  },
+  {
     "model": "DKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.8024,
-    "auc_std": 0.000604,
-    "acc": 0.84638,
-    "acc_std": 0.000164,
+    "auc": 0.80189,
+    "auc_std": 0.000387,
+    "acc": 0.8511,
+    "acc_std": 0.000435,
     "notes": null
   },
   {
-    "model": "Deep-IRT",
+    "model": "KQN",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.8023,
-    "auc_std": 0.001177,
-    "acc": 0.81628,
-    "acc_std": 0.000497,
-    "notes": null
-  },
-  {
-    "model": "DKT+",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.8021456,
-    "auc_std": 0.000499,
-    "acc": 0.7938952,
-    "acc_std": 0.000605,
+    "auc": 0.80151,
+    "auc_std": 0.000579,
+    "acc": 0.81544,
+    "acc_std": 0.000192,
     "notes": null
   },
   {
     "model": "CIKT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.8018808,
-    "auc_std": 0.000865,
-    "acc": 0.8168616,
-    "acc_std": 0.001118,
+    "auc": 0.80094,
+    "auc_std": 0.00174,
+    "acc": 0.81376,
+    "acc_std": 0.003941,
     "notes": null
   },
   {
-    "model": "DGMKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.80178,
-    "auc_std": 0.002137,
-    "acc": 0.78898,
-    "acc_std": 0.003114,
-    "notes": null
-  },
-  {
-    "model": "DKT+",
+    "model": "ATKT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.8011958,
-    "auc_std": 0.000316,
-    "acc": 0.8145032,
-    "acc_std": 0.000235,
+    "auc": 0.80078,
+    "auc_std": 0.000291,
+    "acc": 0.81547,
+    "acc_std": 0.000121,
+    "notes": null
+  },
+  {
+    "model": "DAGKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.79971,
+    "auc_std": 0.001226,
+    "acc": 0.79875,
+    "acc_std": 0.004804,
     "notes": null
   },
   {
     "model": "DKVMN",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.80092,
-    "auc_std": 0.000653,
-    "acc": 0.84634,
-    "acc_std": 0.000288,
-    "notes": null
-  },
-  {
-    "model": "ATKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.80068,
-    "auc_std": 0.00108,
-    "acc": 0.79604,
-    "acc_std": 0.001074,
-    "notes": null
-  },
-  {
-    "model": "Deep-IRT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.80054,
-    "auc_std": 0.000416,
-    "acc": 0.84618,
-    "acc_std": 0.000148,
-    "notes": null
-  },
-  {
-    "model": "SKVMN",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.80018,
-    "auc_std": 0.00092,
-    "acc": 0.81252,
-    "acc_std": 0.000926,
-    "notes": null
-  },
-  {
-    "model": "IEKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.79992,
-    "auc_std": 0.000217,
-    "acc": 0.84476,
-    "acc_std": 0.000971,
+    "auc": 0.79958,
+    "auc_std": 0.000503,
+    "acc": 0.85092,
+    "acc_std": 0.000254,
     "notes": null
   },
   {
@@ -1670,33 +1760,13 @@
     "notes": null
   },
   {
-    "model": "DTransformer",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.7987,
-    "auc_std": 0.004529,
-    "acc": 0.7786,
-    "acc_std": 0.006652,
-    "notes": null
-  },
-  {
-    "model": "PSKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.79838,
-    "auc_std": 0.007758,
-    "acc": 0.79716,
-    "acc_std": 0.005439,
-    "notes": null
-  },
-  {
-    "model": "DKT+",
+    "model": "Deep-IRT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.7981514,
-    "auc_std": 0.000421,
-    "acc": 0.8442798,
-    "acc_std": 0.000482,
+    "auc": 0.79897,
+    "auc_std": 0.000517,
+    "acc": 0.8505,
+    "acc_std": 0.000226,
     "notes": null
   },
   {
@@ -1710,6 +1780,16 @@
     "notes": null
   },
   {
+    "model": "QIKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.79808,
+    "auc_std": 0.000832,
+    "acc": 0.81863,
+    "acc_std": 0.000421,
+    "notes": null
+  },
+  {
     "model": "ABKT",
     "dataset": "ASSISTments09",
     "protocol": "model_specific",
@@ -1720,13 +1800,13 @@
     "notes": null
   },
   {
-    "model": "DKT2",
-    "dataset": "Algebra2006",
+    "model": "DKT+",
+    "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.79792,
-    "auc_std": 0.00127,
-    "acc": 0.81562,
-    "acc_std": 0.000606,
+    "auc": 0.79799,
+    "auc_std": 0.000496,
+    "acc": 0.84912,
+    "acc_std": 0.000189,
     "notes": null
   },
   {
@@ -1747,6 +1827,16 @@
     "auc_std": 0.001293,
     "acc": 0.72804,
     "acc_std": 0.001462,
+    "notes": null
+  },
+  {
+    "model": "SKVMN",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.79755,
+    "auc_std": 0.000459,
+    "acc": 0.85018,
+    "acc_std": 0.000294,
     "notes": null
   },
   {
@@ -1780,16 +1870,6 @@
     "notes": null
   },
   {
-    "model": "DKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.79742,
-    "auc_std": 0.003422,
-    "acc": 0.79624,
-    "acc_std": 0.002864,
-    "notes": null
-  },
-  {
     "model": "stableKT",
     "dataset": "NIPS2020_t34",
     "protocol": "unified",
@@ -1800,53 +1880,13 @@
     "notes": null
   },
   {
-    "model": "DKVMN",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.79706,
-    "auc_std": 0.00295,
-    "acc": 0.78906,
-    "acc_std": 0.004191,
-    "notes": null
-  },
-  {
-    "model": "SKVMN",
+    "model": "IEKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.79696,
-    "auc_std": 0.001585,
-    "acc": 0.85012,
-    "acc_std": 0.000192,
-    "notes": null
-  },
-  {
-    "model": "Deep-IRT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.79694,
-    "auc_std": 0.002226,
-    "acc": 0.79048,
-    "acc_std": 0.002815,
-    "notes": null
-  },
-  {
-    "model": "GKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.79658,
-    "auc_std": 0.00379,
-    "acc": 0.78996,
-    "acc_std": 0.004497,
-    "notes": null
-  },
-  {
-    "model": "DAGKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.79624,
-    "auc_std": 0.004158,
-    "acc": 0.7916,
-    "acc_std": 0.006076,
+    "auc": 0.79591,
+    "auc_std": 0.000847,
+    "acc": 0.8466,
+    "acc_std": 0.002966,
     "notes": null
   },
   {
@@ -1857,26 +1897,6 @@
     "auc_std": 0.00039,
     "acc": 0.72736,
     "acc_std": 0.000451,
-    "notes": null
-  },
-  {
-    "model": "BDGKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.7954326,
-    "auc_std": 0.001893,
-    "acc": 0.8420226,
-    "acc_std": 0.000912,
-    "notes": null
-  },
-  {
-    "model": "KQN",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.7952,
-    "auc_std": 0.000771,
-    "acc": 0.84464,
-    "acc_std": 0.000456,
     "notes": null
   },
   {
@@ -1900,16 +1920,6 @@
     "notes": null
   },
   {
-    "model": "KQN",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.79498,
-    "auc_std": 0.00076,
-    "acc": 0.81338,
-    "acc_std": 0.00061,
-    "notes": null
-  },
-  {
     "model": "MCSKT",
     "dataset": "NIPS2020_t34",
     "protocol": "unified",
@@ -1921,12 +1931,12 @@
   },
   {
     "model": "KQN",
-    "dataset": "Algebra2005",
+    "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.79434,
-    "auc_std": 0.000611,
-    "acc": 0.78948,
-    "acc_std": 0.001156,
+    "auc": 0.79438,
+    "auc_std": 0.000771,
+    "acc": 0.84895,
+    "acc_std": 0.000251,
     "notes": null
   },
   {
@@ -1960,6 +1970,16 @@
     "notes": null
   },
   {
+    "model": "ASIKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.79413,
+    "auc_std": 0.003949,
+    "acc": 0.79144,
+    "acc_std": 0.003346,
+    "notes": null
+  },
+  {
     "model": "ReKT",
     "dataset": "ASSISTments17",
     "protocol": "unified",
@@ -1977,16 +1997,6 @@
     "auc_std": 0.000573,
     "acc": 0.72562,
     "acc_std": 0.000614,
-    "notes": null
-  },
-  {
-    "model": "ClusterKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.79338,
-    "auc_std": 0.003274,
-    "acc": 0.84316,
-    "acc_std": 0.001472,
     "notes": null
   },
   {
@@ -2090,6 +2100,16 @@
     "notes": null
   },
   {
+    "model": "MocKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.79254,
+    "auc_std": 0.001426,
+    "acc": 0.814,
+    "acc_std": 0.002943,
+    "notes": null
+  },
+  {
     "model": "HiTSKT",
     "dataset": "NIPS2020_t34",
     "protocol": "unified",
@@ -2097,36 +2117,6 @@
     "auc_std": 0.000255,
     "acc": 0.72264,
     "acc_std": 0.000654,
-    "notes": null
-  },
-  {
-    "model": "DKT2",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.7924,
-    "auc_std": 0.002706,
-    "acc": 0.84186,
-    "acc_std": 0.00059,
-    "notes": null
-  },
-  {
-    "model": "ATKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.7921,
-    "auc_std": 0.000485,
-    "acc": 0.81144,
-    "acc_std": 0.000378,
-    "notes": null
-  },
-  {
-    "model": "HiTSKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.79196,
-    "auc_std": 0.000723,
-    "acc": 0.80688,
-    "acc_std": 0.001519,
     "notes": null
   },
   {
@@ -2160,6 +2150,16 @@
     "notes": null
   },
   {
+    "model": "HiTSKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.79184,
+    "auc_std": 0.000689,
+    "acc": 0.80761,
+    "acc_std": 0.002021,
+    "notes": null
+  },
+  {
     "model": "MCKT",
     "dataset": "NIPS2020_t34",
     "protocol": "unified",
@@ -2177,6 +2177,16 @@
     "auc_std": 0.002788,
     "acc": 0.72434,
     "acc_std": 0.002964,
+    "notes": null
+  },
+  {
+    "model": "Mamba4KT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.79164,
+    "auc_std": 0.002601,
+    "acc": 0.79329,
+    "acc_std": 0.001425,
     "notes": null
   },
   {
@@ -2240,16 +2250,6 @@
     "notes": null
   },
   {
-    "model": "ATKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.7908,
-    "auc_std": 0.000967,
-    "acc": 0.84922,
-    "acc_std": 0.000164,
-    "notes": null
-  },
-  {
     "model": "TCKT",
     "dataset": "ASSISTments17",
     "protocol": "unified",
@@ -2260,13 +2260,13 @@
     "notes": null
   },
   {
-    "model": "Mamba4KT",
+    "model": "ATKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.79052,
-    "auc_std": 0.001475,
-    "acc": 0.84518,
-    "acc_std": 0.001178,
+    "auc": 0.79066,
+    "auc_std": 0.000719,
+    "acc": 0.84897,
+    "acc_std": 0.000212,
     "notes": null
   },
   {
@@ -2277,6 +2277,16 @@
     "auc_std": 0.000409,
     "acc": 0.81492,
     "acc_std": 0.000192,
+    "notes": null
+  },
+  {
+    "model": "SAKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.7899,
+    "auc_std": 0.003065,
+    "acc": 0.79229,
+    "acc_std": 0.001779,
     "notes": null
   },
   {
@@ -2320,13 +2330,13 @@
     "notes": null
   },
   {
-    "model": "SGKT",
+    "model": "MocKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
-    "auc": 0.78954,
-    "auc_std": 0.002476,
-    "acc": 0.79368,
-    "acc_std": 0.003009,
+    "auc": 0.78919,
+    "auc_std": 0.00623,
+    "acc": 0.79141,
+    "acc_std": 0.001169,
     "notes": null
   },
   {
@@ -2380,6 +2390,16 @@
     "notes": "随机采样5000个学生"
   },
   {
+    "model": "SAINT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.7865,
+    "auc_std": 0.001135,
+    "acc": 0.8094,
+    "acc_std": 0.000884,
+    "notes": null
+  },
+  {
     "model": "GRKT",
     "dataset": "NIPS2020_t34",
     "protocol": "unified",
@@ -2417,6 +2437,16 @@
     "auc_std": 0.001059,
     "acc": 0.7308,
     "acc_std": 0.000943,
+    "notes": null
+  },
+  {
+    "model": "SGKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.78554,
+    "auc_std": 0.00109,
+    "acc": 0.84478,
+    "acc_std": 0.000778,
     "notes": null
   },
   {
@@ -2530,16 +2560,6 @@
     "notes": "随机采样5000个学生"
   },
   {
-    "model": "sparseKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.7837,
-    "auc_std": 0.002173,
-    "acc": 0.7784,
-    "acc_std": 0.004077,
-    "notes": null
-  },
-  {
     "model": "MIKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -2557,26 +2577,6 @@
     "auc_std": 0.00073,
     "acc": 0.72784,
     "acc_std": 0.00171,
-    "notes": null
-  },
-  {
-    "model": "HiTSKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.78324,
-    "auc_std": 0.000404,
-    "acc": 0.83452,
-    "acc_std": 0.001441,
-    "notes": null
-  },
-  {
-    "model": "Mamba4KT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.78318,
-    "auc_std": 0.002791,
-    "acc": 0.79192,
-    "acc_std": 0.002566,
     "notes": null
   },
   {
@@ -2607,6 +2607,16 @@
     "auc_std": 0.000324,
     "acc": 0.76164,
     "acc_std": 0.000518,
+    "notes": null
+  },
+  {
+    "model": "HiTSKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.78287,
+    "auc_std": 0.000596,
+    "acc": 0.83463,
+    "acc_std": 0.001457,
     "notes": null
   },
   {
@@ -2700,16 +2710,6 @@
     "notes": null
   },
   {
-    "model": "Mamba4KT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.78086,
-    "auc_std": 0.001869,
-    "acc": 0.80706,
-    "acc_std": 0.002049,
-    "notes": null
-  },
-  {
     "model": "stableKT",
     "dataset": "ASSISTments09",
     "protocol": "unified",
@@ -2770,16 +2770,6 @@
     "notes": null
   },
   {
-    "model": "sparseKT",
-    "dataset": "Slepemapy",
-    "protocol": "unified",
-    "auc": 0.7801,
-    "auc_std": 0.000387,
-    "acc": 0.81198,
-    "acc_std": 0.000179,
-    "notes": null
-  },
-  {
     "model": "MTKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -2787,6 +2777,16 @@
     "auc_std": 0.000235,
     "acc": 0.75902,
     "acc_std": 0.001281,
+    "notes": null
+  },
+  {
+    "model": "sparseKT",
+    "dataset": "Slepemapy",
+    "protocol": "unified",
+    "auc": 0.7801,
+    "auc_std": 0.000387,
+    "acc": 0.81198,
+    "acc_std": 0.000179,
     "notes": null
   },
   {
@@ -2940,16 +2940,6 @@
     "notes": null
   },
   {
-    "model": "SGKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.77828,
-    "auc_std": 0.002809,
-    "acc": 0.8413,
-    "acc_std": 0.000539,
-    "notes": null
-  },
-  {
     "model": "stableKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -2970,16 +2960,6 @@
     "notes": "随机采样5000个学生"
   },
   {
-    "model": "LPKT",
-    "dataset": "ASSISTments12",
-    "protocol": "unified",
-    "auc": 0.77804,
-    "auc_std": 0.000134,
-    "acc": 0.7596,
-    "acc_std": 0.0004,
-    "notes": null
-  },
-  {
     "model": "GIKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -2987,6 +2967,16 @@
     "auc_std": 0.000462,
     "acc": 0.75892,
     "acc_std": 0.000432,
+    "notes": null
+  },
+  {
+    "model": "LPKT",
+    "dataset": "ASSISTments12",
+    "protocol": "unified",
+    "auc": 0.77804,
+    "auc_std": 0.000134,
+    "acc": 0.7596,
+    "acc_std": 0.0004,
     "notes": null
   },
   {
@@ -3010,16 +3000,6 @@
     "notes": null
   },
   {
-    "model": "SGKT",
-    "dataset": "Slepemapy",
-    "protocol": "unified",
-    "auc": 0.77786,
-    "auc_std": 0.000114,
-    "acc": 0.81208,
-    "acc_std": 8.4e-05,
-    "notes": null
-  },
-  {
     "model": "TCKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -3027,6 +3007,16 @@
     "auc_std": 0.000513,
     "acc": 0.75982,
     "acc_std": 0.000581,
+    "notes": null
+  },
+  {
+    "model": "SGKT",
+    "dataset": "Slepemapy",
+    "protocol": "unified",
+    "auc": 0.77786,
+    "auc_std": 0.000114,
+    "acc": 0.81208,
+    "acc_std": 8.4e-05,
     "notes": null
   },
   {
@@ -3060,16 +3050,6 @@
     "notes": null
   },
   {
-    "model": "PSKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.77774,
-    "auc_std": 0.003601,
-    "acc": 0.83904,
-    "acc_std": 0.002378,
-    "notes": null
-  },
-  {
     "model": "LBKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -3100,16 +3080,6 @@
     "notes": null
   },
   {
-    "model": "QIKT",
-    "dataset": "Slepemapy",
-    "protocol": "unified",
-    "auc": 0.77734,
-    "auc_std": 0.000195,
-    "acc": 0.81216,
-    "acc_std": 5.5e-05,
-    "notes": null
-  },
-  {
     "model": "DKT",
     "dataset": "Slepemapy",
     "protocol": "unified",
@@ -3117,6 +3087,16 @@
     "auc_std": 0.000114,
     "acc": 0.81096,
     "acc_std": 0.000114,
+    "notes": null
+  },
+  {
+    "model": "QIKT",
+    "dataset": "Slepemapy",
+    "protocol": "unified",
+    "auc": 0.77734,
+    "auc_std": 0.000195,
+    "acc": 0.81216,
+    "acc_std": 5.5e-05,
     "notes": null
   },
   {
@@ -3143,10 +3123,10 @@
     "model": "SAKT",
     "dataset": "Algebra2006",
     "protocol": "unified",
-    "auc": 0.77694,
-    "auc_std": 0.00123,
-    "acc": 0.8079,
-    "acc_std": 0.001277,
+    "auc": 0.77685,
+    "auc_std": 0.001606,
+    "acc": 0.80639,
+    "acc_std": 0.000814,
     "notes": null
   },
   {
@@ -3177,6 +3157,16 @@
     "auc_std": 0.001234,
     "acc": 0.72388,
     "acc_std": 0.001817,
+    "notes": null
+  },
+  {
+    "model": "SGKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.77627,
+    "auc_std": 0.006038,
+    "acc": 0.8086,
+    "acc_std": 0.00046,
     "notes": null
   },
   {
@@ -3250,16 +3240,6 @@
     "notes": null
   },
   {
-    "model": "MCKT",
-    "dataset": "Junyi2015",
-    "protocol": "unified",
-    "auc": 0.77572,
-    "auc_std": 0.000665,
-    "acc": 0.84714,
-    "acc_std": 0.00065,
-    "notes": "随机采样5000个学生"
-  },
-  {
     "model": "ClusterKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -3268,6 +3248,16 @@
     "acc": 0.75772,
     "acc_std": 0.000785,
     "notes": null
+  },
+  {
+    "model": "MCKT",
+    "dataset": "Junyi2015",
+    "protocol": "unified",
+    "auc": 0.77572,
+    "auc_std": 0.000665,
+    "acc": 0.84714,
+    "acc_std": 0.00065,
+    "notes": "随机采样5000个学生"
   },
   {
     "model": "DenoiseKT",
@@ -3310,16 +3300,6 @@
     "notes": null
   },
   {
-    "model": "DGEKT",
-    "dataset": "Junyi2015",
-    "protocol": "unified",
-    "auc": 0.7749,
-    "auc_std": 0.00086,
-    "acc": 0.84298,
-    "acc_std": 8.4e-05,
-    "notes": "随机采样5000个学生"
-  },
-  {
     "model": "DyGKT",
     "dataset": "ASSISTments17",
     "protocol": "unified",
@@ -3328,6 +3308,16 @@
     "acc": 0.72728,
     "acc_std": 0.004254,
     "notes": null
+  },
+  {
+    "model": "DGEKT",
+    "dataset": "Junyi2015",
+    "protocol": "unified",
+    "auc": 0.7749,
+    "auc_std": 0.00086,
+    "acc": 0.84298,
+    "acc_std": 8.4e-05,
+    "notes": "随机采样5000个学生"
   },
   {
     "model": "HGKT",
@@ -3410,13 +3400,13 @@
     "notes": "随机采样5000个学生"
   },
   {
-    "model": "DAGKT",
-    "dataset": "Bridge2006",
+    "model": "LPKT",
+    "dataset": "ASSISTments09",
     "protocol": "unified",
-    "auc": 0.77376,
-    "auc_std": 0.00218,
-    "acc": 0.82512,
-    "acc_std": 0.003032,
+    "auc": 0.77358,
+    "auc_std": 0.003227,
+    "acc": 0.7518,
+    "acc_std": 0.001095,
     "notes": null
   },
   {
@@ -3427,16 +3417,6 @@
     "auc_std": 0.00055,
     "acc": 0.7558,
     "acc_std": 0.000308,
-    "notes": null
-  },
-  {
-    "model": "LPKT",
-    "dataset": "ASSISTments09",
-    "protocol": "unified",
-    "auc": 0.77358,
-    "auc_std": 0.003227,
-    "acc": 0.7518,
-    "acc_std": 0.001095,
     "notes": null
   },
   {
@@ -3480,6 +3460,16 @@
     "notes": null
   },
   {
+    "model": "MCSKT",
+    "dataset": "ASSISTments09",
+    "protocol": "unified",
+    "auc": 0.77296,
+    "auc_std": 0.001927,
+    "acc": 0.74684,
+    "acc_std": 0.001029,
+    "notes": null
+  },
+  {
     "model": "DenoiseKT",
     "dataset": "Junyi2015",
     "protocol": "unified",
@@ -3490,13 +3480,13 @@
     "notes": "随机采样5000个学生"
   },
   {
-    "model": "MCSKT",
-    "dataset": "ASSISTments09",
+    "model": "SAINT",
+    "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.77296,
-    "auc_std": 0.001927,
-    "acc": 0.74684,
-    "acc_std": 0.001029,
+    "auc": 0.77223,
+    "auc_std": 0.001599,
+    "acc": 0.84112,
+    "acc_std": 0.002949,
     "notes": null
   },
   {
@@ -3670,6 +3660,16 @@
     "notes": null
   },
   {
+    "model": "PSKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.76986,
+    "auc_std": 0.011047,
+    "acc": 0.79827,
+    "acc_std": 0.017616,
+    "notes": null
+  },
+  {
     "model": "MTKT",
     "dataset": "ASSISTments09",
     "protocol": "unified",
@@ -3697,16 +3697,6 @@
     "auc_std": 0.000666,
     "acc": 0.75462,
     "acc_std": 0.000952,
-    "notes": null
-  },
-  {
-    "model": "SAKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.76954,
-    "auc_std": 0.002802,
-    "acc": 0.77176,
-    "acc_std": 0.002123,
     "notes": null
   },
   {
@@ -3830,13 +3820,13 @@
     "notes": null
   },
   {
-    "model": "CIKT",
+    "model": "MocKT",
     "dataset": "Bridge2006",
     "protocol": "unified",
-    "auc": 0.7677378,
-    "auc_std": 0.000908,
-    "acc": 0.8389432,
-    "acc_std": 0.000907,
+    "auc": 0.76781,
+    "auc_std": 0.00574,
+    "acc": 0.83872,
+    "acc_std": 0.005512,
     "notes": null
   },
   {
@@ -3850,6 +3840,16 @@
     "notes": "随机采样5000个学生"
   },
   {
+    "model": "CIKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.76743,
+    "auc_std": 0.003039,
+    "acc": 0.84314,
+    "acc_std": 0.000274,
+    "notes": null
+  },
+  {
     "model": "sparseKT",
     "dataset": "ASSISTments09",
     "protocol": "unified",
@@ -3857,6 +3857,16 @@
     "auc_std": 0.002465,
     "acc": 0.74284,
     "acc_std": 0.003676,
+    "notes": null
+  },
+  {
+    "model": "PSKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.76717,
+    "auc_std": 0.008923,
+    "acc": 0.83946,
+    "acc_std": 0.004035,
     "notes": null
   },
   {
@@ -3910,16 +3920,6 @@
     "notes": null
   },
   {
-    "model": "DAGKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.76616,
-    "auc_std": 0.004227,
-    "acc": 0.79798,
-    "acc_std": 0.013396,
-    "notes": null
-  },
-  {
     "model": "extraKT",
     "dataset": "Junyi2015",
     "protocol": "unified",
@@ -3950,6 +3950,16 @@
     "notes": null
   },
   {
+    "model": "DKTForget",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.76466,
+    "auc_std": 0.004434,
+    "acc": 0.79458,
+    "acc_std": 0.00182,
+    "notes": null
+  },
+  {
     "model": "sparseKT",
     "dataset": "Junyi2015",
     "protocol": "unified",
@@ -3958,16 +3968,6 @@
     "acc": 0.8433,
     "acc_std": 0.000339,
     "notes": "随机采样5000个学生"
-  },
-  {
-    "model": "SAKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.764,
-    "auc_std": 0.000954,
-    "acc": 0.83896,
-    "acc_std": 0.000477,
-    "notes": null
   },
   {
     "model": "CIKT",
@@ -4030,6 +4030,16 @@
     "notes": null
   },
   {
+    "model": "STHKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.76281,
+    "auc_std": 0.002064,
+    "acc": 0.78452,
+    "acc_std": 0.003414,
+    "notes": null
+  },
+  {
     "model": "ABKT",
     "dataset": "ASSISTments12",
     "protocol": "model_specific",
@@ -4077,6 +4087,16 @@
     "auc_std": 0.000391,
     "acc": 0.69806,
     "acc_std": 0.000365,
+    "notes": null
+  },
+  {
+    "model": "SAKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.76205,
+    "auc_std": 0.000634,
+    "acc": 0.84285,
+    "acc_std": 0.000766,
     "notes": null
   },
   {
@@ -4340,16 +4360,6 @@
     "notes": null
   },
   {
-    "model": "SGKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.75268,
-    "auc_std": 0.00496,
-    "acc": 0.81038,
-    "acc_std": 0.001401,
-    "notes": null
-  },
-  {
     "model": "IEKT",
     "dataset": "ASSISTments17-PQ",
     "protocol": "unified",
@@ -4510,6 +4520,16 @@
     "notes": null
   },
   {
+    "model": "DKTForget",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.74731,
+    "auc_std": 0.004683,
+    "acc": 0.79891,
+    "acc_std": 0.001229,
+    "notes": null
+  },
+  {
     "model": "ClusterKT",
     "dataset": "ASSISTments17-PQ",
     "protocol": "unified",
@@ -4537,6 +4557,26 @@
     "auc_std": 0.033529,
     "acc": 0.76946,
     "acc_std": 0.005503,
+    "notes": null
+  },
+  {
+    "model": "STHKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.74476,
+    "auc_std": 0.001276,
+    "acc": 0.83431,
+    "acc_std": 0.001273,
+    "notes": null
+  },
+  {
+    "model": "STHKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.74425,
+    "auc_std": 0.000433,
+    "acc": 0.80015,
+    "acc_std": 0.002526,
     "notes": null
   },
   {
@@ -4718,6 +4758,16 @@
     "acc": 0.70144,
     "acc_std": 0.000207,
     "notes": "随机采样5000个学生"
+  },
+  {
+    "model": "DIMKT",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.73814,
+    "auc_std": 0.006234,
+    "acc": 0.84061,
+    "acc_std": 0.000263,
+    "notes": null
   },
   {
     "model": "SAKT",
@@ -4920,16 +4970,6 @@
     "notes": null
   },
   {
-    "model": "DIMKT",
-    "dataset": "Bridge2006",
-    "protocol": "unified",
-    "auc": 0.7339,
-    "auc_std": 0.006585,
-    "acc": 0.835,
-    "acc_std": 0.000583,
-    "notes": null
-  },
-  {
     "model": "GKT",
     "dataset": "ASSISTments12",
     "protocol": "unified",
@@ -5111,6 +5151,16 @@
   },
   {
     "model": "DIMKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.72901,
+    "auc_std": 0.008908,
+    "acc": 0.76957,
+    "acc_std": 0.002277,
+    "notes": null
+  },
+  {
+    "model": "DIMKT",
     "dataset": "ASSISTments17",
     "protocol": "unified",
     "auc": 0.72888,
@@ -5210,6 +5260,16 @@
     "notes": null
   },
   {
+    "model": "DIMKT",
+    "dataset": "Algebra2006",
+    "protocol": "unified",
+    "auc": 0.72643,
+    "auc_std": 0.007361,
+    "acc": 0.79699,
+    "acc_std": 0.002991,
+    "notes": null
+  },
+  {
     "model": "GRKT",
     "dataset": "ASSISTments17",
     "protocol": "unified",
@@ -5267,16 +5327,6 @@
     "auc_std": 0.00113,
     "acc": 0.653702,
     "acc_std": 0.000715,
-    "notes": null
-  },
-  {
-    "model": "DIMKT",
-    "dataset": "Algebra2006",
-    "protocol": "unified",
-    "auc": 0.72372,
-    "auc_std": 0.008814,
-    "acc": 0.79446,
-    "acc_std": 0.004986,
     "notes": null
   },
   {
@@ -5760,16 +5810,6 @@
     "notes": null
   },
   {
-    "model": "DIMKT",
-    "dataset": "Algebra2005",
-    "protocol": "unified",
-    "auc": 0.7114,
-    "auc_std": 0.013247,
-    "acc": 0.7496,
-    "acc_std": 0.006177,
-    "notes": null
-  },
-  {
     "model": "DKT",
     "dataset": "ASSISTments15",
     "protocol": "unified",
@@ -5777,6 +5817,16 @@
     "auc_std": 0.000666,
     "acc": 0.73134,
     "acc_std": 0.000631,
+    "notes": null
+  },
+  {
+    "model": "DKTForget",
+    "dataset": "Bridge2006",
+    "protocol": "unified",
+    "auc": 0.71113,
+    "auc_std": 0.007224,
+    "acc": 0.8341,
+    "acc_std": 0.002138,
     "notes": null
   },
   {
@@ -5930,16 +5980,6 @@
     "notes": null
   },
   {
-    "model": "GKT",
-    "dataset": "ASSISTments15",
-    "protocol": "unified",
-    "auc": 0.7092,
-    "auc_std": 0.003214,
-    "acc": 0.73044,
-    "acc_std": 0.002102,
-    "notes": null
-  },
-  {
     "model": "FoLibiKT",
     "dataset": "ASSISTments15",
     "protocol": "unified",
@@ -5947,6 +5987,16 @@
     "auc_std": 0.000604,
     "acc": 0.72896,
     "acc_std": 0.001734,
+    "notes": null
+  },
+  {
+    "model": "GKT",
+    "dataset": "ASSISTments15",
+    "protocol": "unified",
+    "auc": 0.7092,
+    "auc_std": 0.003214,
+    "acc": 0.73044,
+    "acc_std": 0.002102,
     "notes": null
   },
   {
