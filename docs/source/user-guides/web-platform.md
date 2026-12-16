@@ -144,7 +144,7 @@ INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
 
-  VITE v8.0.13  ready in 420 ms
+  VITE v8.1.7  ready in 420 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
