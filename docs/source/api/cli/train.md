@@ -62,6 +62,8 @@ python train.py --config configs/my_experiment.yaml --model.learning_rate 0.0005
 | `--data.min_seq_len` | `int` | `3` | 序列最小有效交互长度，少于该长度的学生序列将被丢弃 |
 | `--data.max_seq_len` | `int` | `200` | 序列切分的最大截断长度预算 |
 | `--data.truncation_stage` | `Literal` | `post_expansion` | 知识点展开截断时机：`post_expansion`（展开后截断）或 `pre_expansion`（展开前截断） |
+| `--data.sequence_mode` | `Literal` | `split` | 长序列处理方式：`split`（拆分为多个子序列）或 `truncate`（每个用户保留一个序列） |
+| `--data.truncate_side` | `Literal` | `tail` | `truncate` 模式保留的方向：`head`（前缀）或 `tail`（后缀） |
 | `--data.sample_size` | `int \| null` | `None` | 绝对抽样学生数量（为 `None` 时使用全量数据） |
 | `--data.sample_ratio` | `float \| null`| `None` | 抽样学生比例 `0.0 ~ 1.0`（优先级高于 `sample_size`） |
 | `--data.sample_strategy` | `Literal` | `random` | 抽样策略：`random`（纯随机）、`stratified`（按作答数与正确率分层）、`time`（按时间） |

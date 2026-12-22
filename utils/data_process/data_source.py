@@ -328,6 +328,9 @@ class DataSource(ABC):
         metadata = {
             "min_seq_len": self.args.min_seq_len,
             "truncation_stage": self.args.truncation_stage,
+            "sequence_mode": getattr(self.args, "sequence_mode", "split"),
+            "truncate_side": getattr(self.args, "truncate_side", "tail"),
+            "max_seq_len_budget": self.args.max_seq_len,
             # Actual padded lengths; pre-expansion skill splits may exceed max_seq_len.
             "max_question_seq_len": max_question_seq_len,
             "max_skill_seq_len": max_skill_seq_len,
@@ -1139,8 +1142,61 @@ class DataSource(ABC):
         )
         return b, n_new
 
+    @staticmethod
+    def _truncate_batch_by_position(
+        batch: pl.DataFrame,
+        max_seq_len: int,
+        min_seq_len: int,
+        truncate_side: str,
+        next_new_id: int,
+    ) -> tuple[pl.DataFrame | None, int]:
+        """Keep one head or tail sequence per user and assign dense IDs."""
+        if truncate_side not in {"head", "tail"}:
+            raise ValueError(
+                f"truncate_side must be either 'head' or 'tail', got {truncate_side!r}"
+            )
+
+        positioned = batch.with_columns(
+            pl.int_range(pl.len()).over("user").alias("__position"),
+            pl.len().over("user").alias("__sequence_len"),
+        )
+        if truncate_side == "head":
+            selected = positioned.filter(pl.col("__position") < max_seq_len)
+        else:
+            first_position = (
+                pl.when(pl.col("__sequence_len") > max_seq_len)
+                .then(pl.col("__sequence_len") - max_seq_len)
+                .otherwise(0)
+            )
+            selected = positioned.filter(pl.col("__position") >= first_position)
+
+        valid_users = (
+            selected.group_by("user")
+            .len()
+            .filter(pl.col("len") >= min_seq_len)
+            .select("user")
+            .sort("user")
+            .with_row_index("new_user_id")
+        )
+        n_new = valid_users.height
+        if n_new == 0:
+            return None, 0
+
+        valid_users = valid_users.with_columns(
+            (pl.col("new_user_id").cast(pl.Int64) + next_new_id)
+            .cast(pl.Int32)
+            .alias("sequence_id")
+        ).drop("new_user_id")
+        selected = selected.join(valid_users, on="user", how="inner")
+        return (
+            selected.with_columns(
+                pl.int_range(pl.len()).over("sequence_id").alias("relative_pos")
+            ).drop("__position", "__sequence_len"),
+            n_new,
+        )
+
     def _build_split_sequences(self, expand_skills: bool) -> pl.DataFrame:
-        """Build question or skill splits in user-aligned batches.
+        """Build question or skill sequence data in user-aligned batches.
 
         Whole users stay within each batch, preserving global split IDs and
         bounding peak memory.
@@ -1152,6 +1208,10 @@ class DataSource(ABC):
         Returns:
             Original sequence columns plus ``sequence_id`` and ``seq_pos``;
             skill splits also contain ``skill``.
+
+        ``sequence_mode="split"`` produces the usual multiple sub-sequences.
+        ``sequence_mode="truncate"`` retains one head or tail sequence per
+        user while preserving the same output schema.
         """
         max_seq_len = self.args.max_seq_len
         min_seq_len = self.args.min_seq_len
@@ -1168,6 +1228,13 @@ class DataSource(ABC):
 
         self.sequence_data = self.sequence_data.sort(self._sort_columns())
 
+        sequence_mode = getattr(self.args, "sequence_mode", "split")
+        if sequence_mode not in {"split", "truncate"}:
+            raise ValueError(
+                "sequence_mode must be either 'split' or 'truncate', "
+                f"got {sequence_mode!r}"
+            )
+        truncate_side = getattr(self.args, "truncate_side", "tail")
         truncate_pre_expansion = (
             expand_skills and self.args.truncation_stage == "pre_expansion"
         )
@@ -1192,12 +1259,35 @@ class DataSource(ABC):
             if expand_skills:
                 batch = batch.with_columns(pl.int_range(pl.len()).alias("__order"))
 
-            if truncate_pre_expansion:
+            if sequence_mode == "truncate":
+                if truncate_pre_expansion:
+                    b, n_new = self._truncate_batch_by_position(
+                        batch,
+                        max_seq_len,
+                        min_seq_len,
+                        truncate_side,
+                        next_new_id,
+                    )
+                    if b is not None:
+                        b = self._expand_batch_skills(b)
+                        b = b.with_columns(
+                            pl.int_range(pl.len())
+                            .over("sequence_id")
+                            .alias("relative_pos")
+                        )
+                else:
+                    if expand_skills:
+                        batch = self._expand_batch_skills(batch)
+                    b, n_new = self._truncate_batch_by_position(
+                        batch,
+                        max_seq_len,
+                        min_seq_len,
+                        truncate_side,
+                        next_new_id,
+                    )
+            elif truncate_pre_expansion:
                 b, n_new = self._split_batch_by_interaction(
-                    batch,
-                    max_seq_len,
-                    min_seq_len,
-                    next_new_id,
+                    batch, max_seq_len, min_seq_len, next_new_id
                 )
             else:
                 b, n_new = self._split_batch_by_rows(
@@ -1230,11 +1320,12 @@ class DataSource(ABC):
         return pl.concat(parts, how="vertical")
 
     def build_split_question_sequence_data(self) -> None:
-        """Build split sequence data by question.
+        """Build model sequence data by question.
 
-        Splits user sequences longer than ``max_seq_len`` into multiple
-        sub-sequences, drops splits shorter than ``min_seq_len``, and assigns
-        a new dense ``sequence_id`` to each retained split.
+        Depending on ``args.sequence_mode``, either splits user sequences
+        longer than ``max_seq_len`` into multiple sub-sequences or retains one
+        bounded sequence per user. Sequences shorter than ``min_seq_len`` are
+        dropped and each retained sequence receives a dense ``sequence_id``.
 
         Processing is done in user-aligned batches to bound peak memory,
         while producing output identical to whole-frame processing.
@@ -1251,10 +1342,11 @@ class DataSource(ABC):
         logger.debug(f"Split into {final_num_users} question sub-sequences")
 
     def build_split_skill_sequence_data(self) -> None:
-        """Build split skill sequence data.
+        """Build model sequence data by skill.
 
         Length bounds count interactions before expansion or skill rows after
-        expansion, according to ``args.truncation_stage``.
+        expansion, according to ``args.truncation_stage``. The configured
+        ``sequence_mode`` selects splitting or one-sequence truncation.
         """
         if self.sequence_data is None:
             raise ValueError(
