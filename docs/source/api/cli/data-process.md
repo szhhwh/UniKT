@@ -56,6 +56,8 @@ python data_process.py download -d assistments09 --data_url "https://example.com
 | `--data.min_seq_len` | | `int` | `3` | 序列最小有效交互长度，交互数少于此值的学生将被过滤 |
 | `--data.max_seq_len` | | `int` | `200` | 序列滑动切分的最大长度预算 |
 | `--data.truncation_stage` | | `Literal` | `post_expansion` | KC 展开截断时机：`post_expansion`（展开后截断）或 `pre_expansion`（展开前截断） |
+| `--data.sequence_mode` | | `Literal` | `split` | 长序列处理方式：`split`（拆分为多个子序列）或 `truncate`（每个用户保留一个序列） |
+| `--data.truncate_side` | | `Literal` | `tail` | `truncate` 模式保留的方向：`head`（前缀）或 `tail`（后缀） |
 | `--data.data_base_path` | | `str` | `./data` | 数据集保存根路径 |
 | `--general.seed` | | `int` | `42` | 划分 K 折与抽样时使用的全局随机种子 |
 
@@ -114,6 +116,8 @@ data/assistments09/
   "test_ratio": 0.2,
   "max_question_seq_len": 200,
   "max_skill_seq_len": 200,
+  "sequence_mode": "split",
+  "truncate_side": "tail",
   "split_question_sequence_data_md5": "323c5bbe9d01547cab2dfbef5b4698f8",
   "split_skill_sequence_data_md5": "76d2d984a2ce84757491c868aaf203e6"
 }

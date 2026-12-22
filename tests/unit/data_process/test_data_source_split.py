@@ -215,6 +215,129 @@ class TestBuildSplitSequencesInteraction:
         assert_frame_equal(out_skill, out_interaction)
         assert out_skill["sequence_id"].n_unique() == 2
 
+
+class TestBuildTruncatedSequences:
+    def test_question_tail_keeps_one_recent_sequence_per_user(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        seq = make_sequence_frame(
+            users=[0] * 5 + [1] * 2,
+            questions=[10, 11, 12, 13, 14, 20, 21],
+            timestamps=list(range(7)),
+        )
+        rel = {
+            "question_skill": make_question_skill_frame(
+                [(10, 10), (11, 11), (12, 12), (13, 13), (14, 14), (20, 20), (21, 21)]
+            )
+        }
+        ds = make_data_source(
+            sequence_data=seq,
+            relation_data=rel,
+            max_seq_len=3,
+            sequence_mode="truncate",
+            truncate_side="tail",
+        )
+
+        out = ds._build_split_sequences(expand_skills=False)
+
+        assert out.select("user", "question", "sequence_id", "seq_pos").rows() == [
+            (0, 12, 0, 0),
+            (0, 13, 0, 1),
+            (0, 14, 0, 2),
+            (1, 20, 1, 0),
+            (1, 21, 1, 1),
+        ]
+
+    def test_skill_head_truncation_happens_after_expansion(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        seq = make_sequence_frame(
+            users=[0] * 3,
+            questions=[1, 2, 3],
+            timestamps=[1, 2, 3],
+        )
+        rel = {
+            "question_skill": make_question_skill_frame(
+                [(1, 10), (2, 11), (2, 12), (3, 13)]
+            )
+        }
+        ds = make_data_source(
+            sequence_data=seq,
+            relation_data=rel,
+            max_seq_len=2,
+            sequence_mode="truncate",
+            truncate_side="head",
+        )
+
+        out = ds._build_split_sequences(expand_skills=True)
+
+        assert out.select("question", "skill", "sequence_id", "seq_pos").rows() == [
+            (1, 10, 0, 0),
+            (2, 11, 0, 1),
+        ]
+
+    def test_skill_pre_expansion_truncation_keeps_interactions_whole(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        seq = make_sequence_frame(
+            users=[0] * 4,
+            questions=[1, 2, 3, 4],
+            timestamps=[1, 2, 3, 4],
+        )
+        rel = {
+            "question_skill": make_question_skill_frame(
+                [(1, 10), (2, 11), (2, 12), (2, 13), (3, 14), (4, 15)]
+            )
+        }
+        ds = make_data_source(
+            sequence_data=seq,
+            relation_data=rel,
+            max_seq_len=2,
+            sequence_mode="truncate",
+            truncate_side="tail",
+            truncation_stage="pre_expansion",
+        )
+
+        out = ds._build_split_sequences(expand_skills=True)
+
+        assert out.select("question", "skill", "sequence_id", "seq_pos").rows() == [
+            (3, 14, 0, 0),
+            (4, 15, 0, 1),
+        ]
+
+    def test_truncation_rejects_unknown_mode_or_side(
+        self,
+        make_data_source: Callable[..., DataSource],
+        make_sequence_frame: Callable[..., pl.DataFrame],
+        make_question_skill_frame: Callable[..., pl.DataFrame],
+    ) -> None:
+        seq, rel = _split_frames(make_sequence_frame, make_question_skill_frame)
+        bad_mode = make_data_source(
+            sequence_data=seq,
+            relation_data=rel,
+            sequence_mode="unknown",
+        )
+        with pytest.raises(ValueError, match="sequence_mode"):
+            bad_mode._build_split_sequences(expand_skills=False)
+
+        bad_side = make_data_source(
+            sequence_data=seq,
+            relation_data=rel,
+            sequence_mode="truncate",
+            truncate_side="unknown",
+        )
+        with pytest.raises(ValueError, match="truncate_side"):
+            bad_side._build_split_sequences(expand_skills=False)
+
     def test_schema_matches_skill_unit_output(
         self,
         make_data_source: Callable[..., DataSource],

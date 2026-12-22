@@ -45,6 +45,8 @@ UniKT 的参数按关注点划分到顶层命名空间中。使用 `--<节点>.<
 | `--data.min_seq_len` | `int` | `3` | 过滤短于该交互长度的学生序列 |
 | `--data.max_seq_len` | `int` | `200` | 序列切分的最大截断预算 |
 | `--data.truncation_stage` | `choice` | `post_expansion` | KC 展开截断阶段：`pre_expansion` 或 `post_expansion` |
+| `--data.sequence_mode` | `choice` | `split` | 长序列处理方式：`split` 或 `truncate` |
+| `--data.truncate_side` | `choice` | `tail` | `truncate` 模式保留前缀或后缀：`head` 或 `tail` |
 | `--data.sample_size` | `int` | `null` | 绝对采样用户数（用于轻量化快速冒烟测试） |
 | `--data.sample_ratio` | `float` | `null` | 采样用户比例（0.0 ~ 1.0） |
 

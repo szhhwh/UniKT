@@ -334,6 +334,30 @@ msgstr "`post_expansion`"
 msgid "KC 展开截断阶段：`pre_expansion` 或 `post_expansion`"
 msgstr "KC expansion truncation phase: `pre_expansion` or `post_expansion`"
 
+#: ../../source/api/cli/cheatsheet.md:48
+msgid "`--data.sequence_mode`"
+msgstr "`--data.sequence_mode`"
+
+#: ../../source/api/cli/cheatsheet.md:48
+msgid "`split`"
+msgstr "`split`"
+
+#: ../../source/api/cli/cheatsheet.md:48
+msgid "长序列处理方式：`split` 或 `truncate`"
+msgstr "Long-sequence handling mode: `split` or `truncate`"
+
+#: ../../source/api/cli/cheatsheet.md:49
+msgid "`--data.truncate_side`"
+msgstr "`--data.truncate_side`"
+
+#: ../../source/api/cli/cheatsheet.md:49
+msgid "`tail`"
+msgstr "`tail`"
+
+#: ../../source/api/cli/cheatsheet.md:49
+msgid "`truncate` 模式保留前缀或后缀：`head` 或 `tail`"
+msgstr "Prefix or suffix retained by `truncate` mode: `head` or `tail`"
+
 #: ../../source/api/cli/cheatsheet.md 9ac9c6b0c70c4e379e2dc85fd0926f3a
 msgid "`--data.sample_size`"
 msgstr "`--data.sample_size`"

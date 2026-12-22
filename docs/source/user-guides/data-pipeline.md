@@ -121,6 +121,17 @@ data/assistments09/
    - 先对题目的交互事件进行截断切块（每块最多 `max_seq_len` 次答题），再在块内展开技能。
    - **特点**：保证同一道题的所有技能永远处于同一个子序列内；展开后的实际行数可能略大于 `max_seq_len`，框架运行时会自动根据 `metadata.json` 中记录的真实最大长度动态适配张量。
 
+如果只需要保留每个用户的一段序列，可以设置 `--data.sequence_mode truncate`。该模式不会生成多个子序列，而是为每个用户保留一条序列。保留方向由 `--data.truncate_side` 控制，`head` 保留最早的交互，`tail` 保留最近的交互。默认模式仍是 `split`。
+
+```bash
+python data_process.py process \
+  -d assistments09 \
+  --data.sequence_mode truncate \
+  --data.truncate_side tail
+```
+
+技能级数据在 `truncate` 模式下仍然遵循 `truncation_stage`。使用 `pre_expansion` 可以保持同一道多技能题的技能记录在同一条保留序列中，展开后的技能行数可能超过 `max_seq_len`。
+
 ---
 
 ## 数据集采样策略
@@ -158,6 +169,8 @@ python data_process.py process -d junyi2015 \
     "max_question_seq_len": 200,
     "max_skill_seq_len": 200,
     "truncation_stage": "post_expansion",
+    "sequence_mode": "split",
+    "truncate_side": "tail",
     "kfold_n_splits": 5,
     "test_ratio": 0.2,
     "random_seed": 42,

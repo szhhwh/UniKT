@@ -326,6 +326,30 @@ msgstr ""
 "KC expansion truncation timing: `post_expansion` (truncate after "
 "expansion) or `pre_expansion` (truncate before expansion)"
 
+#: ../../source/api/cli/data-process.md:59
+msgid "`--data.sequence_mode`"
+msgstr "`--data.sequence_mode`"
+
+#: ../../source/api/cli/data-process.md:59
+msgid "`split`"
+msgstr "`split`"
+
+#: ../../source/api/cli/data-process.md:59
+msgid "长序列处理方式：`split`（拆分为多个子序列）或 `truncate`（每个用户保留一个序列）"
+msgstr "Long-sequence handling mode: `split` (create multiple sub-sequences) or `truncate` (keep one sequence per user)"
+
+#: ../../source/api/cli/data-process.md:60
+msgid "`--data.truncate_side`"
+msgstr "`--data.truncate_side`"
+
+#: ../../source/api/cli/data-process.md:60
+msgid "`tail`"
+msgstr "`tail`"
+
+#: ../../source/api/cli/data-process.md:60
+msgid "`truncate` 模式保留的方向：`head`（前缀）或 `tail`（后缀）"
+msgstr "Side retained by `truncate` mode: `head` (prefix) or `tail` (suffix)"
+
 #: ../../source/api/cli/data-process.md 58d643a3118f4821bed26ba8d553d781
 msgid "数据集保存根路径"
 msgstr "Dataset storage root path"
@@ -504,6 +528,8 @@ msgid ""
 "  \"test_ratio\": 0.2,\n"
 "  \"max_question_seq_len\": 200,\n"
 "  \"max_skill_seq_len\": 200,\n"
+"  \"sequence_mode\": \"split\",\n"
+"  \"truncate_side\": \"tail\",\n"
 "  \"split_question_sequence_data_md5\": "
 "\"323c5bbe9d01547cab2dfbef5b4698f8\",\n"
 "  \"split_skill_sequence_data_md5\": \"76d2d984a2ce84757491c868aaf203e6\""
@@ -519,6 +545,8 @@ msgstr ""
 "  \"test_ratio\": 0.2,\n"
 "  \"max_question_seq_len\": 200,\n"
 "  \"max_skill_seq_len\": 200,\n"
+"  \"sequence_mode\": \"split\",\n"
+"  \"truncate_side\": \"tail\",\n"
 "  \"split_question_sequence_data_md5\": "
 "\"323c5bbe9d01547cab2dfbef5b4698f8\",\n"
 "  \"split_skill_sequence_data_md5\": \"76d2d984a2ce84757491c868aaf203e6\""

@@ -84,6 +84,8 @@ def make_data_source(tmp_path: Path) -> Callable[..., _MinimalDataSource]:
         max_seq_len: int = 100,
         min_seq_len: int = 1,
         truncation_stage: str = "post_expansion",
+        sequence_mode: str = "split",
+        truncate_side: str = "tail",
         dataset: str = "stub",
         metadata: dict[str, Any] | None = None,
         data_folder: Path | str | None = None,
@@ -98,6 +100,8 @@ def make_data_source(tmp_path: Path) -> Callable[..., _MinimalDataSource]:
             max_seq_len=max_seq_len,
             min_seq_len=min_seq_len,
             truncation_stage=truncation_stage,
+            sequence_mode=sequence_mode,
+            truncate_side=truncate_side,
             windowlate_users_per_batch=1,
         )
         # DataSource declares a non-optional field; callers that don't need
