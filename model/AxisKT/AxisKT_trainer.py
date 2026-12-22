@@ -35,12 +35,8 @@ class AxisKTConfig(ModelConfig):
         use_forgetting: Enable the learned gap-conditioned temporal decay in
             the local branch. ``False`` keeps local writes and KC isolation but
             uses an identity transition for a forgetting ablation.
-        concept_pool: CIAM state aggregation for an optional local residual.
-            "none" preserves the original IRT head. "zero" is a head-only control.
-            "sum", "mean", "sqrt" and "bounded" aggregate latest seen KC states.
-            "gain" and "rate" aggregate changes from the initial states.
-            Prefix a pooling mode with "linear_" for a scalar projection
-            instead of the local MLP.
+        use_concept_residual: Enable the square-root-normalized KC-change
+            residual added to the IRT logit.
         dropout: Dropout probability.
         epochs: Maximum training epochs.
         learning_rate: Adam learning rate.
@@ -79,7 +75,7 @@ class AxisKTConfig(ModelConfig):
     use_global: bool = True
     use_local: bool = True
     use_forgetting: bool = True
-    concept_pool: str = "none"
+    use_concept_residual: bool = True
     epochs: int = 100
     learning_rate: float = field(
         default=2.7e-3,
