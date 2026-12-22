@@ -171,7 +171,6 @@ python data_process.py process -d junyi2015 \
     "truncation_stage": "post_expansion",
     "sequence_mode": "split",
     "truncate_side": "tail",
-    "max_seq_len_budget": 200,
     "kfold_n_splits": 5,
     "test_ratio": 0.2,
     "random_seed": 42,

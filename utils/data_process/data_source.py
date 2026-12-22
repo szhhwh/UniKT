@@ -330,7 +330,6 @@ class DataSource(ABC):
             "truncation_stage": self.args.truncation_stage,
             "sequence_mode": getattr(self.args, "sequence_mode", "split"),
             "truncate_side": getattr(self.args, "truncate_side", "tail"),
-            "max_seq_len_budget": self.args.max_seq_len,
             # Actual padded lengths; pre-expansion skill splits may exceed max_seq_len.
             "max_question_seq_len": max_question_seq_len,
             "max_skill_seq_len": max_skill_seq_len,
