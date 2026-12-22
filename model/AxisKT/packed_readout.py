@@ -147,4 +147,69 @@ def fused_readout_event(
     return readout, event
 
 
-__all__ = ["fused_readout_event"]
+@triton.jit
+def _concept_delta_kernel(
+    state,
+    write,
+    table,
+    codes,
+    same,
+    valid,
+    pos,
+    weight,
+    updates,
+    P,
+    T,
+    H: tl.constexpr,
+    BLOCK_H: tl.constexpr,
+    ROWS: tl.constexpr,
+):
+    """Project sparse CIAM updates before scattering to chronological order."""
+    b = tl.program_id(0)
+    row = tl.program_id(1) * ROWS + tl.arange(0, ROWS)
+    i = b * P + row
+    keep = tl.load(valid + i, row < P, other=0) != 0
+    repeat = tl.load(same + i, keep, other=0) != 0
+    bucket = tl.load(codes + i, keep, other=0).to(tl.int32)
+    t = tl.load(pos + i, keep, other=0).to(tl.int32)
+    h = tl.arange(0, BLOCK_H)
+    mask = keep[:, None] & (h[None, :] < H)
+    offset = i[:, None] * H + h[None, :]
+    pre = tl.load(state + offset, mask, other=0.0)
+    bias = tl.load(write + offset, mask, other=0.0)
+    decay = tl.load(table + bucket[:, None] * H + h[None, :], mask, other=0.0)
+    w = tl.load(weight + h, h < H, other=0.0)
+    delta = decay * pre + bias - tl.where(repeat[:, None], pre, 0.0)
+    score = tl.sum(delta * w[None, :], axis=1)
+    tl.atomic_add(updates + (2 * b) * T + t, score, mask=keep)
+    tl.atomic_add(updates + (2 * b + 1) * T + t, 1.0, mask=keep & ~repeat)
+
+
+def fused_concept_mean(state, write, table, codes, same, valid, pos, weight, length):
+    """Inference-only linear mean. Keep just two scalar prefixes per sequence."""
+    batch, packed, hidden = state.shape
+    updates = state.new_zeros(batch, 2, length)
+    if packed:
+        block = triton.next_power_of_2(hidden)
+        rows = max(1, min(32, 2048 // block))
+        _concept_delta_kernel[(batch, triton.cdiv(packed, rows))](
+            state.contiguous(),
+            write.contiguous(),
+            table.contiguous(),
+            codes.contiguous(),
+            same.contiguous(),
+            valid.contiguous(),
+            pos.contiguous(),
+            weight.contiguous(),
+            updates,
+            packed,
+            length,
+            hidden,
+            block,
+            rows,
+        )
+    prefix = updates.cumsum(2)
+    return (prefix[:, 0] / prefix[:, 1].clamp_min(1)).unsqueeze(-1)
+
+
+__all__ = ["fused_concept_mean", "fused_readout_event"]

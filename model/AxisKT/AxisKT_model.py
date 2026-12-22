@@ -51,55 +51,44 @@ class GlobalConvBlock(nn.Module):
         return self.norm(residual + self.dropout(y))
 
 
-def _causal_mean(states: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
-    """Average valid states through t inclusive for the prediction at t+1."""
-    valid = mask.unsqueeze(-1)
-    total = states.masked_fill(~valid, 0).cumsum(1, dtype=torch.float32)
-    return (total / valid.cumsum(1).clamp_min(1)).to(states.dtype)
-
-
-def _similarity_mean(
-    states: torch.Tensor, events: torch.Tensor, mask: torch.Tensor
+def _concept_pool(
+    pre: torch.Tensor,
+    post: torch.Tensor,
+    valid: torch.Tensor,
+    same: torch.Tensor,
+    pos: torch.Tensor,
+    length: int,
+    mode: str,
+    projection: nn.Linear | None = None,
 ) -> torch.Tensor:
-    """Average previous states by cosine similarity to the next event.
+    """Aggregate the latest post-write state of each seen KC through each step.
 
-    Keys and queries contain no responses. Row t uses the event at t+1
-    as query, and can read only valid states at indices 0 through t.
+    Occurrences are sorted by KC. The first write inserts a new state and
+    subsequent writes replace the previous one. Reduce simultaneous updates
+    before the temporal prefix sum, without materializing a [B,T,K,H] bank.
     """
-    events = F.normalize(events, dim=-1)
-    valid = mask[:, None, :-1].expand(-1, states.size(1), -1).tril()
-    return F.scaled_dot_product_attention(
-        events[:, None, 1:],
-        events[:, None, :-1],
-        states[:, None],
-        attn_mask=valid[:, None],
-        scale=5.0,
-    ).squeeze(1)
-
-
-class TargetHistory(nn.Module):
-    """Correct the IRT logit with a causal mean of the existing global states."""
-
-    def __init__(self, hidden: int, use_similarity_mean: bool = False):
-        super().__init__()
-        self.use_similarity_mean = use_similarity_mean
-        width = (5 if use_similarity_mean else 4) * hidden
-        self.readout = nn.Sequential(
-            nn.Linear(width, hidden), nn.SiLU(), nn.Linear(hidden, 1)
-        )
-
-    def forward(
-        self,
-        features: torch.Tensor,
-        global_state: torch.Tensor,
-        mask: torch.Tensor,
-        event_embedding: torch.Tensor,
-    ) -> torch.Tensor:
-        states = global_state[:, :-1]
-        inputs = [features, _causal_mean(states, mask[:, :-1])]
-        if self.use_similarity_mean:
-            inputs.append(_similarity_mean(states, event_embedding, mask))
-        return self.readout(torch.cat(inputs, dim=-1)).squeeze(-1)
+    if mode == "bounded":
+        pre, post = pre.tanh(), post.tanh()
+    # Gain variants track change relative to each KC's learned initial state.
+    gain = mode in ("gain", "rate")
+    previous = pre if gain else pre.masked_fill(~same.unsqueeze(-1), 0)
+    delta = post - previous
+    if projection is not None:
+        # Linearity lets us accumulate a single channel per step.
+        delta = projection(delta)
+    delta = delta.masked_fill(~valid.unsqueeze(-1), 0).float()
+    total = delta.new_zeros(pre.size(0), length, delta.size(-1))
+    total.scatter_add_(1, pos.unsqueeze(-1).expand_as(delta), delta)
+    total = total.cumsum(1)
+    if mode != "sum":
+        count = delta.new_zeros(pre.size(0), length)
+        increments = valid if mode == "rate" else valid & ~same
+        count.scatter_add_(1, pos, increments.float())
+        denom = count.cumsum(1).clamp_min(1)
+        if mode in ("sqrt", "gain"):
+            denom = denom.sqrt()
+        total = total / denom.unsqueeze(-1)
+    return total.to(pre.dtype)
 
 
 class AxisKT(nn.Module):
@@ -110,8 +99,7 @@ class AxisKT(nn.Module):
     conv branch / the local scan branch (an ablated branch emits all-zero
     features and receives no gradient); ``use_forgetting=False`` keeps the
     local writes and scan but uses an identity temporal transition.
-    Enable ``use_target_history`` to add the History Mean residual head.
-    With that head enabled, ``use_similarity_mean`` adds a second, weighted mean.
+    Optional CIAM pooling adds a local residual to the original IRT logit.
     """
 
     def __init__(
@@ -127,8 +115,7 @@ class AxisKT(nn.Module):
         use_global: bool = True,
         use_local: bool = True,
         use_forgetting: bool = True,
-        use_target_history: bool = False,
-        use_similarity_mean: bool = False,
+        concept_pool: str = "none",
     ):
         super().__init__()
         if max_gap_bins < 1:
@@ -205,9 +192,30 @@ class AxisKT(nn.Module):
         nn.init.zeros_(self.local_write.weight)
         nn.init.zeros_(self.local_write.bias)
         nn.init.zeros_(self.local_readout.weight)
-        self.target_history = (
-            TargetHistory(hidden_dim, use_similarity_mean)
-            if use_target_history
+        scalar = concept_pool.startswith("linear_")
+        pool = concept_pool.removeprefix("linear_")
+        if pool not in (
+            "sum",
+            "mean",
+            "sqrt",
+            "bounded",
+            "gain",
+            "rate",
+        ) and concept_pool not in ("none", "zero"):
+            raise ValueError(f"Unknown concept_pool: {concept_pool}")
+        if concept_pool != "none" and not self.use_local:
+            raise ValueError("concept_pool requires use_local=True")
+        self.concept_pool = pool
+        self.concept_proj = nn.Linear(hidden_dim, 1, bias=False) if scalar else None
+        if scalar:
+            nn.init.zeros_(self.concept_proj.weight)
+        self.concept_head = (
+            nn.Sequential(
+                nn.Linear(3 * hidden_dim, hidden_dim),
+                nn.SiLU(),
+                nn.Linear(hidden_dim, 1),
+            )
+            if concept_pool != "none" and not scalar
             else None
         )
 
@@ -390,7 +398,15 @@ class AxisKT(nn.Module):
         packed: tuple[torch.Tensor, ...] | None = None,
         skill_embedding: torch.Tensor | None = None,
         skill_change_embedding: torch.Tensor | None = None,
-    ) -> tuple[torch.Tensor, ...]:
+    ) -> tuple[
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor | None,
+    ]:
         """Run the gap/decay/write pipeline and the segmented scan.
 
         Returns each occurrence's exclusive scan state — the KC memory
@@ -470,6 +486,47 @@ class AxisKT(nn.Module):
             post_multiply=False,
         )
         packed_state = packed_state_blocks.squeeze(-1)
+        summary = None
+        if self.concept_pool == "zero":
+            summary = torch.zeros_like(event_features.question_vector)
+        elif (
+            self.concept_proj is not None
+            and self.concept_pool == "mean"
+            and packed_state.is_cuda
+            and not torch.is_grad_enabled()
+            and not torch.is_autocast_enabled()
+            and packed_state.dtype == torch.float32
+        ):
+            from model.AxisKT.packed_readout import fused_concept_mean
+
+            summary = fused_concept_mean(
+                packed_state,
+                bias,
+                decay_table,
+                decay_codes,
+                same_segment,
+                packed_valid,
+                packed_pos,
+                self.concept_proj.weight,
+                questions.size(1),
+            )
+        elif self.concept_pool != "none":
+            # Flattened index_select avoids a contended advanced-index backward
+            # when many occurrences share a small number of gap buckets.
+            decay = decay_table.index_select(0, decay_codes.flatten()).view_as(
+                packed_state
+            )
+            post = decay * packed_state + bias.squeeze(-1)
+            summary = _concept_pool(
+                packed_state,
+                post,
+                packed_valid,
+                same_segment,
+                packed_pos,
+                questions.size(1),
+                self.concept_pool,
+                self.concept_proj,
+            )
         return (
             packed_state,
             skill_embedding,
@@ -477,6 +534,7 @@ class AxisKT(nn.Module):
             packed_valid,
             packed_pos,
             order,
+            summary,
         )
 
     def _local_pre_states(
@@ -490,7 +548,7 @@ class AxisKT(nn.Module):
         packed: tuple[torch.Tensor, ...] | None = None,
         skill_embedding: torch.Tensor | None = None,
         skill_change_embedding: torch.Tensor | None = None,
-    ) -> torch.Tensor:
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
         batch_size, seq_len = questions.shape
         if not self.use_local:
             return torch.zeros(
@@ -499,7 +557,7 @@ class AxisKT(nn.Module):
                 self.hidden_dim,
                 device=questions.device,
                 dtype=self.skill_embed.weight.dtype,
-            )
+            ), None
         (
             packed_state,
             skill_embedding,
@@ -507,6 +565,7 @@ class AxisKT(nn.Module):
             packed_valid,
             packed_pos,
             _order,
+            summary,
         ) = self._scan_states(
             questions,
             responses,
@@ -524,7 +583,7 @@ class AxisKT(nn.Module):
             packed_pos,
             packed_valid,
             event_features.question_vector,
-        )
+        ), summary
 
     def _event_embeddings(
         self,
@@ -772,6 +831,7 @@ class AxisKT(nn.Module):
                 packed_valid,
                 _packed_pos,
                 order,
+                summary,
             ) = self._scan_states(
                 questions, responses, times, mask, event_features, kc_order
             )
@@ -823,7 +883,7 @@ class AxisKT(nn.Module):
                 skill_embedding=skill_embedding,
                 skill_change_embedding=skill_change_embedding,
             )
-            local_pre_state = self._local_pre_states(
+            local_pre_state, summary = self._local_pre_states(
                 questions,
                 responses,
                 times,
@@ -848,10 +908,16 @@ class AxisKT(nn.Module):
         )
         next_questions = questions[:, 1:]
         logits = self._irt_term(features, next_questions)
-        if self.target_history is not None:
-            logits = logits + self.target_history(
-                features, global_state, mask, event_embedding
+        if self.concept_proj is not None:
+            assert summary is not None
+            logits = logits + summary[:, :-1, 0]
+        elif self.concept_head is not None:
+            assert summary is not None
+            local_inputs = torch.cat(
+                [local_pre_state[:, 1:], event_embedding[:, 1:], summary[:, :-1]],
+                dim=-1,
             )
+            logits = logits + self.concept_head(local_inputs).squeeze(-1)
         logits = logits.masked_fill(~mask[:, 1:], 0.0)
         return torch.cat([logits, logits.new_zeros(logits.size(0), 1)], dim=1)
 
