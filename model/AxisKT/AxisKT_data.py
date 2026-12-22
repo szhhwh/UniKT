@@ -134,6 +134,8 @@ def build_axiskt_model(rc, data_src: DataSource, extra: dict):
         use_global=m.use_global,
         use_local=m.use_local,
         use_forgetting=getattr(m, "use_forgetting", True),
+        use_target_history=getattr(m, "use_target_history", False),
+        use_similarity_mean=getattr(m, "use_similarity_mean", False),
     )
 
 

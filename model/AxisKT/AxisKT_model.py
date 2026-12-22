@@ -51,6 +51,57 @@ class GlobalConvBlock(nn.Module):
         return self.norm(residual + self.dropout(y))
 
 
+def _causal_mean(states: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """Average valid states through t inclusive for the prediction at t+1."""
+    valid = mask.unsqueeze(-1)
+    total = states.masked_fill(~valid, 0).cumsum(1, dtype=torch.float32)
+    return (total / valid.cumsum(1).clamp_min(1)).to(states.dtype)
+
+
+def _similarity_mean(
+    states: torch.Tensor, events: torch.Tensor, mask: torch.Tensor
+) -> torch.Tensor:
+    """Average previous states by cosine similarity to the next event.
+
+    Keys and queries contain no responses. Row t uses the event at t+1
+    as query, and can read only valid states at indices 0 through t.
+    """
+    events = F.normalize(events, dim=-1)
+    valid = mask[:, None, :-1].expand(-1, states.size(1), -1).tril()
+    return F.scaled_dot_product_attention(
+        events[:, None, 1:],
+        events[:, None, :-1],
+        states[:, None],
+        attn_mask=valid[:, None],
+        scale=5.0,
+    ).squeeze(1)
+
+
+class TargetHistory(nn.Module):
+    """Correct the IRT logit with a causal mean of the existing global states."""
+
+    def __init__(self, hidden: int, use_similarity_mean: bool = False):
+        super().__init__()
+        self.use_similarity_mean = use_similarity_mean
+        width = (5 if use_similarity_mean else 4) * hidden
+        self.readout = nn.Sequential(
+            nn.Linear(width, hidden), nn.SiLU(), nn.Linear(hidden, 1)
+        )
+
+    def forward(
+        self,
+        features: torch.Tensor,
+        global_state: torch.Tensor,
+        mask: torch.Tensor,
+        event_embedding: torch.Tensor,
+    ) -> torch.Tensor:
+        states = global_state[:, :-1]
+        inputs = [features, _causal_mean(states, mask[:, :-1])]
+        if self.use_similarity_mean:
+            inputs.append(_similarity_mean(states, event_embedding, mask))
+        return self.readout(torch.cat(inputs, dim=-1)).squeeze(-1)
+
+
 class AxisKT(nn.Module):
     """Question-level KT with decoupled per-KC storage and global interaction.
 
@@ -59,6 +110,8 @@ class AxisKT(nn.Module):
     conv branch / the local scan branch (an ablated branch emits all-zero
     features and receives no gradient); ``use_forgetting=False`` keeps the
     local writes and scan but uses an identity temporal transition.
+    Enable ``use_target_history`` to add the History Mean residual head.
+    With that head enabled, ``use_similarity_mean`` adds a second, weighted mean.
     """
 
     def __init__(
@@ -74,6 +127,8 @@ class AxisKT(nn.Module):
         use_global: bool = True,
         use_local: bool = True,
         use_forgetting: bool = True,
+        use_target_history: bool = False,
+        use_similarity_mean: bool = False,
     ):
         super().__init__()
         if max_gap_bins < 1:
@@ -150,6 +205,11 @@ class AxisKT(nn.Module):
         nn.init.zeros_(self.local_write.weight)
         nn.init.zeros_(self.local_write.bias)
         nn.init.zeros_(self.local_readout.weight)
+        self.target_history = (
+            TargetHistory(hidden_dim, use_similarity_mean)
+            if use_target_history
+            else None
+        )
 
     def _question_vector(self, questions: torch.Tensor) -> torch.Tensor:
         """Return the per-question vector at ``hidden_dim`` width.
@@ -633,7 +693,7 @@ class AxisKT(nn.Module):
     def _irt_term(
         self, features: torch.Tensor, next_questions: torch.Tensor
     ) -> torch.Tensor:
-        """IRT logit term ``a·(θ−β)`` — the sole prediction head.
+        """IRT logit term ``a·(θ−β)``.
 
         ``θ`` comes from ``ability_head`` over the readout features and ``β``
         from the shared ``question_diff`` embedding of the predicted question.
@@ -788,6 +848,10 @@ class AxisKT(nn.Module):
         )
         next_questions = questions[:, 1:]
         logits = self._irt_term(features, next_questions)
+        if self.target_history is not None:
+            logits = logits + self.target_history(
+                features, global_state, mask, event_embedding
+            )
         logits = logits.masked_fill(~mask[:, 1:], 0.0)
         return torch.cat([logits, logits.new_zeros(logits.size(0), 1)], dim=1)
 
