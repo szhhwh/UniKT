@@ -21,6 +21,7 @@ class KappaMetric(Metric):
     source = "y_pred"
     requires_two_classes = True
     threshold = 0.5
+    state_kind = "kappa"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return Cohen's Kappa."""

@@ -18,6 +18,7 @@ class RMSEMetric(Metric):
 
     name = "rmse"
     source = "y_prob"
+    state_kind = "rmse"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return root mean squared error."""

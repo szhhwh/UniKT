@@ -20,6 +20,7 @@ class AccuracyMetric(Metric):
     name = "acc"
     source = "y_pred"
     threshold = 0.5
+    state_kind = "accuracy"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return classification accuracy."""

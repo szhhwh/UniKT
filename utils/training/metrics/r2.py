@@ -19,6 +19,7 @@ class R2Metric(Metric):
 
     name = "r2"
     source = "y_prob"
+    state_kind = "r2"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return squared Pearson correlation."""
