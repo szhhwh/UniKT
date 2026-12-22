@@ -19,6 +19,7 @@ class AUPRCMetric(Metric):
     name = "auprc"
     source = "y_score"
     requires_two_classes = True
+    state_kind = "ranking"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return average precision (AUPRC)."""

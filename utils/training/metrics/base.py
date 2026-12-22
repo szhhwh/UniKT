@@ -70,12 +70,16 @@ class Metric(ABC):
             (ranking/agreement metrics are undefined on a single class).
         threshold: If set, binarise the prediction as ``(pred >= threshold)``
             before scoring (classification metrics).
+        state_kind: Stateful execution strategy used by the metric collection.
     """
 
     name: str
     source: str
     requires_two_classes: bool = False
     threshold: float | None = None
+    # Stateful execution strategy used by MetricsAccumulator. Metrics that do
+    # not declare a specialized strategy use exact buffered evaluation.
+    state_kind: str = "buffered"
 
     @abstractmethod
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:

@@ -19,6 +19,7 @@ class AUCMetric(Metric):
     name = "auc"
     source = "y_score"
     requires_two_classes = True
+    state_kind = "ranking"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return ROC AUC."""

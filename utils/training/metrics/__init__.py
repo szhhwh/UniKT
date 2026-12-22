@@ -22,6 +22,8 @@ from utils.core import discover_registrations
 
 from .accumulator import MetricsAccumulator
 from .base import Metric, MetricContext
+from .collection import MetricCollection
+from .states import MetricBatch, MetricState
 
 # Populate the METRICS lazy index by scanning this package (no sub-module
 # imports yet). Must run before any ``compute()`` call reads ``METRICS.keys()``;
@@ -29,4 +31,11 @@ from .base import Metric, MetricContext
 # formatter while still preceding runtime metric resolution.
 discover_registrations(Path(__file__).parent, "utils.training.metrics")
 
-__all__ = ["Metric", "MetricContext", "MetricsAccumulator"]
+__all__ = [
+    "Metric",
+    "MetricBatch",
+    "MetricCollection",
+    "MetricContext",
+    "MetricState",
+    "MetricsAccumulator",
+]

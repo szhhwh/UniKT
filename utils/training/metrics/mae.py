@@ -18,6 +18,7 @@ class MAEMetric(Metric):
 
     name = "mae"
     source = "y_prob"
+    state_kind = "mae"
 
     def score(self, y_true: np.ndarray, y_value: np.ndarray) -> float:
         """Return mean absolute error."""

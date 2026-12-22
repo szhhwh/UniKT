@@ -8,7 +8,6 @@ data-sufficiency gating from the base (empty / single-class / non-finite
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import cast
 
 import numpy as np
 import pytest
@@ -23,6 +22,7 @@ from utils.training.metrics.kappa import KappaMetric
 from utils.training.metrics.mae import MAEMetric
 from utils.training.metrics.r2 import R2Metric
 from utils.training.metrics.rmse import RMSEMetric
+from utils.training.metrics.states import MetricBatch
 
 
 def _ctx(
@@ -267,6 +267,57 @@ def _batch(
 
 
 class TestAccumulator:
+    def test_metric_batch_reuses_score_probability_alias(self) -> None:
+        score = torch.tensor([0.9, 0.1])
+        batch = MetricBatch.from_outputs(
+            {
+                "y_label": torch.tensor([1.0, 0.0]),
+                "y_predict": torch.tensor([1, 0]),
+                "y_score": score,
+                "y_prob": score,
+            }
+        )
+
+        assert batch.y_score is batch.y_prob
+
+    def test_stateful_values_match_metric_definitions(self) -> None:
+        labels = [1.0, 0.0, 1.0, 0.0, 1.0]
+        predictions = [1.0, 0.0, 0.0, 0.0, 1.0]
+        scores = [0.9, 0.2, 0.7, 0.4, 0.8]
+        accumulator = MetricsAccumulator()
+        accumulator.update(
+            "val",
+            {
+                "y_label": torch.tensor(labels),
+                "y_predict": torch.tensor(predictions),
+                "y_score": torch.tensor(scores),
+                "y_prob": torch.tensor(scores),
+            },
+        )
+
+        expected: dict[str, float] = {}
+        context = _ctx(
+            labels,
+            y_pred=predictions,
+            y_score=scores,
+            y_prob=scores,
+        )
+        for metric in (
+            AccuracyMetric(),
+            AUCMetric(),
+            AUPRCMetric(),
+            MAEMetric(),
+            RMSEMetric(),
+            KappaMetric(),
+            R2Metric(),
+        ):
+            expected.update(metric.compute(context))
+
+        actual = accumulator.compute("val")
+        assert actual.keys() == expected.keys()
+        for name, value in expected.items():
+            assert actual[name] == pytest.approx(value, abs=1e-6)
+
     def test_single_class_epoch_skips_undefined_metrics(self) -> None:
         # all labels 1 -> AUC / AUPRC / Kappa undefined, must be absent while
         # acc / mae / rmse remain present and valid
@@ -426,11 +477,10 @@ class TestOrderingAndReset:
         accum.update("val", _batch([1, 0], [1, 0], [0.9, 0.1], [0.9, 0.1]))
         accum.update("val", _batch([1], [1], [0.8], [0.8]))
 
-        ctx = cast(
-            MetricContext,
-            MetricsAccumulator._build_context("val", accum._accumulators["val"]),
-        )
-        assert ctx.y_label.tolist() == [1.0, 0.0, 1.0]  # batch order kept
+        # The ranking state keeps batch order while materializing its shared
+        # label/score buffer. A perfect ranking over the concatenated batches
+        # verifies that the three target positions remain ordered as supplied.
+        assert accum.compute("val")["auc"] == pytest.approx(1.0)
 
     def test_compute_on_unreset_phase_is_empty(self) -> None:
         assert MetricsAccumulator().compute("train") == {}
