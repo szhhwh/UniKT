@@ -116,6 +116,9 @@ data/assistments09/
   "test_ratio": 0.2,
   "max_question_seq_len": 200,
   "max_skill_seq_len": 200,
+  "sequence_mode": "split",
+  "truncate_side": "tail",
+  "max_seq_len_budget": 200,
   "split_question_sequence_data_md5": "323c5bbe9d01547cab2dfbef5b4698f8",
   "split_skill_sequence_data_md5": "76d2d984a2ce84757491c868aaf203e6"
 }
