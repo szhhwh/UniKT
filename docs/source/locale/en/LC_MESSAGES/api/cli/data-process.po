@@ -326,6 +326,30 @@ msgstr ""
 "KC expansion truncation timing: `post_expansion` (truncate after "
 "expansion) or `pre_expansion` (truncate before expansion)"
 
+#: ../../source/api/cli/data-process.md:59
+msgid "`--data.sequence_mode`"
+msgstr "`--data.sequence_mode`"
+
+#: ../../source/api/cli/data-process.md:59
+msgid "`split`"
+msgstr "`split`"
+
+#: ../../source/api/cli/data-process.md:59
+msgid "长序列处理方式：`split`（拆分为多个子序列）或 `truncate`（每个用户保留一个序列）"
+msgstr "Long-sequence handling mode: `split` (create multiple sub-sequences) or `truncate` (keep one sequence per user)"
+
+#: ../../source/api/cli/data-process.md:60
+msgid "`--data.truncate_side`"
+msgstr "`--data.truncate_side`"
+
+#: ../../source/api/cli/data-process.md:60
+msgid "`tail`"
+msgstr "`tail`"
+
+#: ../../source/api/cli/data-process.md:60
+msgid "`truncate` 模式保留的方向：`head`（前缀）或 `tail`（后缀）"
+msgstr "Side retained by `truncate` mode: `head` (prefix) or `tail` (suffix)"
+
 #: ../../source/api/cli/data-process.md 58d643a3118f4821bed26ba8d553d781
 msgid "数据集保存根路径"
 msgstr "Dataset storage root path"

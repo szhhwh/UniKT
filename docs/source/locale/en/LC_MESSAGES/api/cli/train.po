@@ -436,6 +436,30 @@ msgstr ""
 "Knowledge point expansion truncation timing: `post_expansion` (truncate "
 "after expansion) or `pre_expansion` (truncate before expansion)"
 
+#: ../../source/api/cli/train.md:65
+msgid "`--data.sequence_mode`"
+msgstr "`--data.sequence_mode`"
+
+#: ../../source/api/cli/train.md:65
+msgid "`split`"
+msgstr "`split`"
+
+#: ../../source/api/cli/train.md:65
+msgid "长序列处理方式：`split`（拆分为多个子序列）或 `truncate`（每个用户保留一个序列）"
+msgstr "Long-sequence handling mode: `split` (create multiple sub-sequences) or `truncate` (keep one sequence per user)"
+
+#: ../../source/api/cli/train.md:66
+msgid "`--data.truncate_side`"
+msgstr "`--data.truncate_side`"
+
+#: ../../source/api/cli/train.md:66
+msgid "`tail`"
+msgstr "`tail`"
+
+#: ../../source/api/cli/train.md:66
+msgid "`truncate` 模式保留的方向：`head`（前缀）或 `tail`（后缀）"
+msgstr "Side retained by `truncate` mode: `head` (prefix) or `tail` (suffix)"
+
 #: ../../source/api/cli/train.md de246ca8a36a4a988b55eb0ef9760a51
 msgid "`--data.sample_size`"
 msgstr "`--data.sample_size`"

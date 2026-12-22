@@ -486,12 +486,32 @@ msgstr ""
 "which the framework dynamically accommodates via the actual maximum "
 "length in `metadata.json`."
 
+#: ../../source/user-guides/data-pipeline.md:124
+msgid "如果只需要保留每个用户的一段序列，可以设置 `--data.sequence_mode truncate`。该模式不会生成多个子序列，而是为每个用户保留一条序列。保留方向由 `--data.truncate_side` 控制，`head` 保留最早的交互，`tail` 保留最近的交互。默认模式仍是 `split`。"
+msgstr "If you only need to retain one segment per user, set `--data.sequence_mode truncate`. This mode keeps one sequence per user instead of creating multiple sub-sequences. Use `--data.truncate_side` to choose the retained side. `head` keeps the earliest interactions and `tail` keeps the most recent interactions. The default mode remains `split`."
+
 #: ../../source/user-guides/data-pipeline.md:126
+msgid ""
+"python data_process.py process \\\n"
+"  -d assistments09 \\\n"
+"  --data.sequence_mode truncate \\\n"
+"  --data.truncate_side tail\n"
+msgstr ""
+"python data_process.py process \\\n"
+"  -d assistments09 \\\n"
+"  --data.sequence_mode truncate \\\n"
+"  --data.truncate_side tail\n"
+
+#: ../../source/user-guides/data-pipeline.md:133
+msgid "技能级数据在 `truncate` 模式下仍然遵循 `truncation_stage`。使用 `pre_expansion` 可以保持同一道多技能题的技能记录在同一条保留序列中，展开后的技能行数可能超过 `max_seq_len`。"
+msgstr "Skill-level data still follows `truncation_stage` in `truncate` mode. Use `pre_expansion` to keep all skill records from a multi-skill question in the same retained sequence. The expanded skill row count may exceed `max_seq_len`."
+
+#: ../../source/user-guides/data-pipeline.md:137
 #: d1388b7a39f642d9b62b5983bd95c52f
 msgid "数据集采样策略"
 msgstr "Dataset Sampling Strategies"
 
-#: ../../source/user-guides/data-pipeline.md:128
+#: ../../source/user-guides/data-pipeline.md:139
 #: 63221d1a8feb45bab437736e1af3f624
 msgid "对于超大规模数据集（如 EdNet 或 Junyi），UniKT 提供了内置采样逻辑，在不破坏统计分布的前提下加速原型开发："
 msgstr ""
@@ -499,7 +519,7 @@ msgstr ""
 "in sampling to accelerate prototyping without perturbing statistical "
 "distributions:"
 
-#: ../../source/user-guides/data-pipeline.md:130
+#: ../../source/user-guides/data-pipeline.md:141
 #: 22381a36271c4291b70d5ee95edd9bd0
 msgid ""
 "# 1. 绝对数量采样：随机抽取 1,000 名学生及其全部答题历史\n"
@@ -532,12 +552,12 @@ msgstr ""
 "    --data.sample_attempts_bins [20, 100, 500] \\\n"
 "    --data.sample_correct_bins [0.3, 0.7]\n"
 
-#: ../../source/user-guides/data-pipeline.md:147
+#: ../../source/user-guides/data-pipeline.md:158
 #: b13654b0fb60487e9d47322772c07b07
 msgid "元数据快照"
 msgstr "Metadata Snapshot"
 
-#: ../../source/user-guides/data-pipeline.md:149
+#: ../../source/user-guides/data-pipeline.md:160
 #: f23d3ee77e4440c49ad2a221dbcb1bfc
 msgid ""
 "每次运行 `process` 后，框架自动在数据集根目录下写入 `metadata.json`。模型训练时将自动读取该文件，用于初始化 "
@@ -547,7 +567,7 @@ msgstr ""
 "dataset root. Model training reads this file automatically to initialize "
 "Embedding vocabulary sizes and DataLoader padding bounds:"
 
-#: ../../source/user-guides/data-pipeline.md:151
+#: ../../source/user-guides/data-pipeline.md:162
 #: 105c0fe757a844ea8a0e754f3b6b820b
 #, python-brace-format
 msgid ""
@@ -560,6 +580,9 @@ msgid ""
 "    \"max_question_seq_len\": 200,\n"
 "    \"max_skill_seq_len\": 200,\n"
 "    \"truncation_stage\": \"post_expansion\",\n"
+"    \"sequence_mode\": \"split\",\n"
+"    \"truncate_side\": \"tail\",\n"
+"    \"max_seq_len_budget\": 200,\n"
 "    \"kfold_n_splits\": 5,\n"
 "    \"test_ratio\": 0.2,\n"
 "    \"random_seed\": 42,\n"
@@ -577,6 +600,9 @@ msgstr ""
 "    \"max_question_seq_len\": 200,\n"
 "    \"max_skill_seq_len\": 200,\n"
 "    \"truncation_stage\": \"post_expansion\",\n"
+"    \"sequence_mode\": \"split\",\n"
+"    \"truncate_side\": \"tail\",\n"
+"    \"max_seq_len_budget\": 200,\n"
 "    \"kfold_n_splits\": 5,\n"
 "    \"test_ratio\": 0.2,\n"
 "    \"random_seed\": 42,\n"
