@@ -1,453 +1,261 @@
+"""Cluster-driven learning and forgetting (Luo et al., Algorithm 1)."""
+
 import math
 
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from torch.nn import Parameter
-from torch.nn.init import constant_, kaiming_normal_, xavier_uniform_
+from torch import nn
+from torch.nn import functional as F
 
-from model.layers.attention import attention_tail_mass, multihead_attention
+from model.layers.attention import multihead_attention
+
+
+class OnlineClusters(nn.Module):
+    """Exercise, performance and learning centers indexed by a common assignment."""
+
+    def __init__(self, count, dim):
+        super().__init__()
+        # Hard routing only uses random prototypes until a cluster has members.
+        self.register_buffer(
+            "exercise", nn.init.xavier_uniform_(torch.empty(count, dim))
+        )
+        self.performance = nn.Parameter(torch.empty(count, dim))
+        self.learning = nn.Parameter(torch.empty(count, dim))
+        nn.init.xavier_uniform_(self.performance)
+        nn.init.xavier_uniform_(self.learning)
+        self.add = nn.Linear(dim, dim)
+        self.erase = nn.Linear(dim, dim)
+        self.knowledge = nn.Linear(dim, dim)
+        self.gain = nn.Linear(2 * dim, dim)
+        self.reset = nn.Linear(2 * dim, dim)
+
+    @torch.no_grad()
+    def assign(self, exercise, mask):
+        # Only the discrete nearest-center search is non-differentiable.
+        batch, length, _ = exercise.shape
+        centers = F.normalize(self.exercise, dim=-1).repeat(batch, 1, 1)
+        sums = torch.zeros_like(centers)
+        rows = torch.arange(batch, device=exercise.device)
+        normalized = F.normalize(exercise, dim=-1)
+        assignments = []
+        for t in range(length):
+            valid = mask[:, t, None]
+            n = (centers * normalized[:, t, None]).sum(-1).argmax(-1)
+            assignments.append(n)
+            total = sums[rows, n] + exercise[:, t] * valid
+            sums[rows, n] = total
+            centers[rows, n] = torch.where(
+                valid, F.normalize(total, dim=-1), centers[rows, n]
+            )
+        return torch.stack(assignments, 1)
+
+    @staticmethod
+    def prefix(links, increment, retain=None):
+        """Compose consecutive updates x -> a*x+b within each cluster in log T steps."""
+        rows = torch.arange(increment.size(0), device=increment.device)[:, None]
+        b = F.pad(increment, (0, 0, 1, 0))
+        if retain is not None:
+            a = F.pad(retain, (0, 0, 1, 0), value=1.0)
+        for parent in links:
+            if retain is None:
+                b = b + b[rows, parent]
+            else:
+                b = b + a * b[rows, parent]
+                a = a * a[rows, parent]
+        if retain is None:
+            return b[:, 1:]
+        return a[:, 1:], b[:, 1:]
+
+    def forward(self, exercise, response, mask):
+        indices = self.assign(exercise, mask)
+        latest = _latest(indices, mask, self.exercise.size(0))
+        previous = (
+            F.pad(latest[:, :-1], (0, 0, 1, 0))
+            .gather(2, indices.unsqueeze(-1))
+            .squeeze(-1)
+        )
+        parent = F.pad(previous, (1, 0))
+        links = []
+        for _ in range((indices.size(1) - 1).bit_length()):
+            links.append(parent)
+            parent = parent.gather(1, parent)
+
+        # Eq. 5: sum(1 - cos(e, center)) = count - center . sum(unit(e)).
+        members = torch.cat(
+            (
+                exercise,
+                F.normalize(exercise, dim=-1),
+                torch.ones_like(exercise[:, :, :1]),
+            ),
+            -1,
+        )
+        total, direction, count = self.prefix(links, members).split(
+            (exercise.size(-1), exercise.size(-1), 1), dim=-1
+        )
+        costs = count.squeeze(-1) - (F.normalize(total, dim=-1) * direction).sum(-1)
+        losses = F.pad(costs, (1, 0)).gather(1, latest.flatten(1)).view_as(latest)
+        loss = (losses.sum(-1) * mask).sum()
+
+        a, b = self.prefix(
+            links,
+            self.add(response).tanh() * response,
+            1 - self.erase(response).sigmoid(),
+        )
+        performance = a * self.performance[indices] + b
+        x = torch.cat((exercise, performance), dim=-1)
+        gain = self.gain(x).sigmoid() * self.knowledge(exercise).tanh()
+        reset = self.reset(x).sigmoid()
+        a, b = self.prefix(links, (1 - reset) * gain, reset)
+        learning = a * self.learning[indices] + b
+        return indices, latest, performance, learning, loss
+
+
+def _latest(indices, valid, count):
+    """Last completed update of each cluster at each step. Zero denotes unused."""
+    steps = torch.arange(1, indices.size(1) + 1, device=indices.device)
+    updates = indices.new_zeros(*indices.shape, count)
+    updates.scatter_(2, indices.unsqueeze(-1), (steps * valid).unsqueeze(-1))
+    return updates.cummax(dim=1).values
+
+
+def _centers(history, latest):
+    rows = torch.arange(history.size(0), device=history.device)[:, None, None]
+    return history[rows, (latest - 1).clamp_min(0)]
+
+
+class ForgettingAttention(nn.Module):
+    """Equations 16-21 with temporal keys and contemporaneous cluster values."""
+
+    def __init__(self, dim, heads, clusters, dropout):
+        super().__init__()
+        self.heads = heads
+        self.clusters = clusters
+        self.query = nn.Linear(dim, dim, bias=False)
+        self.key = nn.Linear(dim, dim, bias=False)
+        self.value = nn.Linear(dim, dim, bias=False)
+        self.output = nn.Linear(dim, dim)
+        self.difficulty = nn.Linear(2 * dim, heads)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, exercise, performance, learning, indices, latest, visible):
+        b, t, d = exercise.shape
+        q = self.query(exercise).view(b, t, self.heads, -1).transpose(1, 2)
+        k = self.key(exercise).view(b, t, self.heads, -1).transpose(1, 2)
+        scores = q @ k.transpose(-1, -2)
+        visible = visible[:, None]
+
+        def weights(x):
+            return (
+                x.masked_fill(~visible, torch.finfo(x.dtype).min)
+                .softmax(-1)
+                .masked_fill(~visible, 0.0)
+            )
+
+        # Eq. 19 normalizes the unscaled dot products before summing the tail.
+        prob = weights(scores)
+        dq = prob.sum(-1, keepdim=True) - prob.cumsum(-1)
+        mu = self.difficulty(torch.cat((exercise, performance), -1)).sigmoid()
+        unit = F.normalize(learning, dim=-1)
+        similarities = (unit.unsqueeze(2) * _centers(unit, latest)).sum(-1)
+        slots = indices[:, None, :].expand(-1, t, -1)
+        dv = similarities.gather(2, slots)
+        decay = (-mu.transpose(1, 2).unsqueeze(-1) * dq * dv[:, None]).exp()
+        attention = self.dropout(weights(scores * decay / math.sqrt(d // self.heads)))
+
+        # Keys that visited the same cluster share its current value (Fig. 2).
+        mass = attention.new_zeros(b, self.heads, t, self.clusters)
+        mass.scatter_add_(-1, slots[:, None].expand_as(attention), attention)
+        centers = _centers(self.value(learning), latest).view(
+            b, t, self.clusters, self.heads, -1
+        )
+        output = torch.einsum("bhtn,btnhd->bthd", mass, centers)
+        return self.output(output.reshape(b, t, d))
+
+
+class PredictionBlock(nn.Module):
+    def __init__(self, dim, heads, hidden, dropout):
+        super().__init__()
+        self.attention = nn.MultiheadAttention(
+            dim, heads, dropout=dropout, batch_first=True
+        )
+        self.norm1 = nn.LayerNorm(dim)
+        self.norm2 = nn.LayerNorm(dim)
+        self.ff = nn.Sequential(
+            nn.Linear(dim, hidden),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden, dim),
+        )
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, query, forgetting, performance, blocked):
+        attended = multihead_attention(
+            self.attention, query, forgetting, performance, blocked
+        )
+        x = self.norm1(query + self.dropout(attended))
+        return self.norm2(x + self.dropout(self.ff(x)))
 
 
 class ClusterKT(nn.Module):
-    def __init__(
-        self,
-        n_question,
-        n_pid,
-        d_model,
-        n_blocks,
-        kq_same,
-        dropout,
-        cluster_size,
-        final_fc_dim,
-        n_heads,
-        d_ff,
-        n_st,
-        n_et,
-        separate_qa=False,
-    ):
+    def __init__(self, num_skills, num_questions, config):
         super().__init__()
-        self.n_question = n_question
-        self.dropout = dropout
-        self.kq_same = kq_same
-        self.n_pid = n_pid
-        self.separate_qa = separate_qa
-        self.time = n_st
-        self.interval = n_et
-        self.d_model = d_model
-
-        # Rasch difficulty model (optional)
-        if self.n_pid > 0:
-            self.difficult_param = nn.Embedding(self.n_pid + 1, 1)
-            self.q_embed_diff = nn.Embedding(self.n_question + 1, self.d_model)
-            self.qa_embed_diff = nn.Embedding(2 * self.n_question + 1, self.d_model)
-
-        self.q_embed = nn.Embedding(self.n_question + 1, self.d_model)
-        self.qa_embed = nn.Embedding(2 * self.n_question + 2, self.d_model)
-        self.interval_embed = nn.Embedding(
-            self.interval + 2, self.d_model, padding_idx=self.interval + 1
+        d = config.d_model
+        if d % 4 or d % config.n_heads:
+            raise ValueError("d_model must be divisible by 4 and n_heads")
+        self.heads = config.n_heads
+        self.concept = nn.Embedding(num_skills + 1, d // 4, padding_idx=0)
+        self.variation = nn.Embedding(num_skills + 1, 3 * d // 4, padding_idx=0)
+        self.item_difficulty = nn.Embedding(num_questions, 1)
+        self.response_variation = nn.Embedding(2, d // 4)
+        self.spent = nn.Embedding(config.n_st + 2, d // 4, padding_idx=config.n_st + 1)
+        self.elapsed = nn.Embedding(
+            config.n_et + 2, d // 4, padding_idx=config.n_et + 1
         )
-        self.time_embed = nn.Embedding(
-            self.time + 2, self.d_model, padding_idx=self.time + 1
+        self.clusters = OnlineClusters(config.cluster_size, d)
+        self.forgetting = ForgettingAttention(
+            d, self.heads, config.cluster_size, config.dropout
         )
-
-        self.decoder_map = nn.Linear(self.d_model * 3, self.d_model)
-        self.encoder_map = nn.Linear(self.d_model * 3, self.d_model)
-        self.lg_unit = LearningGainUnit(dropout, self.d_model)
-        self.trans = Architecture(
-            n_blocks=n_blocks,
-            n_heads=n_heads,
-            dropout=dropout,
-            d_model=self.d_model,
-            d_ff=d_ff,
-            kq_same=self.kq_same,
+        self.blocks = nn.ModuleList(
+            PredictionBlock(d, self.heads, config.d_ff, config.dropout)
+            for _ in range(config.n_blocks)
         )
+        self.predict = nn.Linear(2 * d, 1)
+        for module in self.modules():
+            if isinstance(module, (nn.Linear, nn.Embedding)):
+                nn.init.xavier_uniform_(module.weight)
+                if isinstance(module, nn.Embedding) and module.padding_idx is not None:
+                    nn.init.zeros_(module.weight[module.padding_idx])
 
-        self.concept_center = Parameter(
-            torch.Tensor(cluster_size, d_model), requires_grad=True
-        )
-        self.state_center = Parameter(
-            torch.Tensor(cluster_size, d_model), requires_grad=True
-        )
-        kaiming_normal_(self.concept_center)
-        kaiming_normal_(self.state_center)
-
-        self.add_gate = nn.Linear(d_model, d_model)
-        self.erase_gate = nn.Linear(d_model, d_model)
-        self.forget_para_map = nn.Linear(2 * d_model, 1)
-
-        self.pre_attn = nn.MultiheadAttention(
-            embed_dim=self.d_model, num_heads=n_heads, dropout=dropout, batch_first=True
-        )
-
-        self.mlp = nn.Sequential(
-            nn.Linear(self.d_model + self.d_model, final_fc_dim),
-            nn.ReLU(),
-            nn.Dropout(self.dropout),
-            nn.Linear(final_fc_dim, 256),
-            nn.ReLU(),
-            nn.Dropout(self.dropout),
-            nn.Linear(256, 1),
-        )
-        self.reset()
-
-    def reset(self):
-        for p in self.parameters():
-            if p.size(0) == self.n_pid + 1 and self.n_pid > 0:
-                nn.init.constant_(p, 0.0)
-
-    def forward(
-        self, q_data, response, mask=None, pid_data=None, dotime=None, lagtime=None
-    ):
-        """
-        Args:
-            q_data: skill_group IDs [B, S]
-            response: correctness labels [B, S]
-            mask: validity mask [B, S] (unused in forward, used by trainer)
-            pid_data: question IDs for Rasch model [B, S], optional
-            dotime: spent time [B, S], optional (padding if unavailable)
-            lagtime: elapsed time intervals [B, S]
-        Returns:
-            (logits [B, S], cluster_loss scalar)
-        """
-        # Compute interaction encoding internally
-        if self.separate_qa:
-            qa_data = q_data + response * self.n_question
-        else:
-            qa_data = response.clone()
-            qa_data[qa_data == 0] = self.n_question
-            qa_data = q_data + qa_data
-
-        q_embed_data = self.q_embed(q_data)
-
-        # Embed answers
-        if self.separate_qa:
-            qa_embed_data = self.qa_embed(qa_data)
-        else:
-            qa_embed_data = self.qa_embed(qa_data) + q_embed_data
-
-        # Rasch difficulty modeling
-        q_embed_diff_data = None
-        if self.n_pid > 0 and pid_data is not None:
-            q_embed_diff_data = self.q_embed_diff(q_data)
-            pid_embed_data = self.difficult_param(pid_data)
-            q_embed_data = q_embed_data + pid_embed_data * q_embed_diff_data
-            qa_embed_diff_data = self.qa_embed_diff(qa_data)
-            if self.separate_qa:
-                qa_embed_data = qa_embed_data + pid_embed_data * qa_embed_diff_data
-            else:
-                qa_embed_data = qa_embed_data + pid_embed_data * (
-                    qa_embed_diff_data + q_embed_diff_data
-                )
-
-        # Embed temporal features
-        st = self.time_embed(dotime)
-        et = self.interval_embed(lagtime)
-        q_embed_data = self.encoder_map(torch.cat((q_embed_data, st, et), dim=-1))
-        qa_embed_data = self.decoder_map(torch.cat((qa_embed_data, st, et), dim=-1))
-
-        batch_size = q_embed_data.size(0)
-        seq_len = q_embed_data.size(1)
-        # Detach to allow in-place updates during online clustering without breaking autograd
-        b_concept_center = self.concept_center.data.unsqueeze(0).repeat(
-            batch_size, 1, 1
-        )
-        b_state_center = self.state_center.data.unsqueeze(0).repeat(batch_size, 1, 1)
-
-        q_ori = q_embed_data.detach().permute(1, 0, 2).unsqueeze(-1)
-        qa_ori = qa_embed_data.detach().permute(1, 0, 2).unsqueeze(-1)
-        h_add = torch.tanh(self.add_gate(qa_embed_data))
-        h_minus = torch.sigmoid(self.erase_gate(qa_embed_data))
-        h_list = []
-        cluster_loss = torch.tensor(0.0, device=q_embed_data.device)
-        sum_center = b_concept_center.clone().detach()
-        batch_arange = torch.arange(batch_size, device=q_embed_data.device)
-        for i in range(seq_len):
-            sim = F.cosine_similarity(
-                q_ori[i], b_concept_center.permute(0, 2, 1), dim=1
-            )
-            idx = torch.argmax(sim, dim=-1)
-            b_loss = torch.max(sim, dim=-1).values
-            cluster_loss = cluster_loss + (1 - b_loss).sum()
-            idx_center = sum_center[batch_arange, idx, :]
-            tempt = q_ori[i].squeeze(-1) + idx_center
-            cluster_norm = torch.norm(tempt, p=1, dim=-1).unsqueeze(dim=-1)
-            b_concept_center[batch_arange, idx, :] = tempt / cluster_norm
-            sum_center[batch_arange, idx, :] = tempt
-
-            batch_idx_state = b_state_center[batch_arange, idx, :]
-            h_list.append(batch_idx_state)
-            batch_idx_state = batch_idx_state * (1 - h_minus[:, i, :]) + h_add[
-                :, i, :
-            ] * qa_ori[i].squeeze(-1)
-            b_state_center[batch_arange, idx, :] = batch_idx_state
-
-        cluster_state = torch.stack(h_list, dim=1)
-        # Pairwise cosine similarity
-        norm_q = F.normalize(cluster_state.detach(), dim=-1)
-        norm_k = F.normalize(cluster_state, dim=-1)
-        all_sim = torch.bmm(norm_q, norm_k.transpose(1, 2))  # (B, L, L)
-
-        # Forgetting difficulty: use zeros if Rasch is not enabled
-        if q_embed_diff_data is not None:
-            forget_difficulty = torch.sigmoid(
-                self.forget_para_map(
-                    torch.cat((cluster_state, q_embed_diff_data), dim=-1)
-                )
-            )
-        else:
-            zeros_input = torch.zeros(
-                batch_size, seq_len, self.d_model, device=q_embed_data.device
-            )
-            forget_difficulty = torch.sigmoid(
-                self.forget_para_map(torch.cat((cluster_state, zeros_input), dim=-1))
-            )
-
-        learning_states = self.lg_unit(q_embed_data, cluster_state, all_sim)
-        forgetting_states = self.trans(
-            q_embed_data, learning_states, all_sim, forget_difficulty
-        )
-
-        # Predict via attention and MLP (no sigmoid — output logits)
-        attn_mask = torch.triu(
-            torch.ones(
-                learning_states.size(1),
-                learning_states.size(1),
-                device=learning_states.device,
+    def forward(self, skills, questions, answers, mask, spent, elapsed):
+        ids = skills.reshape(*questions.shape, -1) + 1
+        count = (ids > 0).sum(-1, keepdim=True).clamp_min(1)
+        concept = self.concept(ids).sum(-2) / count
+        variation = self.variation(ids).sum(-2) / count
+        mu = self.item_difficulty(questions)
+        exercise = torch.cat((concept, mu * variation), -1)
+        # Eq. 10: time and correctness only enter the completed interaction.
+        response = torch.cat(
+            (
+                concept * (1 + answers.unsqueeze(-1)),
+                mu * self.response_variation(answers),
+                self.spent(spent),
+                self.elapsed(elapsed),
             ),
-            diagonal=1,
-        ).bool()
-        trans_output = multihead_attention(
-            self.pre_attn,
-            learning_states,
-            forgetting_states,
-            cluster_state,
-            attn_mask=attn_mask,
+            -1,
         )
-        concat_q = torch.cat([trans_output, q_embed_data], dim=-1)
-        output = self.mlp(concat_q)
-        x = output.squeeze(-1)
-
-        return x, cluster_loss
-
-
-class LearningGainUnit(nn.Module):
-    def __init__(self, dropout, d_model):
-        super().__init__()
-        self.d_model = d_model
-        self.exp = Parameter(
-            nn.init.xavier_uniform_(torch.empty(1, self.d_model)), requires_grad=True
+        indices, latest, performance, learning, loss = self.clusters(
+            exercise, response, mask
         )
-        self.linear_gate = nn.Linear(2 * self.d_model, self.d_model)
-        self.linear_k = nn.Linear(2 * self.d_model, self.d_model)
-        self.linear_re = nn.Linear(2 * self.d_model, self.d_model)
-
-    def forward(self, q_embed_data, cluster_state, all_sim):
-        B, L, d = cluster_state.shape
-        device = cluster_state.device
-        padding = torch.zeros(B, 1, d, device=device)
-        shifted_cluster = torch.cat((padding, cluster_state[:, :-1, :]), dim=1)
-        shifted_q = torch.cat((padding, q_embed_data[:, :-1, :]), dim=1)
-
-        x = torch.cat([shifted_cluster[:, 1:, :], shifted_q[:, 1:, :]], dim=-1)
-        gate = torch.sigmoid(self.linear_gate(x))
-        gain = gate * torch.tanh(self.linear_k(x))
-        reset = torch.sigmoid(self.linear_re(x))
-
-        seqlen = L - 1
-        sim_weight = all_sim[:, :seqlen, :].mean(dim=-1, keepdim=True)
-
-        exp = self.exp.repeat(B, 1).to(device)
-        result = torch.empty(B, L, d, device=device)
-        result[:, 0, :] = exp
-        for t in range(seqlen):
-            exp = (
-                reset[:, t, :] * exp
-                + (1 - reset[:, t, :]) * gain[:, t, :] * sim_weight[:, t, :]
-            )
-            result[:, t + 1, :] = exp
-
-        return result
-
-
-class Architecture(nn.Module):
-    def __init__(self, n_blocks, d_model, d_ff, n_heads, dropout, kq_same):
-        super().__init__()
-        self.blocks_1 = nn.ModuleList(
-            [
-                TransformerLayer(
-                    d_model=d_model,
-                    d_feature=d_model // n_heads,
-                    d_ff=d_ff,
-                    dropout=dropout,
-                    n_heads=n_heads,
-                    kq_same=kq_same,
-                )
-                for _ in range(n_blocks)
-            ]
+        # Fig. 2 retains the active center of every completed interaction.
+        visible = mask[:, None, :].expand(-1, mask.size(1), -1).tril()
+        forgetting = self.forgetting(
+            exercise, performance, learning, indices, latest, visible
         )
-        self.blocks_2 = nn.ModuleList(
-            [
-                TransformerLayer(
-                    d_model=d_model,
-                    d_feature=d_model // n_heads,
-                    d_ff=d_ff,
-                    dropout=dropout,
-                    n_heads=n_heads,
-                    kq_same=kq_same,
-                )
-                for _ in range(n_blocks * 2)
-            ]
-        )
-
-    def forward(self, q_embed_data, qa_embed_data, state_sim, decay):
-        y = qa_embed_data
-        x = q_embed_data
-        for block in self.blocks_1:
-            y = block(
-                mask=1, query=y, key=y, values=y, state_sim=state_sim, decay=decay
-            )
-        flag_first = True
-        for block in self.blocks_2:
-            if flag_first:
-                x = block(
-                    mask=1,
-                    query=x,
-                    key=x,
-                    values=x,
-                    state_sim=state_sim,
-                    decay=decay,
-                    apply_pos=False,
-                )
-                flag_first = False
-            else:
-                x = block(
-                    mask=0,
-                    query=x,
-                    key=x,
-                    values=y,
-                    state_sim=state_sim,
-                    decay=decay,
-                    apply_pos=True,
-                )
-                flag_first = True
-        return x
-
-
-class TransformerLayer(nn.Module):
-    def __init__(self, d_model, d_feature, d_ff, n_heads, dropout, kq_same):
-        super().__init__()
-        kq_same = kq_same == 1
-        self.masked_attn_head = MultiHeadAttention(
-            d_model, d_feature, n_heads, dropout, kq_same=kq_same
-        )
-
-        self.layer_norm1 = nn.LayerNorm(d_model)
-        self.dropout1 = nn.Dropout(dropout)
-
-        self.linear1 = nn.Linear(d_model, d_ff)
-        self.activation = nn.ReLU()
-        self.dropout = nn.Dropout(dropout)
-        self.linear2 = nn.Linear(d_ff, d_model)
-
-        self.layer_norm2 = nn.LayerNorm(d_model)
-        self.dropout2 = nn.Dropout(dropout)
-
-    def forward(self, mask, query, key, values, state_sim, decay, apply_pos=True):
-        seqlen = query.size(1)
-        nopeek_mask = torch.triu(
-            torch.ones(1, 1, seqlen, seqlen, device=query.device), diagonal=mask
-        ).bool()
-        src_mask = nopeek_mask == 0
-        if mask == 0:
-            query2 = self.masked_attn_head(
-                query, key, values, state_sim, decay, mask=src_mask, zero_pad=True
-            )
-        else:
-            query2 = self.masked_attn_head(
-                query, key, values, state_sim, decay, mask=src_mask, zero_pad=False
-            )
-
-        query = query + self.dropout1(query2)
-        query = self.layer_norm1(query)
-        if apply_pos:
-            query2 = self.linear2(self.dropout(self.activation(self.linear1(query))))
-            query = query + self.dropout2(query2)
-            query = self.layer_norm2(query)
-        return query
-
-
-class MultiHeadAttention(nn.Module):
-    def __init__(self, d_model, d_feature, n_heads, dropout, kq_same, bias=True):
-        super().__init__()
-        self.d_model = d_model
-        self.d_k = d_feature
-        self.h = n_heads
-        self.kq_same = kq_same
-
-        self.v_linear = nn.Linear(d_model, d_model, bias=bias)
-        self.k_linear = nn.Linear(d_model, d_model, bias=bias)
-        if not kq_same:
-            self.q_linear = nn.Linear(d_model, d_model, bias=bias)
-        self.dropout = nn.Dropout(dropout)
-        self.proj_bias = bias
-        self.out_proj = nn.Linear(d_model, d_model, bias=bias)
-
-        self._reset_parameters()
-
-    def _reset_parameters(self):
-        xavier_uniform_(self.k_linear.weight)
-        xavier_uniform_(self.v_linear.weight)
-        if not self.kq_same:
-            xavier_uniform_(self.q_linear.weight)
-
-        if self.proj_bias:
-            constant_(self.k_linear.bias, 0.0)
-            constant_(self.v_linear.bias, 0.0)
-            if not self.kq_same:
-                constant_(self.q_linear.bias, 0.0)
-            constant_(self.out_proj.bias, 0.0)
-
-    def forward(self, q, k, v, state_sim, decay, mask, zero_pad):
-        bs = q.size(0)
-
-        k = self.k_linear(k).view(bs, -1, self.h, self.d_k)
-        if self.kq_same:
-            q = self.k_linear(q).view(bs, -1, self.h, self.d_k)
-        else:
-            q = self.q_linear(q).view(bs, -1, self.h, self.d_k)
-        v = self.v_linear(v).view(bs, -1, self.h, self.d_k)
-        k = k.transpose(1, 2)
-        q = q.transpose(1, 2)
-        v = v.transpose(1, 2)
-        scores = forgetting_attention(
-            q, k, v, self.d_k, mask, self.dropout, zero_pad, state_sim, decay
-        )
-
-        concat = scores.transpose(1, 2).contiguous().view(bs, -1, self.d_model)
-        return self.out_proj(concat)
-
-
-def forgetting_attention(q, k, v, d_k, mask, dropout, zero_pad, state_sim, difficulty):
-    scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(d_k)
-    bs, head, seqlen = scores.size(0), scores.size(1), scores.size(2)
-
-    with torch.no_grad():
-        dist_scores = attention_tail_mass(
-            F.softmax(scores.masked_fill(mask == 0, -1e32), dim=-1).masked_fill_(
-                mask == 0, 0.0
-            )
-        )
-        dist_scores.mul_(torch.unsqueeze(state_sim, 1)).clamp_min_(0.0).sqrt_()
-        gamma = -1.0 * F.softplus(difficulty.unsqueeze(1))
-
-        total_effect = torch.clamp((dist_scores * gamma).exp(), min=1e-5, max=1e5)
-        scores = scores * total_effect
-        scores.masked_fill_(mask == 0, -1e32)
-        scores = F.softmax(scores, dim=-1)
-        if zero_pad:
-            pad_zero = torch.zeros(bs, head, 1, seqlen, device=scores.device)
-            scores = torch.cat([pad_zero, scores[:, :, 1:, :]], dim=2)
-        scores = dropout(scores)
-
-    return torch.matmul(scores, v)
+        blocked = (~visible).repeat_interleave(self.heads, dim=0)
+        # Padded queries need a finite softmax even for an entirely empty row.
+        blocked.diagonal(dim1=1, dim2=2).fill_(False)
+        state = learning
+        for block in self.blocks:
+            state = block(state, forgetting, performance, blocked)
+        previous = F.pad(state[:, :-1], (0, 0, 1, 0))
+        logits = self.predict(torch.cat((exercise, previous), -1)).squeeze(-1)
+        return logits, loss
