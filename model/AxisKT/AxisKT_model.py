@@ -6,6 +6,11 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from model.AxisKT.packed_readout import fused_readout_event
+from model.AxisKT.triton_event_input import fused_event_answer
+from model.AxisKT.triton_features import fused_packed_features
+from model.AxisKT.triton_global import causal_depthwise_conv
+from model.AxisKT.triton_pack import fused_pack_occurrences
 from model.AxisKT.triton_scan import segmented_scalar_affine_exclusive_scan
 
 _EventFeatures = namedtuple(
@@ -43,11 +48,18 @@ class GlobalConvBlock(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         residual = x
-        y = x.transpose(1, 2)  # [B, d, N]
-        y = F.pad(y, (self.pad, 0))
-        y = self.depthwise(y)
-        y = self.pointwise(y)
-        y = F.gelu(y).transpose(1, 2)  # [B, N, d]
+        y = causal_depthwise_conv(
+            x,
+            self.depthwise.weight[:, 0, :],
+            self.depthwise.bias,
+            self.depthwise.dilation[0],
+        )
+        y = F.linear(
+            y,
+            self.pointwise.weight[:, :, 0],
+            self.pointwise.bias,
+        )
+        y = F.gelu(y)
         return self.norm(residual + self.dropout(y))
 
 
@@ -327,6 +339,16 @@ class AxisKT(nn.Module):
     ) -> tuple[torch.Tensor, ...]:
         batch_size, seq_len = questions.shape
         max_skills = skill_ids.size(-1)
+        if questions.is_cuda and kc_order is not None:
+            return fused_pack_occurrences(
+                questions,
+                responses,
+                times,
+                mask,
+                skill_ids,
+                skill_mask,
+                kc_order,
+            )
         (
             packed_skill,
             packed_valid,
@@ -372,6 +394,7 @@ class AxisKT(nn.Module):
         torch.Tensor,
         torch.Tensor,
         torch.Tensor,
+        torch.Tensor,
         torch.Tensor | None,
     ]:
         """Run the gap/decay/write pipeline and the segmented scan.
@@ -400,8 +423,7 @@ class AxisKT(nn.Module):
             packed_valid,
             order,
             packed_pos,
-        ) = packed
-
+        ) = packed[:7]
         previous_time = torch.zeros_like(packed_time)
         previous_time[:, 1:] = packed_time[:, :-1]
         same_segment = torch.zeros_like(packed_valid)
@@ -414,16 +436,37 @@ class AxisKT(nn.Module):
         gap_bucket = torch.floor(torch.log2(gap.clamp_min(1).float())).long()
         gap_bucket = gap_bucket.clamp_max(self.max_gap_bins - 1)
 
-        if skill_embedding is None:
-            skill_embedding = self.skill_embed(packed_skill)
-        if skill_change_embedding is None:
-            skill_change_embedding = self.skill_change(packed_skill)
-        local_input = (
-            self._question_vector(packed_question)
-            + skill_embedding
-            + self.question_diff(packed_question) * skill_change_embedding
-            + self.answer_embed(packed_response)
-        )
+        local_input = None
+        if (
+            packed_skill.is_cuda
+            and skill_embedding is None
+            and skill_change_embedding is None
+        ):
+            skill_embedding, skill_change_embedding, local_input = (
+                fused_packed_features(
+                    event_features.question_vector,
+                    packed_pos,
+                    packed_skill,
+                    packed_question,
+                    packed_response,
+                    packed_valid,
+                    self.skill_embed.weight,
+                    self.skill_change.weight,
+                    self.answer_embed.weight,
+                    self.question_diff.weight,
+                )
+            )
+        else:
+            if skill_embedding is None:
+                skill_embedding = self.skill_embed(packed_skill)
+            if skill_change_embedding is None:
+                skill_change_embedding = self.skill_change(packed_skill)
+            local_input = (
+                self._question_vector(packed_question)
+                + skill_embedding
+                + self.question_diff(packed_question) * skill_change_embedding
+                + self.answer_embed(packed_response)
+            )
         if self.use_forgetting:
             decay_table = torch.exp(-F.softplus(self.local_decay_logits))
             decay_codes = gap_bucket
@@ -473,6 +516,7 @@ class AxisKT(nn.Module):
         return (
             packed_state,
             skill_embedding,
+            skill_change_embedding,
             packed_skill,
             packed_valid,
             packed_pos,
@@ -504,6 +548,7 @@ class AxisKT(nn.Module):
         (
             packed_state,
             skill_embedding,
+            skill_change_embedding,
             _packed_skill,
             packed_valid,
             packed_pos,
@@ -604,8 +649,12 @@ class AxisKT(nn.Module):
         responses: torch.Tensor,
         mask: torch.Tensor,
     ) -> torch.Tensor:
-        global_state = event_embedding + self.answer_embed(responses)
-        global_state = global_state.masked_fill(~mask.unsqueeze(-1), 0.0)
+        global_state = fused_event_answer(
+            event_embedding,
+            responses,
+            mask,
+            self.answer_embed.weight,
+        )
         for block in self.global_blocks:
             global_state = block(global_state)
         return self.global_norm(global_state + self.global_ffn(global_state))
@@ -747,6 +796,8 @@ class AxisKT(nn.Module):
                 raise ValueError("kc_order width exceeds the flattened KC width")
             if kc_order.device != questions.device:
                 raise ValueError("kc_order must be on the same device as questions")
+        if not questions.is_cuda:
+            raise RuntimeError("AxisKT optimized execution requires CUDA")
         if kc_inverse is not None:
             if kc_inverse.shape != (
                 questions.size(0),
@@ -761,43 +812,56 @@ class AxisKT(nn.Module):
         times = times - first_time
         times = times.masked_fill(~mask, 0.0)
         event_features = self._resolve_event_features(questions, skill_ids, skill_mask)
-        if not torch.is_grad_enabled() and self.use_local and questions.is_cuda:
-            # Fused inference path: one Triton kernel produces both the local
-            # readout and the event-embedding pooling; training keeps the aten
-            # scatter chain so gradient semantics stay untouched.
-            from model.AxisKT.packed_readout import fused_readout_event
+        packed = self._pack_kc_occurrences(
+            questions,
+            responses,
+            times,
+            mask,
+            event_features.skill_ids,
+            event_features.skill_mask,
+            kc_order=kc_order,
+        )
+        if kc_inverse is None:
+            order = packed[5]
+            kc_inverse = torch.zeros(
+                questions.shape[0],
+                questions.shape[1] * skill_ids.size(2),
+                dtype=torch.long,
+                device=questions.device,
+            )
+            kc_inverse.scatter_(
+                1,
+                order,
+                torch.arange(order.size(1), device=order.device).expand_as(order),
+            )
+        if self.use_local:
+            # The GPU path uses the same fused Triton readout during training
+            # and inference, so the packed occurrence tensors are reduced once.
 
             (
                 packed_state,
                 skill_embedding,
+                skill_change_embedding,
                 packed_skill,
                 packed_valid,
                 _packed_pos,
                 order,
                 summary,
             ) = self._scan_states(
-                questions, responses, times, mask, event_features, kc_order
+                questions,
+                responses,
+                times,
+                mask,
+                event_features,
+                kc_order,
+                packed=packed,
             )
-            skill_change_embedding = self.skill_change(packed_skill)
-            question_vector = event_features.question_vector
-            if kc_inverse is None:
-                kc_inverse = torch.zeros(
-                    questions.shape[0],
-                    questions.shape[1] * skill_ids.size(2),
-                    dtype=torch.long,
-                    device=questions.device,
-                )
-                kc_inverse.scatter_(
-                    1,
-                    order,
-                    torch.arange(order.size(1), device=order.device).expand_as(order),
-                )
             slot_valid = (event_features.skill_mask & mask.unsqueeze(-1)).flatten(1)
             local_pre_state, event_embedding = fused_readout_event(
                 packed_state,
                 skill_embedding,
                 skill_change_embedding,
-                question_vector,
+                event_features.question_vector,
                 questions,
                 self.question_diff.weight,
                 slot_valid,
@@ -806,37 +870,32 @@ class AxisKT(nn.Module):
                 self.local_readout.weight,
             )
         else:
-            packed = self._pack_kc_occurrences(
-                questions,
-                responses,
-                times,
-                mask,
-                event_features.skill_ids,
-                event_features.skill_mask,
-                kc_order=kc_order,
+            skill_embedding, skill_change_embedding, _ = fused_packed_features(
+                event_features.question_vector,
+                packed[6],
+                packed[0],
+                packed[2],
+                packed[3],
+                packed[4],
+                self.skill_embed.weight,
+                self.skill_change.weight,
+                self.answer_embed.weight,
+                self.question_diff.weight,
             )
-            skill_embedding = self.skill_embed(packed[0])
-            skill_change_embedding = self.skill_change(packed[0])
-            event_embedding = self._event_embeddings(
+            zero_state = torch.zeros_like(skill_embedding)
+            local_pre_state, event_embedding = fused_readout_event(
+                zero_state,
+                skill_embedding,
+                skill_change_embedding,
+                event_features.question_vector,
                 questions,
-                event_features,
-                mask=mask,
-                kc_order=kc_order,
-                packed=packed,
-                skill_embedding=skill_embedding,
-                skill_change_embedding=skill_change_embedding,
+                self.question_diff.weight,
+                (event_features.skill_mask & mask.unsqueeze(-1)).flatten(1),
+                kc_inverse,
+                skill_ids.size(2),
+                self.local_readout.weight,
             )
-            local_pre_state, summary = self._local_pre_states(
-                questions,
-                responses,
-                times,
-                mask,
-                event_features,
-                kc_order=kc_order,
-                packed=packed,
-                skill_embedding=skill_embedding,
-                skill_change_embedding=skill_change_embedding,
-            )
+            summary = None
         global_state = self._global_history_states(
             event_embedding, responses, mask, compact=compact_global
         )
