@@ -93,7 +93,7 @@ class AxisKT(nn.Module):
     """Question-level KT with decoupled per-KC storage and global interaction.
 
     The readout concatenates ``[global_state, local_pre_state,
-    event_embedding]``. ``use_global`` / ``use_local`` ablate the global
+    event_embedding]``. ``use_mtce`` / ``use_ciam`` ablate the global
     conv branch / the local scan branch (an ablated branch emits all-zero
     features and receives no gradient); ``use_forgetting=False`` keeps the
     local writes and scan but uses an identity temporal transition.
@@ -111,10 +111,12 @@ class AxisKT(nn.Module):
         conv_kernel_size: int = 3,
         conv_dilation_base: int = 2,
         question_embed_dim: int | None = None,
-        use_global: bool = True,
-        use_local: bool = True,
+        use_mtce: bool = True,
+        use_ciam: bool = True,
         use_forgetting: bool = True,
         use_concept_residual: bool = True,
+        use_rasch_embedding: bool = True,
+        use_irt_head: bool = True,
     ):
         super().__init__()
         if max_gap_bins < 1:
@@ -123,10 +125,12 @@ class AxisKT(nn.Module):
         self.num_skills = int(data_metadata["num_skills"])
         self.hidden_dim = hidden_dim
         self.max_gap_bins = max_gap_bins
-        self.use_global = bool(use_global)
-        self.use_local = bool(use_local)
+        self.use_mtce = bool(use_mtce)
+        self.use_ciam = bool(use_ciam)
         self.use_forgetting = bool(use_forgetting)
         self.use_concept_residual = bool(use_concept_residual)
+        self.use_rasch_embedding = bool(use_rasch_embedding)
+        self.use_irt_head = bool(use_irt_head)
 
         # Cap the intrinsic question-embedding width at ``hidden_dim``.
         if question_embed_dim is None:
@@ -197,6 +201,17 @@ class AxisKT(nn.Module):
             nn.SiLU(),
             nn.Linear(hidden_dim, 1),
         )
+
+    def _embedding_difficulty_weight(self) -> torch.Tensor:
+        """Fused kernels index a contiguous table, even with Rasch disabled."""
+        if self.use_rasch_embedding:
+            return self.question_diff.weight
+        return torch.zeros_like(self.question_diff.weight)
+
+    def _embedding_difficulty(self, questions: torch.Tensor) -> torch.Tensor:
+        if self.use_rasch_embedding:
+            return self.question_diff(questions)
+        return self.question_diff.weight.new_zeros(*questions.shape, 1)
 
     def _question_vector(self, questions: torch.Tensor) -> torch.Tensor:
         """Return the per-question vector at ``hidden_dim`` width.
@@ -453,7 +468,7 @@ class AxisKT(nn.Module):
                     self.skill_embed.weight,
                     self.skill_change.weight,
                     self.answer_embed.weight,
-                    self.question_diff.weight,
+                    self._embedding_difficulty_weight(),
                 )
             )
         else:
@@ -464,7 +479,7 @@ class AxisKT(nn.Module):
             local_input = (
                 self._question_vector(packed_question)
                 + skill_embedding
-                + self.question_diff(packed_question) * skill_change_embedding
+                + self._embedding_difficulty(packed_question) * skill_change_embedding
                 + self.answer_embed(packed_response)
             )
         if self.use_forgetting:
@@ -537,7 +552,7 @@ class AxisKT(nn.Module):
         skill_change_embedding: torch.Tensor | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
         batch_size, seq_len = questions.shape
-        if not self.use_local:
+        if not self.use_ciam:
             return torch.zeros(
                 batch_size,
                 seq_len,
@@ -640,7 +655,7 @@ class AxisKT(nn.Module):
         return (
             event_features.question_vector
             + pooled_skill
-            + self.question_diff(questions) * pooled_change
+            + self._embedding_difficulty(questions) * pooled_change
         )
 
     def _global_history_states_dense(
@@ -728,7 +743,7 @@ class AxisKT(nn.Module):
         mask: torch.Tensor,
         compact: bool = False,
     ) -> torch.Tensor:
-        if not self.use_global:
+        if not self.use_mtce:
             return torch.zeros_like(event_embedding)
         # The CPU batch mask makes the density decision, avoiding a GPU-to-CPU
         # synchronization on every forward. Small inputs keep cuDNN's dense path.
@@ -750,6 +765,8 @@ class AxisKT(nn.Module):
         from the shared ``question_diff`` embedding of the predicted question.
         """
         theta = self.ability_head(features).squeeze(-1)
+        if not self.use_irt_head:
+            return theta
         beta = self.question_diff(next_questions).squeeze(-1)
         return self.irt_disc * (theta - beta)
 
@@ -834,7 +851,7 @@ class AxisKT(nn.Module):
                 order,
                 torch.arange(order.size(1), device=order.device).expand_as(order),
             )
-        if self.use_local:
+        if self.use_ciam:
             # The GPU path uses the same fused Triton readout during training
             # and inference, so the packed occurrence tensors are reduced once.
 
@@ -863,7 +880,7 @@ class AxisKT(nn.Module):
                 skill_change_embedding,
                 event_features.question_vector,
                 questions,
-                self.question_diff.weight,
+                self._embedding_difficulty_weight(),
                 slot_valid,
                 kc_inverse,
                 skill_ids.size(2),
@@ -880,7 +897,7 @@ class AxisKT(nn.Module):
                 self.skill_embed.weight,
                 self.skill_change.weight,
                 self.answer_embed.weight,
-                self.question_diff.weight,
+                self._embedding_difficulty_weight(),
             )
             zero_state = torch.zeros_like(skill_embedding)
             local_pre_state, event_embedding = fused_readout_event(
@@ -889,7 +906,7 @@ class AxisKT(nn.Module):
                 skill_change_embedding,
                 event_features.question_vector,
                 questions,
-                self.question_diff.weight,
+                self._embedding_difficulty_weight(),
                 (event_features.skill_mask & mask.unsqueeze(-1)).flatten(1),
                 kc_inverse,
                 skill_ids.size(2),

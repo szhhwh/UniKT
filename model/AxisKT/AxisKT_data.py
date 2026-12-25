@@ -131,10 +131,12 @@ def build_axiskt_model(rc, data_src: DataSource, extra: dict):
         conv_kernel_size=m.conv_kernel_size,
         conv_dilation_base=m.conv_dilation_base,
         question_embed_dim=None if m.question_embed_dim < 0 else m.question_embed_dim,
-        use_global=m.use_global,
-        use_local=m.use_local,
+        use_mtce=m.use_mtce,
+        use_ciam=m.use_ciam,
         use_forgetting=m.use_forgetting,
         use_concept_residual=m.use_concept_residual,
+        use_rasch_embedding=m.use_rasch_embedding,
+        use_irt_head=m.use_irt_head,
     )
 
 

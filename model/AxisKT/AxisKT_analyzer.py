@@ -239,7 +239,7 @@ class AxisKTAnalyzer(BaseCaseAnalyzer):
         """
         model = self.model
         device = self.device_
-        if not model.use_local or "packed_state" not in captured:
+        if not model.use_ciam or "packed_state" not in captured:
             logger.warning(
                 "Local branch ablated or not executed; returning NaN knowledge states"
             )
@@ -309,7 +309,7 @@ class AxisKTAnalyzer(BaseCaseAnalyzer):
             emb_k = (
                 model._question_vector(q_ids)
                 + model.skill_embed(skill_k).unsqueeze(0)
-                + model.question_diff(q_ids) * model.skill_change(skill_k).unsqueeze(0)
+                + model._embedding_difficulty(q_ids) * model.skill_change(skill_k).unsqueeze(0)
             )  # [Q_k, H]
             beta_k = model.question_diff(q_ids).squeeze(-1)  # [Q_k]
             emb_logit = (
@@ -323,9 +323,9 @@ class AxisKTAnalyzer(BaseCaseAnalyzer):
             for start in range(0, q_ids.numel(), chunk):
                 el = emb_logit[start : start + chunk]
                 bt = beta_k[start : start + chunk]
-                logit = model.irt_disc * (
-                    base.unsqueeze(-1) + el.view(1, 1, -1) - bt.view(1, 1, -1)
-                )
+                logit = base.unsqueeze(-1) + el.view(1, 1, -1)
+                if model.use_irt_head:
+                    logit = model.irt_disc * (logit - bt.view(1, 1, -1))
                 mean_parts.append(torch.sigmoid(logit).mean(dim=-1))
             mastery[:, :, k] = torch.stack(mean_parts).mean(dim=0)
         return mastery

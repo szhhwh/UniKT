@@ -26,17 +26,20 @@ class AxisKTConfig(ModelConfig):
             -1 (default) means ``hidden_dim``, 0 removes the pathway, and
             smaller widths are lifted back to ``hidden_dim`` by a shared
             projection. Values above ``hidden_dim`` are capped.
-        use_global: Ablate the global causal dilated-conv branch. ``False``
-            skips the stacked conv encoder and feeds zero global features to
+        use_mtce: Enable the MTCE causal dilated-convolution branch. ``False``
+            skips the stacked conv encoder and feeds zero MTCE features to
             the readout; the branch parameters then stay inert.
-        use_local: Ablate the local per-KC affine recursion branch. ``False``
-            skips the segmented scan and feeds zero local features to the
+        use_ciam: Enable the CIAM per-KC affine recursion branch. ``False``
+            skips the segmented scan and feeds zero CIAM features to the
             readout; the branch parameters then stay inert.
         use_forgetting: Enable the learned gap-conditioned temporal decay in
-            the local branch. ``False`` keeps local writes and KC isolation but
+            the CIAM branch. ``False`` keeps local writes and KC isolation but
             uses an identity transition for a forgetting ablation.
         use_concept_residual: Enable the square-root-normalized KC-change
-            residual added to the IRT logit.
+            residual added to the base logit.
+        use_rasch_embedding: Apply question difficulty to event and KC inputs.
+        use_irt_head: Apply a*(theta-beta) instead of linear theta. This
+            leaves the optional concept residual unchanged.
         dropout: Dropout probability.
         epochs: Maximum training epochs.
         learning_rate: Adam learning rate.
@@ -49,50 +52,46 @@ class AxisKTConfig(ModelConfig):
 
     hidden_dim: int = field(
         default=256,
-        metadata={"optuna": {"type": "categorical", "choices": [64, 128, 256]}},
+        metadata={"optuna": {"type": "categorical", "choices": [32, 64, 128, 256]}},
     )
     n_blocks: int = field(
-        default=4, metadata={"optuna": {"type": "int", "low": 1, "high": 4}}
+        default=4, metadata={"optuna": {"type": "int", "low": 2, "high": 4}}
     )
     conv_kernel_size: int = field(
         default=3,
         metadata={"optuna": {"type": "categorical", "choices": [3, 5, 7]}},
     )
-    conv_dilation_base: int = field(
-        default=2,
-        metadata={"optuna": {"type": "categorical", "choices": [1, 2]}},
-    )
+    conv_dilation_base: int = 2
     amp: bool = False
     dropout: float = field(
-        default=0.4, metadata={"optuna": {"type": "float", "low": 0.0, "high": 0.5}}
+        default=0.4,
+        metadata={"optuna": {"type": "float", "low": 0.10, "high": 0.55, "step": 0.05}},
     )
+    # -1 follows hidden_dim. Width 32 is equivalent to -1 when hidden_dim=32.
     question_embed_dim: int = field(
         default=-1,
-        metadata={
-            "optuna": {"type": "categorical", "choices": [0, 8, 16, 32, 64, 128, 256]}
-        },
+        metadata={"optuna": {"type": "categorical", "choices": [-1, 8, 16, 32]}},
     )
-    use_global: bool = True
-    use_local: bool = True
+    use_mtce: bool = True
+    use_ciam: bool = True
     use_forgetting: bool = True
     use_concept_residual: bool = True
+    use_rasch_embedding: bool = True
+    use_irt_head: bool = True
     epochs: int = 100
     learning_rate: float = field(
         default=2.7e-3,
-        metadata={"optuna": {"type": "float", "low": 1e-4, "high": 5e-3, "log": True}},
+        metadata={"optuna": {"type": "float", "low": 5e-4, "high": 5e-3, "log": True}},
     )
     weight_decay: float = field(
         default=1.4e-4,
-        metadata={"optuna": {"type": "float", "low": 1e-6, "high": 1e-3, "log": True}},
+        metadata={"optuna": {"type": "float", "low": 1e-6, "high": 5e-4, "log": True}},
     )
     batch_size: int = field(
         default=32,
-        metadata={"optuna": {"type": "categorical", "choices": [32, 64, 80, 128]}},
+        metadata={"optuna": {"type": "categorical", "choices": [32, 64, 128]}},
     )
-    max_clip_grad_norm: float = field(
-        default=5.0,
-        metadata={"optuna": {"type": "float", "low": 0.5, "high": 10, "log": True}},
-    )
+    max_clip_grad_norm: float = 5.0
 
 
 @register_trainer("AxisKT")
