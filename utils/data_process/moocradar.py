@@ -206,6 +206,7 @@ class MoocRadarData(DataSource):
         question_skill = pl.DataFrame(
             relation_rows,
             schema={"question": pl.Int32, "skill": pl.Utf8},
+            orient="row",
         ).unique(subset=["question", "skill"])
 
         self._build_id_mapping(question_skill, ["skill"])
