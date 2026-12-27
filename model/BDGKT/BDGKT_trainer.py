@@ -22,6 +22,7 @@ class BDGKTConfig(ModelConfig):
         drop2: Attention dropout rate.
         question_max_length: Student history length l_s.
         student_max_length: Top similar students per question l_q.
+        target_max_length: Extended target history l_t (defaults to l_s).
         learning_rate: Learning rate.
         weight_decay: Weight decay.
         batch_size: Batch size.
@@ -46,6 +47,7 @@ class BDGKTConfig(ModelConfig):
     )
     question_max_length: int = 20
     student_max_length: int = 5
+    target_max_length: int | None = None
     learning_rate: float = field(
         default=0.001,
         metadata={"optuna": {"type": "float", "low": 1e-4, "high": 1e-2, "log": True}},
@@ -63,115 +65,44 @@ class BDGKTConfig(ModelConfig):
 
 @register_trainer("BDGKT")
 class BDGKTTrainer(BaseTrainer):
-    """BDGKT trainer using precomputed fixed-shape context tensors."""
+    """One scored interaction per sampled subgraph."""
 
     def build_components(self, rc, data_src) -> RuntimeComponents:
-        from model.BDGKT.BDGKT_data import BDGKTModelData, _collate_fn
+        from model.BDGKT.BDGKT_data import BDGKTModelData
         from model.BDGKT.BDGKT_model import BDGKT
 
-        logger.info("Initializing BDGKT model...")
-
-        # 1. prepare data
-        model_data = BDGKTModelData(data_src, cache=rc.general.cache)
-        (
-            train_dataset,
-            val_dataset,
-            test_dataset,
-            num_students,
-            num_questions,
-        ) = model_data.prepare_data(rc)
-
-        # 2. create model
+        data = BDGKTModelData(data_src, cache=rc.general.cache)
+        train, val, test = data.prepare_data(rc)
         m = rc.model
-        metadata = data_src.get_metadata()
         model = BDGKT(
-            student_num=num_students,
-            question_num=num_questions,
-            skill_num=metadata["num_skills"],
-            hidden_size=m.hidden_dim,
-            student_max_length=m.student_max_length,
-            question_max_length=m.question_max_length,
-            drop1=m.drop1,
-            drop2=m.drop2,
-            layer_num=m.layer_num,
+            data_src.get_metadata("num_users"),
+            data_src.get_metadata("num_questions"),
+            data_src.get_metadata("num_skills"),
+            m,
         )
-
-        # 3. optimizer and loss
-        optimizer = torch.optim.Adam(
-            model.parameters(),
-            lr=m.learning_rate,
-            weight_decay=m.weight_decay,
-        )
-        loss_fn = torch.nn.BCELoss()
-
         return RuntimeComponents(
             model=model,
-            optimizer=optimizer,
-            loss_fn=loss_fn,
-            train_data=train_dataset,
-            val_data=val_dataset,
-            test_data=test_dataset,
-            collate_fn=_collate_fn,
+            optimizer=torch.optim.Adam(
+                model.parameters(), lr=m.learning_rate, weight_decay=m.weight_decay
+            ),
+            loss_fn=torch.nn.BCELoss(),
+            train_data=train,
+            val_data=val,
+            test_data=test,
+            collate_fn=train.dataset.collate,
         )
 
     def forward_pass(self, batch_data):
-        """BDGKT forward pass.
-
-        Args:
-            batch_data: (target_students, target_questions, labels,
-                        target_skills, hist_skills,
-                        hist_q, hist_r, hist_mask,
-                        q_ans_s, q_ans_r, q_ans_mask)
-        """
-        (
-            target_students,
-            target_questions,
-            labels,
-            target_skills,
-            hist_skills,
-            hist_q,
-            hist_r,
-            hist_mask,
-            q_ans_s,
-            q_ans_r,
-            q_ans_mask,
-        ) = batch_data
-
-        target_students = self._move_tensor_to_device(target_students)
-        target_questions = self._move_tensor_to_device(target_questions)
-        y_label = self._move_tensor_to_device(labels).float()
-        target_skills = self._move_tensor_to_device(target_skills)
-        hist_skills = self._move_tensor_to_device(hist_skills)
-
-        hist_q = self._move_tensor_to_device(hist_q)
-        hist_r = self._move_tensor_to_device(hist_r)
-        hist_mask = self._move_tensor_to_device(hist_mask)
-        q_ans_s = self._move_tensor_to_device(q_ans_s)
-        q_ans_r = self._move_tensor_to_device(q_ans_r)
-        q_ans_mask = self._move_tensor_to_device(q_ans_mask)
-
-        pred = self.model(
-            target_students,
-            target_questions,
-            target_skills,
-            hist_skills,
-            hist_q,
-            hist_r,
-            hist_mask,
-            q_ans_s,
-            q_ans_r,
-            q_ans_mask,
-        )
-
-        if y_label.numel() == 0:
-            raise ValueError("Empty valid targets in current batch.")
-
-        y_predict = (pred >= 0.5).long()
-
+        labels, blocks = batch_data
+        blocks = [
+            {key: self._move_tensor_to_device(value) for key, value in block.items()}
+            for block in blocks
+        ]
+        pred = self.model(blocks)
         return {
             "y_hat": pred,
-            "y_label": y_label,
-            "y_predict": y_predict,
+            "y_label": self._move_tensor_to_device(labels, pred.dtype),
+            "y_predict": self._generate_binary_predictions(pred, threshold=0.5),
             "y_score": pred,
             "y_prob": pred,
         }
