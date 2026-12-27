@@ -123,17 +123,17 @@ def _centers(history, latest):
 
 
 class ForgettingAttention(nn.Module):
-    """Equations 16-21 with temporal keys and contemporaneous cluster values."""
+    """Equations 16-21 with temporal keys and historical learning values."""
 
-    def __init__(self, dim, heads, clusters, dropout):
+    def __init__(self, dim, heads, dropout):
         super().__init__()
         self.heads = heads
-        self.clusters = clusters
         self.query = nn.Linear(dim, dim, bias=False)
         self.key = nn.Linear(dim, dim, bias=False)
         self.value = nn.Linear(dim, dim, bias=False)
         self.output = nn.Linear(dim, dim)
-        self.difficulty = nn.Linear(2 * dim, heads)
+        # Eq. 16 defines one personalized difficulty scalar per exercise.
+        self.difficulty = nn.Linear(2 * dim, 1)
         self.dropout = nn.Dropout(dropout)
 
     def forward(self, exercise, performance, learning, indices, latest, visible):
@@ -161,13 +161,10 @@ class ForgettingAttention(nn.Module):
         decay = (-mu.transpose(1, 2).unsqueeze(-1) * dq * dv[:, None]).exp()
         attention = self.dropout(weights(scores * decay / math.sqrt(d // self.heads)))
 
-        # Keys that visited the same cluster share its current value (Fig. 2).
-        mass = attention.new_zeros(b, self.heads, t, self.clusters)
-        mass.scatter_add_(-1, slots[:, None].expand_as(attention), attention)
-        centers = _centers(self.value(learning), latest).view(
-            b, t, self.clusters, self.heads, -1
-        )
-        output = torch.einsum("bhtn,btnhd->bthd", mass, centers)
+        # Eq. 17 and the author's implementation use each historical learning
+        # state as the value associated with its own key position.
+        values = self.value(learning).view(b, t, self.heads, -1).transpose(1, 2)
+        output = attention @ values
         return self.output(output.reshape(b, t, d))
 
 
@@ -211,9 +208,7 @@ class ClusterKT(nn.Module):
             config.n_et + 2, d // 4, padding_idx=config.n_et + 1
         )
         self.clusters = OnlineClusters(config.cluster_size, d)
-        self.forgetting = ForgettingAttention(
-            d, self.heads, config.cluster_size, config.dropout
-        )
+        self.forgetting = ForgettingAttention(d, self.heads, config.dropout)
         self.blocks = nn.ModuleList(
             PredictionBlock(d, self.heads, config.d_ff, config.dropout)
             for _ in range(config.n_blocks)
