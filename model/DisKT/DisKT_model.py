@@ -412,7 +412,7 @@ class DisKT(nn.Module):
         distance = F.pairwise_distance(
             y1.reshape(y1.size(0), -1), y2.reshape(y2.size(0), -1)
         )
-        reg_loss = torch.mean(distance) * 0.001
+        reg_loss = torch.mean(distance) * self.l2
 
         x = self.model(x, y)
 
