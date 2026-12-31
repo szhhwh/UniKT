@@ -2,14 +2,46 @@ name: Tests
 
 on:
     pull_request:
-        types: [opened, synchronize]
+        types: [opened, synchronize, reopened, ready_for_review]
     push:
         branches: [main]
 
+permissions:
+    contents: read
+
 jobs:
+    leaderboard-integrity:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Check leaderboard with the base revision of the verifier
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+              shell: bash
+              run: |
+                  guard=scripts/check_leaderboard.py
+                  if [[ -n "$(git ls-tree --name-only "$BASE_SHA" -- "$guard")" ]]; then
+                      git show "$BASE_SHA:$guard" > "$RUNNER_TEMP/check_leaderboard.py"
+                      python3 -I "$RUNNER_TEMP/check_leaderboard.py" "$BASE_SHA"
+                  else
+                      # Bootstrap only. The PR introducing this check cannot change either board.
+                      echo "First installation: checking that published files are unchanged."
+                      git diff --exit-code --stat "$BASE_SHA" HEAD -- docs/source/_static/arena/ docs/source/_static/arena.js docs/source/evaluation/leaderboard.md
+                  fi
+
     test:
+        needs: leaderboard-integrity
+        # A skipped job would otherwise satisfy an existing required status check.
+        if: always()
         runs-on: ubuntu-latest
         steps:
+            - name: Require leaderboard integrity
+              if: needs.leaderboard-integrity.result != 'success'
+              run: exit 1
             - uses: actions/checkout@v4
             - uses: prefix-dev/setup-pixi@v0.10.1
               with:
