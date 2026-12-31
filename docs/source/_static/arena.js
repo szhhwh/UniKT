@@ -336,15 +336,37 @@
     spec:    { zh: "专用",   en: "Model-specific" }
   };
 
+  function cohortLabel(d) {
+    var labels = COHORT_LABELS[cohortTone(d)];
+    var label = isEn ? labels.en : labels.zh;
+    if (!d.reproduction) return label;
+    if (d.reproduction.legacy_split) return isEn ? "Legacy split" : "历史划分";
+    return label + (isEn ? " · rerun" : " · 复现");
+  }
+
+  function reproductionNote(d) {
+    var r = d.reproduction;
+    if (!r) return "";
+    var note = isEn
+      ? "Five-fold rerun with UniKT " + r.commit + " defaults, seed " + r.seed
+      : "使用 UniKT " + r.commit + " 默认配置复现五折，种子 " + r.seed;
+    if (!r.legacy_split) return note;
+    return note + (isEn
+      ? ". Historical 5,000-student split. Fold assignments may differ from other runs."
+      : "。沿用 5,000 名学生的历史划分，分折可能与其他实验不同。");
+  }
+
   function cohortFormatter(cell) {
-    var tone = cohortTone(cell.getRow().getData());
-    var label = isEn ? COHORT_LABELS[tone].en : COHORT_LABELS[tone].zh;
+    var d = cell.getRow().getData();
+    var tone = cohortTone(d);
+    var label = cohortLabel(d);
     return '<span class="arena-tag is-' + tone + '">' + esc(label) + "</span>";
   }
 
   function cohortTooltip(_e, cell) {
     var d = cell.getRow().getData();
     var dsMeta = DATASET_META[d.dataset];
+    if (d.reproduction) return esc(reproductionNote(d));
     if (!dsMeta) return esc(d.notes || "");
     var prefix = d.protocol === "model_specific"
       ? (isEn ? "Not evaluated under the shared protocol · " : "未在共享协议下评测 · ")
@@ -438,10 +460,9 @@
       " · " + (FAMILY_LABELS[item.family] || "") +
       (item.year ? (" (" + item.year + ")") : "");
 
-    // Cohort facts live in the title pill; only the ranking exclusion needs a note here.
     var metaLine2 = item.protocol === "model_specific"
       ? (isEn ? "Model-specific protocol (excluded from shared ranking)" : "模型专用协议（不纳入共享协议直接排名）")
-      : "";
+      : reproductionNote(item);
 
     var granCls = item.gran === "Q" ? "is-q" : "is-kc";
     tooltipEl.innerHTML =
@@ -619,7 +640,6 @@
     var lines = [head.join(",")];
     rows.forEach(function (row) {
       var d = row.getData();
-      var tone = cohortTone(d);
       lines.push([
         d.model,
         d.dataset,
@@ -629,7 +649,7 @@
         d.auc_std != null ? d.auc_std.toFixed(4) : "",
         d.acc != null ? d.acc.toFixed(4) : "",
         d.acc_std != null ? d.acc_std.toFixed(4) : "",
-        isEn ? COHORT_LABELS[tone].en : COHORT_LABELS[tone].zh
+        cohortLabel(d)
       ].map(function (v) {
         return '"' + String(v).replace(/"/g, '""') + '"';
       }).join(","));
