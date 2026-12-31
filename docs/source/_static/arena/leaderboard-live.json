@@ -920,6 +920,21 @@
     "notes": null
   },
   {
+    "model": "UKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.82865,
+    "auc_std": 0.001777,
+    "acc": 0.80345,
+    "acc_std": 0.002369,
+    "notes": null,
+    "reproduction": {
+      "commit": "f571b66",
+      "seed": 42,
+      "legacy_split": false
+    }
+  },
+  {
     "model": "stableKT",
     "dataset": "Algebra2005",
     "protocol": "unified",
@@ -1108,6 +1123,21 @@
     "acc": 0.82327,
     "acc_std": 0.00089,
     "notes": null
+  },
+  {
+    "model": "extraKT",
+    "dataset": "Algebra2005",
+    "protocol": "unified",
+    "auc": 0.81933,
+    "auc_std": 0.001654,
+    "acc": 0.80012,
+    "acc_std": 0.001911,
+    "notes": null,
+    "reproduction": {
+      "commit": "f571b66",
+      "seed": 42,
+      "legacy_split": false
+    }
   },
   {
     "model": "HiTSKT",
@@ -6690,6 +6720,21 @@
     "notes": "随机采样5000个学生"
   },
   {
+    "model": "KeenKT",
+    "dataset": "EdNet-KT1",
+    "protocol": "unified",
+    "auc": 0.67238,
+    "auc_std": 0.003812,
+    "acc": 0.64683,
+    "acc_std": 0.003105,
+    "notes": "随机采样5000个学生",
+    "reproduction": {
+      "commit": "f571b66",
+      "seed": 42,
+      "legacy_split": true
+    }
+  },
+  {
     "model": "GKT",
     "dataset": "ASSISTments17-PQ",
     "protocol": "unified",
@@ -6800,6 +6845,21 @@
     "notes": null
   },
   {
+    "model": "MocKT",
+    "dataset": "EdNet-KT1",
+    "protocol": "unified",
+    "auc": 0.65758,
+    "auc_std": 0.00382,
+    "acc": 0.636,
+    "acc_std": 0.003332,
+    "notes": "随机采样5000个学生",
+    "reproduction": {
+      "commit": "f571b66",
+      "seed": 42,
+      "legacy_split": true
+    }
+  },
+  {
     "model": "DGMKT",
     "dataset": "EdNet-KT1",
     "protocol": "unified",
@@ -6898,6 +6958,21 @@
     "acc": 0.62476,
     "acc_std": 0.003855,
     "notes": "随机采样5000个学生"
+  },
+  {
+    "model": "DKTForget",
+    "dataset": "EdNet-KT1",
+    "protocol": "unified",
+    "auc": 0.61853,
+    "auc_std": 0.002247,
+    "acc": 0.62695,
+    "acc_std": 0.002529,
+    "notes": "随机采样5000个学生",
+    "reproduction": {
+      "commit": "f571b66",
+      "seed": 42,
+      "legacy_split": true
+    }
   },
   {
     "model": "SKVMN",
