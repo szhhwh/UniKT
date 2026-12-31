@@ -24,12 +24,13 @@ jobs:
               shell: bash
               run: |
                   guard=scripts/check_leaderboard.py
-                  if git cat-file -e "$BASE_SHA:$guard"; then
+                  if [[ -n "$(git ls-tree --name-only "$BASE_SHA" -- "$guard")" ]]; then
                       git show "$BASE_SHA:$guard" > "$RUNNER_TEMP/check_leaderboard.py"
                       python3 -I "$RUNNER_TEMP/check_leaderboard.py" "$BASE_SHA"
                   else
                       # Bootstrap only. The PR introducing this check cannot change either board.
-                      git diff --quiet "$BASE_SHA" HEAD -- docs/source/_static/arena/ docs/source/_static/arena.js docs/source/evaluation/leaderboard.md
+                      echo "First installation: checking that published files are unchanged."
+                      git diff --exit-code --stat "$BASE_SHA" HEAD -- docs/source/_static/arena/ docs/source/_static/arena.js docs/source/evaluation/leaderboard.md
                   fi
 
     test:
