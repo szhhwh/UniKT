@@ -1,0 +1,11 @@
+# Protect the publishing path and the files that enforce its review.
+/.github/                                   @szhhwh @SeanYuanWSY
+/scripts/check_leaderboard.py               @szhhwh @SeanYuanWSY
+/tests/unit/test_leaderboard.py             @szhhwh @SeanYuanWSY
+/docs/source/_static/arena/                 @szhhwh @SeanYuanWSY
+/docs/source/_static/arena.js               @szhhwh @SeanYuanWSY
+/docs/source/evaluation/leaderboard.md      @szhhwh @SeanYuanWSY
+/docs/source/evaluation/protocol.md         @szhhwh @SeanYuanWSY
+/docs/source/conf.py                        @szhhwh @SeanYuanWSY
+/docs/source/_templates/page.html           @szhhwh @SeanYuanWSY
+/.readthedocs.yaml                          @szhhwh @SeanYuanWSY
